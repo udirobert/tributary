@@ -144,11 +144,16 @@ metadata, usage, and credit metadata for both modes.
 
 ## How to reproduce
 
-Clone or download a target repository, for example:
+Prepare the pinned public target repository:
 
 ```sh
-git clone --depth 1 https://github.com/honojs/hono.git /tmp/hono-target
+npm run prepare:hono-target -- /tmp/hono-target
 ```
+
+The helper clones `honojs/hono` when needed, checks out
+`717dc17cb80bff270ddc557614fe3c3e1b916a1f`, and verifies expected files. It
+refuses to delete or overwrite an existing directory that is not a git
+checkout.
 
 Start the Node runtime against it. The verification command below uses the
 machine's absolute Bun path because the sandbox deliberately starts with an

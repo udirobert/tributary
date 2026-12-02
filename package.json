@@ -27,7 +27,8 @@
 		"prepare": "husky",
 		"test:inferathon": "tsx scripts/test-inferathon.ts",
 		"demo:inferathon": "tsx scripts/inferathon-demo.ts",
-		"measure:inferathon": "tsx scripts/inferathon-measure.ts"
+		"measure:inferathon": "tsx scripts/inferathon-measure.ts",
+		"prepare:hono-target": "tsx scripts/prepare-hono-target.ts"
 	},
 	"keywords": [],
 	"author": "",
