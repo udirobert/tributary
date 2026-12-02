@@ -67,13 +67,19 @@ async function runMode(
 		const started = Date.now();
 		const selection = await retriever.select(item.goal, tree);
 		const selected = selection.evidence.selected;
+		const contextSelected = Object.keys(selection.files).map((path) => ({
+			path,
+		}));
 		rows.push({
 			id: item.id,
 			strategy: selection.evidence.strategy,
 			durationMs: Date.now() - started,
 			hit: hit(selected, item.expected),
 			expectedCoverage: expectedCoverage(selected, item.expected),
+			contextHit: hit(contextSelected, item.expected),
+			contextExpectedCoverage: expectedCoverage(contextSelected, item.expected),
 			selected,
+			expanded: selection.evidence.expanded,
 			contextChars: Object.values(selection.files).reduce(
 				(n, s) => n + s.length,
 				0,
@@ -88,6 +94,9 @@ async function runMode(
 		recallAt7: rows.filter((row) => row.hit).length / rows.length,
 		meanExpectedCoverage:
 			rows.reduce((n, row) => n + row.expectedCoverage, 0) / rows.length,
+		contextRecall: rows.filter((row) => row.contextHit).length / rows.length,
+		meanContextExpectedCoverage:
+			rows.reduce((n, row) => n + row.contextExpectedCoverage, 0) / rows.length,
 		meanDurationMs:
 			rows.reduce((n, row) => n + row.durationMs, 0) / rows.length,
 		meanContextChars:
@@ -129,11 +138,18 @@ async function main() {
 	console.log(`evidence: ${OUT}`);
 	const sie = modes.find(
 		(mode) => (mode as { mode?: string }).mode === "with-sie-two-stage",
-	) as { recallAt7: number; meanExpectedCoverage: number } | undefined;
+	) as
+		| {
+				recallAt7: number;
+				meanExpectedCoverage: number;
+				contextRecall: number;
+				meanContextExpectedCoverage: number;
+		  }
+		| undefined;
 	console.log(
 		`lexical recall@7=${lexical.recallAt7.toFixed(2)} reduction=${evidence.contextReductionVsWholeTree.toFixed(1)}x` +
 			(sie
-				? ` sie recall@7=${sie.recallAt7.toFixed(2)} coverage=${sie.meanExpectedCoverage.toFixed(2)}`
+				? ` sie recall@7=${sie.recallAt7.toFixed(2)} coverage=${sie.meanExpectedCoverage.toFixed(2)} context=${sie.meanContextExpectedCoverage.toFixed(2)}`
 				: process.env.SIE_API_KEY
 					? " sie-measured"
 					: " (SIE not configured)"),

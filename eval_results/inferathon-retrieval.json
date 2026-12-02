@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T17:45:59.231Z",
+  "generatedAt": "2026-12-02T18:16:51.158Z",
   "target": {
     "path": "/tmp/hono-target",
     "commit": "717dc17",
@@ -10,22 +10,26 @@
   },
   "sieConfigured": true,
   "wholeTreeChars": 3120526,
-  "contextReductionVsWholeTree": 81.46949325118138,
+  "contextReductionVsWholeTree": 64.21319852663781,
   "modes": [
     {
       "mode": "without-sie-lexical",
       "strategy": "lexical-fallback",
       "recallAt7": 0.3333333333333333,
       "meanExpectedCoverage": 0.16666666666666666,
-      "meanDurationMs": 11,
-      "meanContextChars": 38303,
+      "contextRecall": 0.3333333333333333,
+      "meanContextExpectedCoverage": 0.3333333333333333,
+      "meanDurationMs": 28.666666666666668,
+      "meanContextChars": 48596.333333333336,
       "rows": [
         {
           "id": "powered-by-regression",
           "strategy": "lexical-fallback",
-          "durationMs": 18,
+          "durationMs": 52,
           "hit": false,
           "expectedCoverage": 0,
+          "contextHit": false,
+          "contextExpectedCoverage": 0,
           "selected": [
             {
               "path": "adapters/lambda-edge/src/handler.ts",
@@ -63,16 +67,70 @@
               "chars": 464
             }
           ],
-          "contextChars": 49440,
+          "expanded": [
+            {
+              "path": "adapters/aws-lambda/src/handler.ts",
+              "source": "adapters/aws-lambda/src/handler.test.ts",
+              "chars": 20827
+            },
+            {
+              "path": "adapters/aws-lambda/src/types.ts",
+              "source": "adapters/aws-lambda/src/handler.test.ts",
+              "chars": 3643
+            },
+            {
+              "path": "adapters/service-worker/src/handler.ts",
+              "source": "adapters/service-worker/src/handler.test.ts",
+              "chars": 941
+            },
+            {
+              "path": "adapters/service-worker/src/types.ts",
+              "source": "adapters/service-worker/src/handler.test.ts",
+              "chars": 491
+            },
+            {
+              "path": "src/helper/cookie/index.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 4325
+            },
+            {
+              "path": "src/hono.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/middleware/body-limit/index.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 3203
+            },
+            {
+              "path": "src/adapter/aws-lambda/handler.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 22787
+            },
+            {
+              "path": "src/adapter/aws-lambda/types.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 4855
+            },
+            {
+              "path": "src/context.ts",
+              "source": "src/adapter/bun/server.ts",
+              "chars": 22819
+            }
+          ],
+          "contextChars": 55000,
           "calls": [],
           "warning": "SIE_API_KEY is not configured"
         },
         {
           "id": "buffer-equality-semantics",
           "strategy": "lexical-fallback",
-          "durationMs": 8,
+          "durationMs": 17,
           "hit": false,
           "expectedCoverage": 0,
+          "contextHit": false,
+          "contextExpectedCoverage": 0,
           "selected": [
             {
               "path": "adapters/aws-lambda/src/handler.test.ts",
@@ -110,6 +168,58 @@
               "chars": 6996
             }
           ],
+          "expanded": [
+            {
+              "path": "adapters/aws-lambda/src/handler.ts",
+              "source": "adapters/aws-lambda/src/handler.test.ts",
+              "chars": 20827
+            },
+            {
+              "path": "adapters/aws-lambda/src/types.ts",
+              "source": "adapters/aws-lambda/src/handler.test.ts",
+              "chars": 3643
+            },
+            {
+              "path": "adapters/lambda-edge/src/handler.ts",
+              "source": "adapters/lambda-edge/src/handler.test.ts",
+              "chars": 6892
+            },
+            {
+              "path": "adapters/service-worker/src/handler.ts",
+              "source": "adapters/service-worker/src/handler.test.ts",
+              "chars": 941
+            },
+            {
+              "path": "adapters/service-worker/src/types.ts",
+              "source": "adapters/service-worker/src/handler.test.ts",
+              "chars": 491
+            },
+            {
+              "path": "src/helper/cookie/index.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 4325
+            },
+            {
+              "path": "src/hono.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/middleware/body-limit/index.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 3203
+            },
+            {
+              "path": "src/adapter/aws-lambda/handler.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 22787
+            },
+            {
+              "path": "src/adapter/aws-lambda/types.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 4855
+            }
+          ],
           "contextChars": 55000,
           "calls": [],
           "warning": "SIE_API_KEY is not configured"
@@ -117,9 +227,11 @@
         {
           "id": "bun-runtime-jsx",
           "strategy": "lexical-fallback",
-          "durationMs": 7,
+          "durationMs": 17,
           "hit": true,
           "expectedCoverage": 0.5,
+          "contextHit": true,
+          "contextExpectedCoverage": 1,
           "selected": [
             {
               "path": "adapters/bun/src/server.ts",
@@ -157,7 +269,44 @@
               "chars": 423
             }
           ],
-          "contextChars": 10469,
+          "expanded": [
+            {
+              "path": "src/helper/streaming/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 211
+            },
+            {
+              "path": "src/context.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 22819
+            },
+            {
+              "path": "src/helper/adapter/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 2372
+            },
+            {
+              "path": "src/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 1104
+            },
+            {
+              "path": "src/jsx/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 2033
+            },
+            {
+              "path": "src/middleware/basic-auth/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 5290
+            },
+            {
+              "path": "src/middleware/jwt/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 310
+            }
+          ],
+          "contextChars": 35789,
           "calls": [],
           "warning": "SIE_API_KEY is not configured"
         }
@@ -168,484 +317,120 @@
       "strategy": "sie-two-stage",
       "recallAt7": 1,
       "meanExpectedCoverage": 0.6666666666666666,
-      "meanDurationMs": 6553.333333333333,
-      "meanContextChars": 17390,
+      "contextRecall": 1,
+      "meanContextExpectedCoverage": 1,
+      "meanDurationMs": 1623.3333333333333,
+      "meanContextChars": 38632,
       "rows": [
         {
           "id": "powered-by-regression",
           "strategy": "sie-two-stage",
-          "durationMs": 18600,
+          "durationMs": 3071,
           "hit": true,
           "expectedCoverage": 0.5,
+          "contextHit": true,
+          "contextExpectedCoverage": 1,
           "selected": [
             {
               "path": "src/middleware/powered-by/index.test.ts",
-              "denseScore": 0.5342150371893614,
+              "denseScore": 0.5373036613024984,
               "rerankScore": 0.9836542010307312,
               "chars": 1207
             },
             {
               "path": "adapters/vercel/src/conninfo.test.ts",
-              "denseScore": 0.5099648382791975,
+              "denseScore": 0.5104390395253644,
               "rerankScore": 0.08311980217695236,
               "chars": 424
             },
             {
               "path": "bunfig.toml",
-              "denseScore": 0.523231784520098,
+              "denseScore": 0.5233821118892372,
               "rerankScore": 0.060291267931461334,
               "chars": 92
             },
             {
               "path": "adapters/netlify/src/mod.ts",
-              "denseScore": 0.5001500782690604,
+              "denseScore": 0.500031224462934,
               "rerankScore": 0.041401904076337814,
               "chars": 82
             },
             {
               "path": "adapters/bun/src/server.test.ts",
-              "denseScore": 0.4984495337711819,
+              "denseScore": 0.4993400499540776,
               "rerankScore": 0.031086040660738945,
               "chars": 508
             },
             {
               "path": "src/client/client.test.ts",
-              "denseScore": 0.4911536427538318,
+              "denseScore": 0.49174438207013194,
               "rerankScore": 0.029454916715621948,
               "chars": 67817
             },
             {
               "path": "src/adapter/netlify/mod.ts",
-              "denseScore": 0.5092575614411385,
+              "denseScore": 0.5092021950550982,
               "rerankScore": 0.021874552592635155,
               "chars": 76
             }
           ],
-          "contextChars": 16389,
+          "expanded": [
+            {
+              "path": "src/middleware/powered-by/index.ts",
+              "source": "src/middleware/powered-by/index.test.ts",
+              "chars": 809
+            },
+            {
+              "path": "src/hono.ts",
+              "source": "src/middleware/powered-by/index.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "adapters/vercel/src/conninfo.ts",
+              "source": "adapters/vercel/src/conninfo.test.ts",
+              "chars": 291
+            },
+            {
+              "path": "adapters/netlify/src/handler.ts",
+              "source": "adapters/netlify/src/mod.ts",
+              "chars": 295
+            },
+            {
+              "path": "adapters/netlify/src/conninfo.ts",
+              "source": "adapters/netlify/src/mod.ts",
+              "chars": 1087
+            },
+            {
+              "path": "adapters/bun/src/server.ts",
+              "source": "adapters/bun/src/server.test.ts",
+              "chars": 355
+            },
+            {
+              "path": "src/adapter/deno/websocket.ts",
+              "source": "src/client/client.test.ts",
+              "chars": 1602
+            },
+            {
+              "path": "src/utils/cookie.ts",
+              "source": "src/client/client.test.ts",
+              "chars": 9145
+            },
+            {
+              "path": "src/utils/types.ts",
+              "source": "src/client/client.test.ts",
+              "chars": 5159
+            },
+            {
+              "path": "src/validator/index.ts",
+              "source": "src/client/client.test.ts",
+              "chars": 179
+            }
+          ],
+          "contextChars": 36373,
           "calls": [
             {
               "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1171,
-              "usage": {
-                "input_tokens": 6457,
-                "credits_charged": 39,
-                "credits_charged_decimal": "39.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1287,
-              "usage": {
-                "input_tokens": 3928,
-                "credits_charged": 24,
-                "credits_charged_decimal": "24.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1368,
-              "usage": {
-                "input_tokens": 8601,
-                "credits_charged": 52,
-                "credits_charged_decimal": "52.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 471,
-              "usage": {
-                "input_tokens": 4824,
-                "credits_charged": 29,
-                "credits_charged_decimal": "29.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 504,
-              "usage": {
-                "input_tokens": 3681,
-                "credits_charged": 23,
-                "credits_charged_decimal": "23.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 543,
-              "usage": {
-                "input_tokens": 4953,
-                "credits_charged": 30,
-                "credits_charged_decimal": "30.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1036,
-              "usage": {
-                "input_tokens": 4451,
-                "credits_charged": 27,
-                "credits_charged_decimal": "27.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 464,
-              "usage": {
-                "input_tokens": 3017,
-                "credits_charged": 19,
-                "credits_charged_decimal": "19.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 401,
-              "usage": {
-                "input_tokens": 2956,
-                "credits_charged": 18,
-                "credits_charged_decimal": "18.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 555,
-              "usage": {
-                "input_tokens": 3055,
-                "credits_charged": 19,
-                "credits_charged_decimal": "19.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 827,
-              "usage": {
-                "input_tokens": 2804,
-                "credits_charged": 17,
-                "credits_charged_decimal": "17.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 885,
-              "usage": {
-                "input_tokens": 1902,
-                "credits_charged": 12,
-                "credits_charged_decimal": "12.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 661,
-              "usage": {
-                "input_tokens": 5387,
-                "credits_charged": 33,
-                "credits_charged_decimal": "33.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 418,
-              "usage": {
-                "input_tokens": 4277,
-                "credits_charged": 26,
-                "credits_charged_decimal": "26.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 561,
-              "usage": {
-                "input_tokens": 6583,
-                "credits_charged": 40,
-                "credits_charged_decimal": "40.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1441,
-              "usage": {
-                "input_tokens": 7235,
-                "credits_charged": 44,
-                "credits_charged_decimal": "44.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 2095,
-              "usage": {
-                "input_tokens": 4667,
-                "credits_charged": 29,
-                "credits_charged_decimal": "29.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 854,
-              "usage": {
-                "input_tokens": 6001,
-                "credits_charged": 37,
-                "credits_charged_decimal": "37.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 805,
-              "usage": {
-                "input_tokens": 5079,
-                "credits_charged": 31,
-                "credits_charged_decimal": "31.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 463,
-              "usage": {
-                "input_tokens": 6024,
-                "credits_charged": 37,
-                "credits_charged_decimal": "37.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 697,
-              "usage": {
-                "input_tokens": 5053,
-                "credits_charged": 31,
-                "credits_charged_decimal": "31.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 777,
-              "usage": {
-                "input_tokens": 11249,
-                "credits_charged": 68,
-                "credits_charged_decimal": "68.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 786,
-              "usage": {
-                "input_tokens": 11460,
-                "credits_charged": 69,
-                "credits_charged_decimal": "69.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 545,
-              "usage": {
-                "input_tokens": 7140,
-                "credits_charged": 43,
-                "credits_charged_decimal": "43.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 769,
-              "usage": {
-                "input_tokens": 10410,
-                "credits_charged": 63,
-                "credits_charged_decimal": "63.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 3226,
-              "usage": {
-                "input_tokens": 9497,
-                "credits_charged": 57,
-                "credits_charged_decimal": "57.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 4177,
-              "usage": {
-                "input_tokens": 13449,
-                "credits_charged": 81,
-                "credits_charged_decimal": "81.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 3153,
-              "usage": {
-                "input_tokens": 11236,
-                "credits_charged": 68,
-                "credits_charged_decimal": "68.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1291,
-              "usage": {
-                "input_tokens": 12959,
-                "credits_charged": 78,
-                "credits_charged_decimal": "78.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1633,
-              "usage": {
-                "input_tokens": 10373,
-                "credits_charged": 63,
-                "credits_charged_decimal": "63.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1438,
-              "usage": {
-                "input_tokens": 13560,
-                "credits_charged": 82,
-                "credits_charged_decimal": "82.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1140,
-              "usage": {
-                "input_tokens": 14747,
-                "credits_charged": 89,
-                "credits_charged_decimal": "89.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1371,
-              "usage": {
-                "input_tokens": 12227,
-                "credits_charged": 74,
-                "credits_charged_decimal": "74.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1031,
-              "usage": {
-                "input_tokens": 8549,
-                "credits_charged": 52,
-                "credits_charged_decimal": "52.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 896,
-              "usage": {
-                "input_tokens": 10215,
-                "credits_charged": 62,
-                "credits_charged_decimal": "62.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1021,
-              "usage": {
-                "input_tokens": 7805,
-                "credits_charged": 47,
-                "credits_charged_decimal": "47.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1004,
-              "usage": {
-                "input_tokens": 9215,
-                "credits_charged": 56,
-                "credits_charged_decimal": "56.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 857,
-              "usage": {
-                "input_tokens": 7567,
-                "credits_charged": 46,
-                "credits_charged_decimal": "46.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 1974,
-              "usage": {
-                "input_tokens": 8349,
-                "credits_charged": 51,
-                "credits_charged_decimal": "51.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 967,
-              "usage": {
-                "input_tokens": 9561,
-                "credits_charged": 58,
-                "credits_charged_decimal": "58.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 700,
-              "usage": {
-                "input_tokens": 9093,
-                "credits_charged": 55,
-                "credits_charged_decimal": "55.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 2098,
-              "usage": {
-                "input_tokens": 11697,
-                "credits_charged": 71,
-                "credits_charged_decimal": "71.000000",
-                "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
-            },
-            {
-              "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 173,
+              "durationMs": 2519,
               "usage": {
                 "input_tokens": 26,
                 "credits_charged": 1,
@@ -655,7 +440,7 @@
             },
             {
               "model": "Qwen/Qwen3-Reranker-4B",
-              "durationMs": 265,
+              "durationMs": 425,
               "usage": {
                 "input_tokens": 7388,
                 "input_tokens_details": {
@@ -671,58 +456,77 @@
         {
           "id": "buffer-equality-semantics",
           "strategy": "sie-two-stage",
-          "durationMs": 567,
+          "durationMs": 1105,
           "hit": true,
           "expectedCoverage": 1,
+          "contextHit": true,
+          "contextExpectedCoverage": 1,
           "selected": [
             {
               "path": "src/utils/buffer.ts",
-              "denseScore": 0.496586089242978,
+              "denseScore": 0.4983461212034889,
               "rerankScore": 0.8698906302452087,
               "chars": 2924
             },
             {
               "path": "src/utils/buffer.test.ts",
-              "denseScore": 0.4769561206546709,
+              "denseScore": 0.4771834770231578,
               "rerankScore": 0.1382550746202469,
               "chars": 5410
             },
             {
               "path": "src/utils/crypto.test.ts",
-              "denseScore": 0.42104770053374396,
+              "denseScore": 0.42135002169453045,
               "rerankScore": 0.08303726464509964,
               "chars": 1573
             },
             {
               "path": "src/utils/encode.ts",
-              "denseScore": 0.38318039365005063,
+              "denseScore": 0.38308089718748234,
               "rerankScore": 0.007613357622176409,
               "chars": 1136
             },
             {
               "path": "package.cjs.json",
-              "denseScore": 0.3973427908180388,
+              "denseScore": 0.39660493492600735,
               "rerankScore": 0.006243869196623564,
               "chars": 25
             },
             {
               "path": "adapters/lambda-edge/src/handler.test.ts",
-              "denseScore": 0.40494694093743977,
+              "denseScore": 0.4047501951063246,
               "rerankScore": 0.005722889676690102,
               "chars": 14848
             },
             {
               "path": "src/middleware/timing/index.ts",
-              "denseScore": 0.4265398782564139,
+              "denseScore": 0.4263652448749887,
               "rerankScore": 0.004563259892165661,
               "chars": 237
             }
           ],
-          "contextChars": 25305,
+          "expanded": [
+            {
+              "path": "src/utils/crypto.ts",
+              "source": "src/utils/buffer.ts",
+              "chars": 1533
+            },
+            {
+              "path": "adapters/lambda-edge/src/handler.ts",
+              "source": "adapters/lambda-edge/src/handler.test.ts",
+              "chars": 6892
+            },
+            {
+              "path": "src/middleware/timing/timing.ts",
+              "source": "src/middleware/timing/index.ts",
+              "chars": 6996
+            }
+          ],
+          "contextChars": 40726,
           "calls": [
             {
               "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 182,
+              "durationMs": 416,
               "usage": {
                 "input_tokens": 27,
                 "credits_charged": 1,
@@ -732,7 +536,7 @@
             },
             {
               "model": "Qwen/Qwen3-Reranker-4B",
-              "durationMs": 359,
+              "durationMs": 666,
               "usage": {
                 "input_tokens": 10127,
                 "input_tokens_details": {
@@ -748,58 +552,112 @@
         {
           "id": "bun-runtime-jsx",
           "strategy": "sie-two-stage",
-          "durationMs": 493,
+          "durationMs": 694,
           "hit": true,
           "expectedCoverage": 0.5,
+          "contextHit": true,
+          "contextExpectedCoverage": 1,
           "selected": [
             {
               "path": "src/helper/streaming/utils.ts",
-              "denseScore": 0.6127876307998028,
+              "denseScore": 0.6121781010685594,
               "rerankScore": 0.803318440914154,
               "chars": 422
             },
             {
               "path": "benchmarks/jsx/src/react-jsx/react.ts",
-              "denseScore": 0.6294578794585265,
+              "denseScore": 0.6293202320150855,
               "rerankScore": 0.4595218598842621,
               "chars": 161
             },
             {
               "path": "benchmarks/jsx/src/react-jsx/nano.ts",
-              "denseScore": 0.5924495716739655,
+              "denseScore": 0.592428800843029,
               "rerankScore": 0.3875816762447357,
               "chars": 133
             },
             {
               "path": "adapters/bun/src/ssg.ts",
-              "denseScore": 0.6389617854891458,
+              "denseScore": 0.6384779047047163,
               "rerankScore": 0.3352409601211548,
               "chars": 690
             },
             {
               "path": "src/adapter/bun/ssg.ts",
-              "denseScore": 0.6455355038364851,
+              "denseScore": 0.6469652404069773,
               "rerankScore": 0.31515052914619446,
               "chars": 906
             },
             {
               "path": "benchmarks/jsx/src/react.ts",
-              "denseScore": 0.6248350718093298,
+              "denseScore": 0.6241587503853236,
               "rerankScore": 0.2865309715270996,
               "chars": 237
             },
             {
               "path": "runtime-tests/bun/index.test.tsx",
-              "denseScore": 0.611013374368328,
+              "denseScore": 0.6110639432023941,
               "rerankScore": 0.2289208471775055,
               "chars": 7927
             }
           ],
-          "contextChars": 10476,
+          "expanded": [
+            {
+              "path": "benchmarks/jsx/src/react-jsx/page-react.tsx",
+              "source": "benchmarks/jsx/src/react-jsx/react.ts",
+              "chars": 1014
+            },
+            {
+              "path": "benchmarks/jsx/src/react-jsx/page-nano.tsx",
+              "source": "benchmarks/jsx/src/react-jsx/nano.ts",
+              "chars": 985
+            },
+            {
+              "path": "src/helper/ssg/index.ts",
+              "source": "src/adapter/bun/ssg.ts",
+              "chars": 242
+            },
+            {
+              "path": "benchmarks/jsx/src/page-react.tsx",
+              "source": "benchmarks/jsx/src/react.ts",
+              "chars": 1070
+            },
+            {
+              "path": "src/helper/streaming/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 211
+            },
+            {
+              "path": "src/context.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 22819
+            },
+            {
+              "path": "src/helper/adapter/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 2372
+            },
+            {
+              "path": "src/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 1104
+            },
+            {
+              "path": "src/jsx/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 2033
+            },
+            {
+              "path": "src/middleware/basic-auth/index.ts",
+              "source": "runtime-tests/bun/index.test.tsx",
+              "chars": 5290
+            }
+          ],
+          "contextChars": 38797,
           "calls": [
             {
               "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 254,
+              "durationMs": 259,
               "usage": {
                 "input_tokens": 24,
                 "credits_charged": 1,
@@ -809,7 +667,7 @@
             },
             {
               "model": "Qwen/Qwen3-Reranker-4B",
-              "durationMs": 236,
+              "durationMs": 426,
               "usage": {
                 "input_tokens": 6533,
                 "input_tokens_details": {

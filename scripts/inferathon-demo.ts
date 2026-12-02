@@ -64,6 +64,10 @@ function postJson(path: string, body: unknown) {
 	});
 }
 
+function approveTask(id: string) {
+	return postJson(`/tasks/${id}/approve`, { actor: "inferathon-operator" });
+}
+
 async function waitForTask(id: string, timeoutMs = 60_000) {
 	const started = Date.now();
 	while (Date.now() - started < timeoutMs) {
@@ -93,6 +97,8 @@ function summarizeTask(task: Record<string, unknown>) {
 		footprint: task.footprint,
 		changedFiles: Object.keys((task.edits as Record<string, string>) ?? {}),
 		commit: task.commit,
+		plannerRationale: plan?.rationale,
+		edits: PLANNER ? task.edits : undefined,
 		verification: verification
 			? {
 					command: verification.command,
@@ -120,6 +126,7 @@ function summarizeTask(task: Record<string, unknown>) {
 					embeddingModel: retrieval.embeddingModel,
 					rerankModel: retrieval.rerankModel,
 					selected: retrieval.selected,
+					expanded: retrieval.expanded,
 					calls: retrieval.calls,
 					warning: retrieval.warning,
 				}
@@ -146,11 +153,12 @@ async function main() {
 	// the goal is handed to the frontier model; otherwise the exact test file is
 	// supplied so the demo remains deterministic without inference credits.
 	const cleanGoal =
-		"Add a Bun runtime regression test proving Hono's poweredBy middleware sets the default X-Powered-By header once and honors a custom serverName.";
+		"Add a new Bun runtime regression test file at runtime-tests/bun/tributary-powered-by.test.ts proving Hono's poweredBy middleware sets the default X-Powered-By header once and honors a custom serverName.";
 	const cleanPayload: Record<string, unknown> = {
 		goal: cleanGoal,
 		agentId: "inferathon-clean",
 		footprint: ["runtime-tests/bun/tributary-powered-by.test.ts"],
+		requireApproval: true,
 	};
 	if (!PLANNER) {
 		cleanPayload.edits = {
@@ -158,6 +166,7 @@ async function main() {
 		};
 	}
 	const cleanCreated = await postJson("/tasks", cleanPayload);
+	await approveTask(String(cleanCreated.id));
 	const clean = await waitForTask(String(cleanCreated.id));
 	cases.push({
 		case: "clean scoped change lands only after verification",
@@ -185,8 +194,10 @@ async function main() {
 		goal: "Change buffer equality to require a comparison mode without updating call sites",
 		agentId: "inferathon-semantic",
 		footprint: [bufferPath],
+		requireApproval: true,
 		edits: { [bufferPath]: brokenBuffer },
 	});
+	await approveTask(String(semanticCreated.id));
 	const semantic = await waitForTask(String(semanticCreated.id));
 	cases.push({
 		case: "semantic breaking change is refused",
@@ -215,6 +226,11 @@ async function main() {
 			String(
 				(cases[2].approval as Record<string, unknown>)?.reason ?? "",
 			).includes("intake policy"),
+		operatorApprovals:
+			((cases[0].approval as Record<string, unknown>)?.state ?? "") ===
+				"approved" &&
+			((cases[1].approval as Record<string, unknown>)?.state ?? "") ===
+				"approved",
 		verificationExit: ((cases[0].verification as Record<string, unknown>) ?? {})
 			.exitCode,
 		target,
@@ -237,7 +253,8 @@ async function main() {
 	if (
 		!outcomes.cleanLanded ||
 		!outcomes.semanticRejected ||
-		!outcomes.unsafeBlocked
+		!outcomes.unsafeBlocked ||
+		!outcomes.operatorApprovals
 	) {
 		process.exit(1);
 	}

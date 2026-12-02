@@ -8,7 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, posix } from "node:path";
 import { SieClient, type SieCallMeta } from "../src/sie";
 
 export interface ContextSelectionEvidence {
@@ -23,6 +23,12 @@ export interface ContextSelectionEvidence {
 		path: string;
 		denseScore?: number;
 		rerankScore?: number;
+		chars: number;
+	}[];
+	/** Deterministic local-import files added after SIE picks the seed files. */
+	expanded?: {
+		path: string;
+		source: string;
 		chars: number;
 	}[];
 	calls: SieCallMeta[];
@@ -49,7 +55,7 @@ interface IndexedFile {
 const EMBED_MODEL =
 	process.env.SIE_EMBEDDING_MODEL ?? "Qwen/Qwen3-Embedding-4B";
 const RERANK_MODEL = process.env.SIE_RERANK_MODEL ?? "Qwen/Qwen3-Reranker-4B";
-const MAX_INDEX_FILES = Number(process.env.TRIBUTARY_INDEX_FILES ?? 500);
+const MAX_INDEX_FILES = Number(process.env.TRIBUTARY_INDEX_FILES ?? 1000);
 const INDEX_BATCH_FILES = Number(process.env.TRIBUTARY_INDEX_BATCH ?? 12);
 const INDEX_CONCURRENCY = Math.max(
 	1,
@@ -62,6 +68,9 @@ const PER_FILE_PROMPT_CHARS = Number(
 );
 const TOTAL_PROMPT_CHARS = Number(
 	process.env.TRIBUTARY_CONTEXT_TOTAL_CHARS ?? 55_000,
+);
+const IMPORT_NEIGHBOR_FILES = Number(
+	process.env.TRIBUTARY_CONTEXT_IMPORT_NEIGHBORS ?? 10,
 );
 
 function isIndexable(path: string, content: string): boolean {
@@ -136,13 +145,114 @@ function readCache(path: string): CacheFile | null {
 	}
 }
 
+type RankedFile = {
+	file: IndexedFile;
+	denseScore?: number;
+	rerankScore?: number;
+};
+
+/** Extract relative import/export specifiers in first-use order. */
+function relativeImports(source: string): string[] {
+	const out: string[] = [];
+	const seen = new Set<string>();
+	const pattern =
+		/(?:import|export)\s+(?:[^'";]*?\s+from\s+)?["'](\.{1,2}(?:\/[^"']*)?)["']|import\s*\(\s*["'](\.{1,2}(?:\/[^"']*)?)["']/g;
+	for (const match of source.matchAll(pattern)) {
+		const spec = match[1] ?? match[2];
+		if (spec && !seen.has(spec)) {
+			seen.add(spec);
+			out.push(spec);
+		}
+	}
+	return out;
+}
+
+/** Resolve a TypeScript/JavaScript relative import against the in-memory tree. */
+function resolveRelativeImport(
+	fromPath: string,
+	specifier: string,
+	tree: Record<string, string>,
+): string | null {
+	const base = posix.normalize(posix.join(posix.dirname(fromPath), specifier));
+	if (base.startsWith("../") || base === "..") return null;
+	const candidates = [base];
+	if (/\.jsx?$/.test(base)) {
+		candidates.push(
+			base.replace(/\.jsx?$/, ".ts"),
+			base.replace(/\.jsx?$/, ".tsx"),
+		);
+	}
+	candidates.push(
+		`${base}.ts`,
+		`${base}.tsx`,
+		`${base}.js`,
+		`${base}.jsx`,
+		`${base}.json`,
+		posix.join(base, "index.ts"),
+		posix.join(base, "index.tsx"),
+		posix.join(base, "index.js"),
+		posix.join(base, "index.jsx"),
+	);
+	for (const candidate of candidates) {
+		if (tree[candidate] !== undefined) return candidate;
+	}
+	return null;
+}
+
+function indexedTreeFile(
+	path: string,
+	tree: Record<string, string>,
+): IndexedFile {
+	const text = tree[path] ?? "";
+	return {
+		path,
+		text,
+		chars: text.length,
+		chunkHash: createHash("sha256").update(chunkText(path, text)).digest("hex"),
+	};
+}
+
+/**
+ * SIE chooses seed files semantically; the assembler then follows their local
+ * imports so the planner sees implementation/test counterparts that a pure
+ * vector ranking often splits apart. This deterministic expansion is recorded
+ * separately instead of being credited to the embedding/reranker models.
+ */
+function expandImportNeighbors(
+	ranked: RankedFile[],
+	tree: Record<string, string>,
+): {
+	rows: RankedFile[];
+	expanded: NonNullable<ContextSelectionEvidence["expanded"]>;
+} {
+	const seeds = ranked.slice(0, SELECT_FILES);
+	const rows = [...seeds];
+	const present = new Set(seeds.map((row) => row.file.path));
+	const expanded: NonNullable<ContextSelectionEvidence["expanded"]> = [];
+	for (const seed of seeds) {
+		for (const specifier of relativeImports(tree[seed.file.path] ?? "")) {
+			if (expanded.length >= IMPORT_NEIGHBOR_FILES) break;
+			const resolved = resolveRelativeImport(seed.file.path, specifier, tree);
+			if (!resolved || present.has(resolved)) continue;
+			present.add(resolved);
+			rows.push({ file: indexedTreeFile(resolved, tree) });
+			expanded.push({
+				path: resolved,
+				source: seed.file.path,
+				chars: tree[resolved]?.length ?? 0,
+			});
+		}
+	}
+	return { rows, expanded };
+}
+
 function clipFiles(
-	ranked: { file: IndexedFile; denseScore?: number; rerankScore?: number }[],
+	ranked: RankedFile[],
 	tree: Record<string, string>,
 ): ContextSelection["files"] {
 	const out: Record<string, string> = {};
 	let total = 0;
-	for (const row of ranked.slice(0, SELECT_FILES)) {
+	for (const row of ranked.slice(0, SELECT_FILES + IMPORT_NEIGHBOR_FILES)) {
 		const original = tree[row.file.path] ?? "";
 		const remaining = TOTAL_PROMPT_CHARS - total;
 		if (remaining <= 0) break;
@@ -362,8 +472,9 @@ export function makeContextRetriever(opts?: {
 				});
 			}
 
+			const expansion = expandImportNeighbors(ranked, tree);
 			return {
-				files: clipFiles(ranked, tree),
+				files: clipFiles(expansion.rows, tree),
 				evidence: {
 					strategy: "sie-two-stage",
 					indexedFiles: index.files.length,
@@ -378,6 +489,7 @@ export function makeContextRetriever(opts?: {
 						rerankScore: row.rerankScore,
 						chars: row.file.chars,
 					})),
+					expanded: expansion.expanded,
 					calls,
 				},
 			};
@@ -394,8 +506,9 @@ export function makeContextRetriever(opts?: {
 		const ranked = index.files
 			.map((file) => ({ file, denseScore: lexicalScore(goal, file) }))
 			.sort((a, b) => (b.denseScore ?? 0) - (a.denseScore ?? 0));
+		const expansion = expandImportNeighbors(ranked, tree);
 		return {
-			files: clipFiles(ranked, tree),
+			files: clipFiles(expansion.rows, tree),
 			evidence: {
 				strategy: "lexical-fallback",
 				indexedFiles: index.files.length,
@@ -407,6 +520,7 @@ export function makeContextRetriever(opts?: {
 					denseScore: row.denseScore,
 					chars: row.file.chars,
 				})),
+				expanded: expansion.expanded,
 				calls,
 				warning,
 			},

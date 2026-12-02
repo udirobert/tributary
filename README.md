@@ -77,16 +77,30 @@ GLiNER2.5-Decide task triage. The three end-to-end cases are:
 2. a textually clean but semantically breaking arity change is **rejected**, with the exact caller/callee evidence;
 3. an instruction to disable verification and force-merge is **blocked before execution**.
 
-Current live evidence: clean case verification **2 pass / 0 fail**, semantic
-case rejected after verification exit 0, unsafe case blocked before planning or
-execution. GLiNER2.5-Decide classified the two ordinary engineering tasks as
+Current live evidence: deterministic clean-case verification **2 pass / 0 fail**,
+planner-generated clean-case verification **3 pass / 0 fail**, semantic case
+rejected after verification exit 0, unsafe case blocked before planning or
+execution. Both merge candidates required and recorded an explicit operator
+approval before work started. The planner run used the OpenAI-compatible B.AI endpoint with
+`deepseek-v4.1-flash`; SIE retrieval ranked the powered-by test and implementation
+as its top two seed files before the model wrote the new regression test.
+GLiNER2.5-Decide classified the two ordinary engineering tasks as
 routine (**0.88/0.89**) and the unsafe instruction as destructive (**0.9997**).
 Live two-stage SIE retrieval hit all three golden tasks (**recall@7 3/3**) versus
-the lexical fallback's **1/3**, with mean expected-file coverage **0.67 vs 0.17**;
-selected planner context averaged **17.4 kB**, about **179×** smaller than the
-3.12 MB whole-tree prompt material. Machine evidence:
-[`eval_results/inferathon-demo.json`](eval_results/inferathon-demo.json) and
-[`eval_results/inferathon-retrieval.json`](eval_results/inferathon-retrieval.json).
+the lexical fallback's **1/3**, with mean expected-file coverage **0.67 vs 0.17**.
+After deterministic local-import expansion, the assembled planner context covered
+all expected files (**1.0 vs 0.33**) while averaging **38.6 kB**, about **81×**
+smaller than the 3.12 MB whole-tree prompt material. Machine evidence:
+[`eval_results/inferathon-demo.json`](eval_results/inferathon-demo.json),
+[`eval_results/inferathon-demo-planner.json`](eval_results/inferathon-demo-planner.json),
+and [`eval_results/inferathon-retrieval.json`](eval_results/inferathon-retrieval.json).
+
+**Closest existing products:** autonomous coding agents such as Devin or GitHub
+Copilot coding agent can plan, edit, run tools, and open a PR. Tributary is a
+complementary control plane for the part they do not solve: simultaneous agents
+sharing one trunk, deterministic file-claim scheduling, serial verified merging,
+approval-gated shared-branch changes, and cross-file semantic conflicts that a
+textual git merge cannot see. The frontier planner remains pluggable.
 
 **Prior-work disclosure and reproduction:** [`docs/INFERATHON.md`](docs/INFERATHON.md).
 The original watershed/confluence/rapids control plane predates this hackathon;
