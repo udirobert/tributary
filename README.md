@@ -94,6 +94,8 @@ smaller than the 3.12 MB whole-tree prompt material. Machine evidence:
 [`eval_results/inferathon-demo.json`](eval_results/inferathon-demo.json),
 [`eval_results/inferathon-demo-planner.json`](eval_results/inferathon-demo-planner.json),
 and [`eval_results/inferathon-retrieval.json`](eval_results/inferathon-retrieval.json).
+Terminal capture: [`eval_results/inferathon-terminal.txt`](eval_results/inferathon-terminal.txt)
+(plus the playable [`inferathon-terminal.cast`](eval_results/inferathon-terminal.cast)).
 
 **Closest existing products:** autonomous coding agents such as Devin or GitHub
 Copilot coding agent can plan, edit, run tools, and open a PR. Tributary is a
@@ -103,6 +105,7 @@ approval-gated shared-branch changes, and cross-file semantic conflicts that a
 textual git merge cannot see. The frontier planner remains pluggable.
 
 **Prior-work disclosure and reproduction:** [`docs/INFERATHON.md`](docs/INFERATHON.md).
+**Form-ready submission draft:** [`docs/INFERATHON_SUBMISSION.md`](docs/INFERATHON_SUBMISSION.md).
 The original watershed/confluence/rapids control plane predates this hackathon;
 the SIE integration, real-target operation, approval/intake boundary,
 baseline-aware semantic gating, measurement harness, and Infer-a-Thon evidence
