@@ -1,0 +1,164 @@
+{
+  "generatedAt": "2026-12-02T17:02:15.531Z",
+  "target": {
+    "path": "/tmp/hono-target",
+    "commit": "717dc17",
+    "sourceFiles": 427,
+    "sourceLines": 96329,
+    "snapshottedFiles": 523,
+    "snapshottedBytes": 3120798
+  },
+  "sieConfigured": false,
+  "wholeTreeChars": 3120526,
+  "contextReductionVsWholeTree": 81.46949325118138,
+  "modes": [
+    {
+      "mode": "without-sie-lexical",
+      "strategy": "lexical-fallback",
+      "recallAt7": 0.3333333333333333,
+      "meanDurationMs": 10.333333333333334,
+      "meanContextChars": 38303,
+      "rows": [
+        {
+          "id": "powered-by-regression",
+          "strategy": "lexical-fallback",
+          "durationMs": 16,
+          "hit": false,
+          "selected": [
+            {
+              "path": "adapters/lambda-edge/src/handler.ts",
+              "denseScore": 0.5333333333333333,
+              "chars": 6892
+            },
+            {
+              "path": "benchmarks/http-server/README.md",
+              "denseScore": 0.5333333333333333,
+              "chars": 392
+            },
+            {
+              "path": "adapters/aws-lambda/src/handler.test.ts",
+              "denseScore": 0.4666666666666667,
+              "chars": 22737
+            },
+            {
+              "path": "adapters/service-worker/src/handler.test.ts",
+              "denseScore": 0.4666666666666667,
+              "chars": 3468
+            },
+            {
+              "path": "benchmarks/http-server/benchmark.ts",
+              "denseScore": 0.4666666666666667,
+              "chars": 10224
+            },
+            {
+              "path": "src/adapter/aws-lambda/handler.test.ts",
+              "denseScore": 0.4666666666666667,
+              "chars": 22763
+            },
+            {
+              "path": "src/adapter/bun/server.ts",
+              "denseScore": 0.4666666666666667,
+              "chars": 464
+            }
+          ],
+          "contextChars": 49440,
+          "calls": [],
+          "warning": "SIE_API_KEY is not configured"
+        },
+        {
+          "id": "buffer-equality-semantics",
+          "strategy": "lexical-fallback",
+          "durationMs": 9,
+          "hit": false,
+          "selected": [
+            {
+              "path": "adapters/aws-lambda/src/handler.test.ts",
+              "denseScore": 0.5,
+              "chars": 22737
+            },
+            {
+              "path": "adapters/lambda-edge/src/handler.test.ts",
+              "denseScore": 0.5,
+              "chars": 14848
+            },
+            {
+              "path": "adapters/service-worker/src/handler.test.ts",
+              "denseScore": 0.5,
+              "chars": 3468
+            },
+            {
+              "path": "src/adapter/aws-lambda/handler.test.ts",
+              "denseScore": 0.5,
+              "chars": 22763
+            },
+            {
+              "path": "src/adapter/lambda-edge/handler.test.ts",
+              "denseScore": 0.5,
+              "chars": 14875
+            },
+            {
+              "path": "src/adapter/service-worker/handler.test.ts",
+              "denseScore": 0.5,
+              "chars": 3474
+            },
+            {
+              "path": "src/middleware/timing/timing.ts",
+              "denseScore": 0.5,
+              "chars": 6996
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [],
+          "warning": "SIE_API_KEY is not configured"
+        },
+        {
+          "id": "bun-runtime-jsx",
+          "strategy": "lexical-fallback",
+          "durationMs": 6,
+          "hit": true,
+          "selected": [
+            {
+              "path": "adapters/bun/src/server.ts",
+              "denseScore": 0.9,
+              "chars": 355
+            },
+            {
+              "path": "runtime-tests/bun/color.test.ts",
+              "denseScore": 0.9,
+              "chars": 547
+            },
+            {
+              "path": "runtime-tests/bun/index.test.tsx",
+              "denseScore": 0.9,
+              "chars": 7927
+            },
+            {
+              "path": "src/adapter/bun/server.ts",
+              "denseScore": 0.9,
+              "chars": 464
+            },
+            {
+              "path": "adapters/bun/src/server.test.ts",
+              "denseScore": 0.8,
+              "chars": 508
+            },
+            {
+              "path": "runtime-tests/bun/tsconfig.json",
+              "denseScore": 0.8,
+              "chars": 245
+            },
+            {
+              "path": "src/adapter/bun/server.test.ts",
+              "denseScore": 0.8,
+              "chars": 423
+            }
+          ],
+          "contextChars": 10469,
+          "calls": [],
+          "warning": "SIE_API_KEY is not configured"
+        }
+      ]
+    }
+  ],
+  "note": "SIE_API_KEY is not configured; only the lexical baseline was measured"
+}

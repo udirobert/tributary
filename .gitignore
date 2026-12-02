@@ -12,3 +12,5 @@ dist/
 
 # Perch operator state (local session config, not project source).
 .perch/
+
+.tributary-context-cache*.json

@@ -55,7 +55,7 @@ export interface TaskRecord {
 	goal: string;
 	footprint: string[];
 	status: string;
-	plan?: { rationale?: string };
+	plan?: { rationale?: string; retrieval?: unknown };
 	edits?: Record<string, string>;
 	/** Pre-edit contents of the touched files (null = newly created). */
 	before?: Record<string, string | null>;
@@ -63,6 +63,13 @@ export interface TaskRecord {
 	commit?: string;
 	gate?: unknown;
 	resolution?: unknown;
+	triage?: unknown;
+	approval?: {
+		state: "pending" | "approved" | "rejected" | "not-required";
+		reason?: string;
+		actor?: string;
+		at?: number;
+	};
 	reason?: string;
 	history?: { status: string; at: number; reason?: string }[];
 	createdAt: number;
@@ -207,6 +214,23 @@ export async function prepareAgentTask(
 
 		// ── Plan: goal -> concrete edits ──────────────────────────────────
 		const tree = await trunkTree(env);
+		// Large repositories cannot fit in the planner prompt whole. When the
+		// runtime provides a context retriever, select the files SIE ranks as
+		// relevant and retain the ranking evidence in the task audit. The merge
+		// gates still see the complete trunk tree — retrieval bounds planning
+		// context, never verification scope.
+		const selection = env.CONTEXT_RETRIEVER
+			? await env.CONTEXT_RETRIEVER.select(task.goal, tree)
+			: {
+					files: tree,
+					evidence: {
+						strategy: "whole-tree",
+						indexedFiles: Object.keys(tree).length,
+						candidateCount: Object.keys(tree).length,
+						selected: [],
+						calls: [],
+					},
+				};
 		let edits = task.edits;
 		let rationale = "";
 		if (!edits || Object.keys(edits).length === 0) {
@@ -216,7 +240,7 @@ export async function prepareAgentTask(
 						"edits, or set VULTR_INFERENCE_API_KEY / bind Workers AI",
 				);
 			}
-			const plan = await planEdits(env.AI, task.goal, tree);
+			const plan = await planEdits(env.AI, task.goal, selection.files);
 			edits = plan.edits;
 			rationale = plan.rationale;
 		}
@@ -230,7 +254,7 @@ export async function prepareAgentTask(
 		}
 		await set({
 			status: "claiming",
-			plan: { rationale },
+			plan: { rationale, retrieval: selection.evidence },
 			edits,
 			before,
 			footprint,

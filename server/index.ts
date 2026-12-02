@@ -52,10 +52,15 @@ async function main() {
 	});
 	let lastContainmentLab: unknown = null;
 
+	const aiDescription = process.env.VULTR_INFERENCE_API_KEY
+		? `vultr (${process.env.VULTR_INFERENCE_MODEL ?? "vultr/glm-5.3-flash"})`
+		: process.env.OPENAI_API_KEY
+			? `openai-compatible (${process.env.OPENAI_MODEL ?? "gpt-4.1-mini"})`
+			: "off (fallback resolutions)";
 	console.log(
 		`[Tributary] node/vultr mode — ` +
 			`db=${process.env.TRIBUTARY_DB ?? ".tributary-state.db"} ` +
-			`ai=${process.env.VULTR_INFERENCE_API_KEY ? `vultr (${process.env.VULTR_INFERENCE_MODEL ?? "vultr/glm-5.3-flash"})` : "off (fallback resolutions)"} ` +
+			`ai=${aiDescription} ` +
 			`sandbox=${sandboxProvider()}`,
 	);
 

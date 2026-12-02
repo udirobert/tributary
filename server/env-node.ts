@@ -17,6 +17,10 @@
 import { DatabaseSync } from "node:sqlite";
 import { makeSandboxGate, sandboxProvider } from "./sandbox";
 import { vultrInference } from "./vultr-ai";
+import { openAiInference } from "./openai-ai";
+import { readRepoSnapshot } from "./repo-snapshot";
+import { makeContextRetriever } from "./context-index";
+import { triageTaskWithSie } from "./task-triage";
 
 interface WorkerModule {
 	fetch(request: Request, env: unknown): Promise<Response>;
@@ -31,6 +35,7 @@ export function buildEnv(
 	},
 ) {
 	const env: Record<string, unknown> = {};
+	env.REQUIRE_APPROVAL = process.env.TRIBUTARY_REQUIRE_APPROVAL === "1";
 
 	// ── ClaimRegistry: DurableObjectState ctx over node:sqlite ───────────
 	const dbPath = process.env.TRIBUTARY_DB ?? ".tributary-state.db";
@@ -88,9 +93,35 @@ export function buildEnv(
 		},
 	};
 
-	// ── AI: Vultr Serverless Inference (primary for the rapids) ─────────
+	// ── AI: frontier planner/resolver ────────────────────────────────────
+	// Vultr remains the original Agent Rush provider. The Infer-a-Thon path can
+	// use OpenAI instead because the measured comparison is about SIE support
+	// capabilities, not allegiance to one frontier provider.
 	if (process.env.VULTR_INFERENCE_API_KEY) {
 		env.AI = vultrInference();
+	} else if (process.env.OPENAI_API_KEY) {
+		env.AI = openAiInference();
+	}
+
+	// ── Real target repository snapshot ─────────────────────────────────
+	if (process.env.TRIBUTARY_TARGET_REPO) {
+		const snapshot = readRepoSnapshot(process.env.TRIBUTARY_TARGET_REPO);
+		env.TRUNK_FILES = snapshot.files;
+		env.TRUNK_INFO = snapshot.info;
+		console.log(
+			`[Tributary] target repo ${snapshot.info.path}: ` +
+				`${snapshot.info.snapshottedFiles} files snapshotted, ` +
+				`${snapshot.info.sourceLines} source lines` +
+				(snapshot.info.commit ? `, commit ${snapshot.info.commit}` : ""),
+		);
+	}
+
+	// ── SIE retrieval: planner context for large repos ──────────────────
+	if (process.env.TRIBUTARY_CONTEXT !== "off") {
+		env.CONTEXT_RETRIEVER = makeContextRetriever();
+	}
+	if (process.env.TRIBUTARY_TRIAGE !== "off") {
+		env.TRIAGE_TASK = (goal: string) => triageTaskWithSie(goal);
 	}
 
 	// ── SANDBOX_GATE: merged tree checks run in an isolated container ────
@@ -106,7 +137,33 @@ export function buildEnv(
 					provider: "vultr",
 					model: process.env.VULTR_INFERENCE_MODEL ?? "vultr/glm-5.3-flash",
 				}
-			: undefined,
+			: process.env.OPENAI_API_KEY
+				? {
+						provider: "openai",
+						model: process.env.OPENAI_MODEL ?? "gpt-4.1-mini",
+					}
+				: undefined,
+		context:
+			process.env.TRIBUTARY_CONTEXT === "off"
+				? { strategy: "whole-tree" }
+				: {
+						strategy: process.env.SIE_API_KEY
+							? "sie-two-stage"
+							: "lexical-fallback",
+						embeddingModel: process.env.SIE_EMBEDDING_MODEL,
+						rerankModel: process.env.SIE_RERANK_MODEL,
+					},
+		approval: { required: process.env.TRIBUTARY_REQUIRE_APPROVAL === "1" },
+		triage:
+			process.env.TRIBUTARY_TRIAGE === "off"
+				? { strategy: "off" }
+				: {
+						strategy: process.env.SIE_API_KEY
+							? "sie-gliner-decide"
+							: "deterministic-only",
+						model: process.env.SIE_TRIAGE_MODEL,
+					},
+		target: env.TRUNK_INFO as Record<string, unknown> | undefined,
 	};
 
 	return env;

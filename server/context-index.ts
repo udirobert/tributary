@@ -1,0 +1,352 @@
+/**
+ * Two-stage SIE context retrieval for large repositories.
+ *
+ * Dense embeddings produce recall over file chunks; a cross-encoder reranks the
+ * shortlist against the engineering goal. The point is not a demo search box —
+ * it is making the coding agent operate on a 50k+ line repository without
+ * stuffing the whole tree into the planner prompt.
+ */
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { dirname } from "node:path";
+import { SieClient, type SieCallMeta } from "../src/sie";
+
+export interface ContextSelectionEvidence {
+	strategy: "sie-two-stage" | "lexical-fallback";
+	indexedFiles: number;
+	candidateCount: number;
+	cacheHit?: boolean;
+	embeddingModel?: string;
+	rerankModel?: string;
+	selected: {
+		path: string;
+		denseScore?: number;
+		rerankScore?: number;
+		chars: number;
+	}[];
+	calls: SieCallMeta[];
+	warning?: string;
+}
+
+export interface ContextSelection {
+	files: Record<string, string>;
+	evidence: ContextSelectionEvidence;
+}
+
+export interface ContextRetriever {
+	select(goal: string, tree: Record<string, string>): Promise<ContextSelection>;
+}
+
+interface IndexedFile {
+	path: string;
+	text: string;
+	chars: number;
+	embedding?: number[];
+}
+
+const EMBED_MODEL =
+	process.env.SIE_EMBEDDING_MODEL ?? "Qwen/Qwen3-Embedding-4B";
+const RERANK_MODEL = process.env.SIE_RERANK_MODEL ?? "Qwen/Qwen3-Reranker-4B";
+const MAX_INDEX_FILES = Number(process.env.TRIBUTARY_INDEX_FILES ?? 500);
+const FILE_CHARS = Number(process.env.TRIBUTARY_INDEX_FILE_CHARS ?? 5_000);
+const SELECT_FILES = Number(process.env.TRIBUTARY_CONTEXT_FILES ?? 7);
+const PER_FILE_PROMPT_CHARS = Number(
+	process.env.TRIBUTARY_CONTEXT_FILE_CHARS ?? 14_000,
+);
+const TOTAL_PROMPT_CHARS = Number(
+	process.env.TRIBUTARY_CONTEXT_TOTAL_CHARS ?? 55_000,
+);
+
+function isIndexable(path: string, content: string): boolean {
+	if (!/\.(ts|tsx|js|jsx|mjs|cjs|py|md|json|yaml|yml|toml)$/.test(path)) {
+		return false;
+	}
+	if (/\.min\.(js|css)$/.test(path)) return false;
+	if (/^(dist|build|coverage|node_modules)\//.test(path)) return false;
+	return content.length > 0;
+}
+
+function chunkText(path: string, content: string): string {
+	return `${path}\n${content.slice(0, FILE_CHARS)}`;
+}
+
+function cosine(a: number[], b: number[]): number {
+	let dot = 0;
+	let aa = 0;
+	let bb = 0;
+	for (let i = 0; i < Math.min(a.length, b.length); i++) {
+		dot += a[i] * b[i];
+		aa += a[i] * a[i];
+		bb += b[i] * b[i];
+	}
+	return aa && bb ? dot / Math.sqrt(aa * bb) : 0;
+}
+
+function lexicalScore(goal: string, file: IndexedFile): number {
+	const terms = new Set(
+		goal
+			.toLowerCase()
+			.split(/[^a-z0-9_]+/)
+			.filter((t) => t.length > 2),
+	);
+	if (terms.size === 0) return 0;
+	const haystack = `${file.path}\n${file.text.slice(0, 3000)}`.toLowerCase();
+	let score = 0;
+	for (const term of terms) {
+		if (file.path.toLowerCase().includes(term)) score += 3;
+		if (haystack.includes(term)) score += 1;
+	}
+	return score / terms.size;
+}
+
+function treeHash(entries: IndexedFile[]): string {
+	const hash = createHash("sha256");
+	for (const file of entries) {
+		hash.update(file.path);
+		hash.update("\0");
+		hash.update(String(file.chars));
+		hash.update("\0");
+		hash.update(file.text.slice(0, 200));
+		hash.update("\0");
+	}
+	return hash.digest("hex");
+}
+
+interface CacheFile {
+	key: string;
+	embeddingModel: string;
+	embeddings: Record<string, number[]>;
+}
+
+function readCache(path: string, key: string): CacheFile | null {
+	try {
+		if (!existsSync(path)) return null;
+		const parsed = JSON.parse(readFileSync(path, "utf8")) as CacheFile;
+		return parsed.key === key && parsed.embeddingModel === EMBED_MODEL
+			? parsed
+			: null;
+	} catch {
+		return null;
+	}
+}
+
+function clipFiles(
+	ranked: { file: IndexedFile; denseScore?: number; rerankScore?: number }[],
+	tree: Record<string, string>,
+): ContextSelection["files"] {
+	const out: Record<string, string> = {};
+	let total = 0;
+	for (const row of ranked.slice(0, SELECT_FILES)) {
+		const original = tree[row.file.path] ?? "";
+		const remaining = TOTAL_PROMPT_CHARS - total;
+		if (remaining <= 0) break;
+		const clipped = original.slice(
+			0,
+			Math.min(PER_FILE_PROMPT_CHARS, remaining),
+		);
+		out[row.file.path] = clipped;
+		total += clipped.length;
+	}
+	return out;
+}
+
+/** Build a retriever over the current trunk tree. */
+export function makeContextRetriever(opts?: {
+	sie?: SieClient;
+	cachePath?: string;
+}): ContextRetriever {
+	const sie = opts?.sie ?? new SieClient();
+	const cachePath = opts?.cachePath ?? ".tributary-context-cache.json";
+	let indexed:
+		| {
+				key: string;
+				files: IndexedFile[];
+				cacheHit: boolean;
+				calls: SieCallMeta[];
+		  }
+		| undefined;
+
+	async function indexTree(tree: Record<string, string>) {
+		const candidates = Object.entries(tree)
+			.filter(([path, content]) => isIndexable(path, content))
+			.sort(([a], [b]) => a.localeCompare(b))
+			.slice(0, MAX_INDEX_FILES)
+			.map(([path, content]) => ({
+				path,
+				text: content,
+				chars: content.length,
+			}));
+		const key = treeHash(candidates);
+		if (indexed?.key === key) return indexed;
+
+		const cached = readCache(cachePath, key);
+		const calls: SieCallMeta[] = [];
+		let cacheHit = false;
+		if (cached) {
+			cacheHit = true;
+			for (const file of candidates) {
+				file.embedding = cached.embeddings[file.path];
+			}
+		}
+
+		if (sie.enabled) {
+			const missing = candidates.filter((file) => !file.embedding?.length);
+			for (let i = 0; i < missing.length; i += 40) {
+				const batch = missing.slice(i, i + 40);
+				const result = await sie.encode(
+					EMBED_MODEL,
+					batch.map((file) => ({
+						id: file.path,
+						text: chunkText(file.path, file.text),
+					})),
+					"Represent this source file for retrieval by an engineering task:",
+				);
+				calls.push(result.meta);
+				for (const [index, item] of result.items.entries()) {
+					const file =
+						batch.find(
+							(row) =>
+								row.path === item.id ||
+								row.path === item.id?.replace(/^file:/, ""),
+						) ?? batch[index];
+					if (file && item.dense?.values) file.embedding = item.dense.values;
+				}
+			}
+			if (missing.length > 0) {
+				const embeddings: Record<string, number[]> = {};
+				for (const file of candidates) {
+					if (file.embedding) embeddings[file.path] = file.embedding;
+				}
+				mkdirSync(dirname(cachePath), { recursive: true });
+				writeFileSync(
+					cachePath,
+					JSON.stringify({ key, embeddingModel: EMBED_MODEL, embeddings }),
+				);
+			}
+		}
+
+		indexed = { key, files: candidates, cacheHit, calls };
+		return indexed;
+	}
+
+	return {
+		async select(goal, tree) {
+			const index = await indexTree(tree);
+			const calls = [...index.calls];
+			const useSie =
+				sie.enabled && index.files.some((file) => file.embedding?.length);
+
+			let denseRows: {
+				file: IndexedFile;
+				denseScore?: number;
+			}[];
+			if (useSie) {
+				try {
+					const embeddedQuery = await sie.encode(
+						EMBED_MODEL,
+						[{ id: "query", text: goal }],
+						"Represent this engineering task for retrieving relevant source files:",
+					);
+					calls.push(embeddedQuery.meta);
+					const queryVector = embeddedQuery.items[0]?.dense?.values;
+					if (!queryVector) throw new Error("SIE returned no query embedding");
+					denseRows = index.files
+						.filter((file) => file.embedding?.length)
+						.map((file) => ({
+							file,
+							denseScore: cosine(queryVector, file.embedding ?? []),
+						}))
+						.sort((a, b) => (b.denseScore ?? 0) - (a.denseScore ?? 0));
+				} catch (err) {
+					return fallback(goal, tree, index, calls, (err as Error).message);
+				}
+			} else {
+				return fallback(
+					goal,
+					tree,
+					index,
+					calls,
+					sie.enabled
+						? "index has no embeddings"
+						: "SIE_API_KEY is not configured",
+				);
+			}
+
+			const candidates = denseRows.slice(0, 24);
+			let ranked = candidates;
+			try {
+				const reranked = await sie.score(
+					RERANK_MODEL,
+					{ id: "goal", text: goal },
+					candidates.map((row) => ({
+						id: row.file.path,
+						text: chunkText(row.file.path, row.file.text).slice(0, 3500),
+					})),
+					"Judge whether this file is needed to complete the engineering task.",
+				);
+				calls.push(reranked.meta);
+				const byId = new Map(candidates.map((row) => [row.file.path, row]));
+				ranked = reranked.scores
+					.map((score) => {
+						const row = byId.get(score.item_id ?? "");
+						return row ? { ...row, rerankScore: score.score } : undefined;
+					})
+					.filter((row): row is NonNullable<typeof row> => Boolean(row));
+				if (ranked.length === 0) ranked = candidates;
+			} catch (err) {
+				calls.push({
+					model: RERANK_MODEL,
+					durationMs: 0,
+					usage: { warning: (err as Error).message },
+				});
+			}
+
+			return {
+				files: clipFiles(ranked, tree),
+				evidence: {
+					strategy: "sie-two-stage",
+					indexedFiles: index.files.length,
+					candidateCount: candidates.length,
+					cacheHit: index.cacheHit,
+					embeddingModel: EMBED_MODEL,
+					rerankModel: RERANK_MODEL,
+					selected: ranked.slice(0, SELECT_FILES).map((row) => ({
+						path: row.file.path,
+						denseScore: row.denseScore,
+						rerankScore: row.rerankScore,
+						chars: row.file.chars,
+					})),
+					calls,
+				},
+			};
+		},
+	};
+
+	function fallback(
+		goal: string,
+		tree: Record<string, string>,
+		index: NonNullable<typeof indexed>,
+		calls: SieCallMeta[],
+		warning: string,
+	): ContextSelection {
+		const ranked = index.files
+			.map((file) => ({ file, denseScore: lexicalScore(goal, file) }))
+			.sort((a, b) => (b.denseScore ?? 0) - (a.denseScore ?? 0));
+		return {
+			files: clipFiles(ranked, tree),
+			evidence: {
+				strategy: "lexical-fallback",
+				indexedFiles: index.files.length,
+				candidateCount: Math.min(24, ranked.length),
+				cacheHit: index.cacheHit,
+				selected: ranked.slice(0, SELECT_FILES).map((row) => ({
+					path: row.file.path,
+					denseScore: row.denseScore,
+					chars: row.file.chars,
+				})),
+				calls,
+				warning,
+			},
+		};
+	}
+}

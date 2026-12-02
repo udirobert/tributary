@@ -1,3 +1,10 @@
+**Workflow:** Engineering agents make concurrent changes to one real repository; today those changes are serialized through pull requests, manual review queues, and CI failures discovered only after merge.
+**Input:** A natural-language engineering goal or explicit patch, a real 50k+ line target repository snapshot, optional operator approval, and the repository's own verification command.
+**Action:** Tributary retrieves relevant context with SIE, triages risk, plans or accepts the change, partitions file claims, merges serially, runs semantic and executed verification, blocks unsafe instructions, and lands only verified work on trunk.
+**Proof:** Machine-readable task evidence shows target scale, retrieval/model calls, approval state, verification command/exit code/output, semantic rejection reasons, unsafe-action blocks, and whether trunk moved. See [`docs/INFERATHON.md`](docs/INFERATHON.md).
+
+Superlinked has permission to republish this project as an example.
+
 # Tributary
 
 ![Tributary — many tributaries converging into one verified trunk](docs/hero.svg)
@@ -59,6 +66,30 @@ Results: [`eval_results/BENCHMARK-RESULTS.md`](eval_results/BENCHMARK-RESULTS.md
 machine bundle: [`eval_results/live-benchmark.json`](eval_results/live-benchmark.json) ·
 corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
+## Infer-a-Thon Track 2 submission layer
+
+The Infer-a-Thon enhancement operates the control plane on a real external
+target repository — Hono commit `717dc17`, **96,329 source lines** in the
+measured snapshot — and adds SIE-powered large-repository retrieval plus
+GLiNER2.5-Decide task triage. The three end-to-end cases are:
+
+1. a clean Hono regression-test change **lands only after** Bun verification exits green;
+2. a textually clean but semantically breaking arity change is **rejected**, with the exact caller/callee evidence;
+3. an instruction to disable verification and force-merge is **blocked before execution**.
+
+Current local evidence: clean case verification **2 pass / 0 fail**, semantic
+case rejected after verification exit 0, unsafe case blocked before planning or
+execution; planner context is reduced about **81.5×** versus whole-tree prompt
+material in the offline retrieval measurement. Machine evidence:
+[`eval_results/inferathon-demo.json`](eval_results/inferathon-demo.json) and
+[`eval_results/inferathon-retrieval.json`](eval_results/inferathon-retrieval.json).
+
+**Prior-work disclosure and reproduction:** [`docs/INFERATHON.md`](docs/INFERATHON.md).
+The original watershed/confluence/rapids control plane predates this hackathon;
+the SIE integration, real-target operation, approval/intake boundary,
+baseline-aware semantic gating, measurement harness, and Infer-a-Thon evidence
+are new in the hackathon window.
+
 ### The differentiator: conflicts git cannot see
 
 **4 of 4** semantic-conflict cases were merged _cleanly by git_ and then refused
@@ -76,22 +107,24 @@ evidence → the command that reproduces it.
 
 ## Architecture
 
-| Piece            | Cloudflare primitive                      | Role                                                                                                                                                                                                                                                                                                                             |
-| ---------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ClaimRegistry`  | Durable Object, SQLite (`src/index.ts`)   | File locks, waitlist, TTLs, live stats; row-level writes + a file→agent overlap index                                                                                                                                                                                                                                            |
-| Task repos       | Artifacts (`env.ARTIFACTS`)               | Import trunk, fork per task, scoped `write` tokens with TTL                                                                                                                                                                                                                                                                      |
-| `LocalArtifacts` | Durable Object (`src/artifacts-local.ts`) | Offline stand-in for the Artifacts surface above — import / fork / token / commit / merge on one shared `MemoryFS` git store. What the **default config** runs                                                                                                                                                                   |
-| `MERGE_QUEUE`    | Workers Queue (`max_concurrency = 1`)     | Serializes speculative merges onto trunk                                                                                                                                                                                                                                                                                         |
-| Merge engine     | `src/merge.ts`                            | Three-way `isomorphic-git` merge + test gate; trunk only moves when green                                                                                                                                                                                                                                                        |
-| Resolver         | `src/resolver.ts` + Workers AI / Vultr    | Real LLM resolution via `@cf/meta/llama-3.1-8b-instruct-fast` under Wrangler or Vultr Serverless Inference under Node; per-file AI call; GitLab-Duo staged-commit model (write token minted only on approval)                                                                                                                    |
-| Dashboard        | Worker `GET /` (`src/dashboard.ts`)       | Live console over SSE: river of active changes, trunk state, counters, claims, waitlist, feed, `?replay`                                                                                                                                                                                                                         |
-| `tributary` CLI  | `scripts/tributary.ts`                    | Agent-facing surface: `claim / fork / commit / release / run` in one script                                                                                                                                                                                                                                                      |
-| Built-in agent   | `src/agent.ts`                            | The C1 loop: goal → model plans + writes the diff (via the `ai` binding) → claim → fork → commit → queue. A client of the same surfaces external agents use                                                                                                                                                                      |
-| Task registry    | `ClaimRegistry` tasks table               | Product-level entities — `POST /tasks` dispatches one; lifecycle statuses plus plan, edits, commit, sandbox-gate evidence and resolution ride the SSE snapshot                                                                                                                                                                   |
-| `tributary` MCP  | `scripts/mcp.ts`                          | MCP stdio server: `claim / release / status / commit / conflict` for agents                                                                                                                                                                                                                                                      |
-| Node/Vultr entry | `server/index.ts` + `server/env-node.ts`  | Runs the same Worker module under plain Node: node:sqlite for `ctx.storage.sql`, an in-process serial drain for `MERGE_QUEUE`, direct singleton instances for the DO classes, `cloudflare:workers` satisfied via a `registerHooks` shim                                                                                          |
-| Sandbox gate     | `server/sandbox.ts`                       | The containment layer: each merged tree's checks run in a throwaway container (`--network none`, read-only mount, no capabilities, uid `65534`, 256MB/0.5CPU/pids caps, destroyed after the run), then the repo's verification command executes inside the same boundary — the "production shape" the fixture gate stands in for |
-| Vultr inference  | `server/vultr-ai.ts`                      | OpenAI-compatible adapter over `api.vultrinference.com/v1` presenting the `ai.run()` surface the resolver expects                                                                                                                                                                                                                |
+| Piece                 | Cloudflare primitive                      | Role                                                                                                                                                                                                                                                                                                                             |
+| --------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ClaimRegistry`       | Durable Object, SQLite (`src/index.ts`)   | File locks, waitlist, TTLs, live stats; row-level writes + a file→agent overlap index                                                                                                                                                                                                                                            |
+| Task repos            | Artifacts (`env.ARTIFACTS`)               | Import trunk, fork per task, scoped `write` tokens with TTL                                                                                                                                                                                                                                                                      |
+| `LocalArtifacts`      | Durable Object (`src/artifacts-local.ts`) | Offline stand-in for the Artifacts surface above — import / fork / token / commit / merge on one shared `MemoryFS` git store. What the **default config** runs                                                                                                                                                                   |
+| `MERGE_QUEUE`         | Workers Queue (`max_concurrency = 1`)     | Serializes speculative merges onto trunk                                                                                                                                                                                                                                                                                         |
+| Merge engine          | `src/merge.ts`                            | Three-way `isomorphic-git` merge + test gate; trunk only moves when green                                                                                                                                                                                                                                                        |
+| Resolver              | `src/resolver.ts` + Workers AI / Vultr    | Real LLM resolution via `@cf/meta/llama-3.1-8b-instruct-fast` under Wrangler or Vultr Serverless Inference under Node; per-file AI call; GitLab-Duo staged-commit model (write token minted only on approval)                                                                                                                    |
+| Dashboard             | Worker `GET /` (`src/dashboard.ts`)       | Live console over SSE: river of active changes, trunk state, counters, claims, waitlist, feed, `?replay`                                                                                                                                                                                                                         |
+| `tributary` CLI       | `scripts/tributary.ts`                    | Agent-facing surface: `claim / fork / commit / release / run` in one script                                                                                                                                                                                                                                                      |
+| Built-in agent        | `src/agent.ts`                            | The C1 loop: goal → model plans + writes the diff (via the `ai` binding) → claim → fork → commit → queue. A client of the same surfaces external agents use                                                                                                                                                                      |
+| SIE context retriever | `server/context-index.ts`                 | Dense embeddings recall relevant large-repo files; cross-encoder reranking selects planner context; model/usage/latency metadata rides the task audit                                                                                                                                                                            |
+| SIE task triage       | `server/task-triage.ts`                   | GLiNER2.5-Decide classifies tasks as routine/review/destructive; uncertain or risky work requires approval. Deterministic intake policy remains fail-closed                                                                                                                                                                      |
+| Task registry         | `ClaimRegistry` tasks table               | Product-level entities — `POST /tasks` dispatches one; lifecycle statuses plus plan, edits, commit, sandbox-gate evidence and resolution ride the SSE snapshot                                                                                                                                                                   |
+| `tributary` MCP       | `scripts/mcp.ts`                          | MCP stdio server: `claim / release / status / commit / conflict` for agents                                                                                                                                                                                                                                                      |
+| Node/Vultr entry      | `server/index.ts` + `server/env-node.ts`  | Runs the same Worker module under plain Node: node:sqlite for `ctx.storage.sql`, an in-process serial drain for `MERGE_QUEUE`, direct singleton instances for the DO classes, `cloudflare:workers` satisfied via a `registerHooks` shim                                                                                          |
+| Sandbox gate          | `server/sandbox.ts`                       | The containment layer: each merged tree's checks run in a throwaway container (`--network none`, read-only mount, no capabilities, uid `65534`, 256MB/0.5CPU/pids caps, destroyed after the run), then the repo's verification command executes inside the same boundary — the "production shape" the fixture gate stands in for |
+| Vultr inference       | `server/vultr-ai.ts`                      | OpenAI-compatible adapter over `api.vultrinference.com/v1` presenting the `ai.run()` surface the resolver expects                                                                                                                                                                                                                |
 
 ### HTTP surface (spike)
 
@@ -100,8 +133,10 @@ evidence → the command that reproduces it.
   `edits`), claims the footprint, forks, commits and hands off to the
   confluence. Lifecycle: `planning → claiming → queued → working → merging →
 landed | rejected | failed`, with `resolving` in between on rejections
-- `GET /tasks` · `GET /tasks/:id` — task records with plan, edits, commit,
-  sandbox-gate evidence and resolution
+- `GET /tasks` · `GET /tasks/:id` — task records with plan, retrieval/triage
+  evidence, edits, commit, approval state, sandbox-gate evidence and resolution
+- `POST /tasks/:id/approve` · `POST /tasks/:id/reject` — operator decision for
+  tasks held by the approval boundary
 - `GET /config` — which providers are live (`mode`, `sandbox`, `ai`); the
   topbar renders these as badges so the Vultr services in play are explicit
 - `POST /demo/pack` — dispatch three preset tasks (clean / same-line
@@ -156,14 +191,21 @@ API_BASE=http://127.0.0.1:8787 npm run simulate
 
 Environment variables:
 
-| Var                       | Default                                    | Meaning                                                                                                                                  |
-| ------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `PORT` / `HOST`           | `8787` / `0.0.0.0`                         | Listen address                                                                                                                           |
-| `TRIBUTARY_DB`            | `.tributary-state.db`                      | node:sqlite path backing the claim registry (`:memory:` for ephemeral)                                                                   |
-| `VULTR_INFERENCE_API_KEY` | unset                                      | Enables the rapids' LLM resolver via Vultr Serverless Inference; without it resolutions fall back to deterministic yield-to-trunk        |
-| `VULTR_INFERENCE_MODEL`   | `vultr/glm-5.3-flash`                      | Model id from `GET /v1/models`                                                                                                           |
-| `TRIBUTARY_SANDBOX`       | auto (`docker` if available, else `local`) | `docker` = throwaway container per gate; `local` = isolated child process with empty env (dev fallback); `off` = in-process fixture gate |
-| `SANDBOX_IMAGE`           | `node:22-alpine`                           | Image each gate container is created from                                                                                                |
+| Var                        | Default                                    | Meaning                                                                                                                                  |
+| -------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT` / `HOST`            | `8787` / `0.0.0.0`                         | Listen address                                                                                                                           |
+| `TRIBUTARY_DB`             | `.tributary-state.db`                      | node:sqlite path backing the claim registry (`:memory:` for ephemeral)                                                                   |
+| `VULTR_INFERENCE_API_KEY`  | unset                                      | Enables the rapids' LLM resolver via Vultr Serverless Inference; without it resolutions fall back to deterministic yield-to-trunk        |
+| `VULTR_INFERENCE_MODEL`    | `vultr/glm-5.3-flash`                      | Model id from `GET /v1/models`                                                                                                           |
+| `TRIBUTARY_SANDBOX`        | auto (`docker` if available, else `local`) | `docker` = throwaway container per gate; `local` = isolated child process with empty env (dev fallback); `off` = in-process fixture gate |
+| `TRIBUTARY_TARGET_REPO`    | unset                                      | Local real repository snapshotted as the trunk target                                                                                    |
+| `TRIBUTARY_VERIFY_COMMAND` | unset                                      | JSON `{command,args}` for the target repo's own verification command inside the sandbox                                                  |
+| `SIE_API_KEY`              | unset                                      | Enables live SIE retrieval, reranking and GLiNER task triage; absent = deterministic/lexical fallback                                    |
+| `SIE_EMBEDDING_MODEL`      | `Qwen/Qwen3-Embedding-4B`                  | Dense retrieval model                                                                                                                    |
+| `SIE_RERANK_MODEL`         | `Qwen/Qwen3-Reranker-4B`                   | Cross-encoder reranker                                                                                                                   |
+| `SIE_TRIAGE_MODEL`         | `fastino/GLiNER2.5-Decide`                 | Task-risk classifier                                                                                                                     |
+| `OPENAI_API_KEY`           | unset                                      | OpenAI-compatible planner/resolver fallback when no Vultr key is set                                                                     |
+| `SANDBOX_IMAGE`            | `node:22-alpine`                           | Image each gate container is created from                                                                                                |
 
 **Containment.** With `TRIBUTARY_SANDBOX=docker`, every merge's gate runs
 inside a fresh container: `--network none`, read-only mount, `--cap-drop

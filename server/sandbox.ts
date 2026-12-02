@@ -97,9 +97,13 @@ const walk = (d) => {
 	}
 };
 walk(root);
+const hasCustomVerify = existsSync(join(root, ".tributary-verify.json"));
 let bad = packageInvalid ? 1 : 0;
 for (const f of files) {
 	if (!/\\.(mjs|cjs|js|mts|cts|ts|tsx)$/.test(f)) continue;
+	// A target repo with an explicit verification command owns compile/test
+	// correctness; Node strip-only TS parsing rejects valid TSX/enums/type exports.
+	if (hasCustomVerify) break;
 	try {
 		let source = readFileSync(f, "utf8");
 		// TypeScript is stripped before the syntax check so a .ts file is
@@ -122,13 +126,25 @@ for (const f of files) {
 		bad++;
 	}
 }
-const verifyRel = ["verify.cjs", "verify.js"].find((p) => existsSync(join(root, p)));
-const useNpm = !verifyRel && pkg && pkg.scripts && typeof pkg.scripts.test === "string" && pkg.scripts.test.trim();
+let customVerify = null;
+if (existsSync(join(root, ".tributary-verify.json"))) {
+	try {
+		customVerify = JSON.parse(readFileSync(join(root, ".tributary-verify.json"), "utf8"));
+	} catch (e) {
+		console.error(".tributary-verify.json invalid: " + e.message);
+		bad++;
+	}
+}
+const verifyRel = customVerify ? null : ["verify.cjs", "verify.js"].find((p) => existsSync(join(root, p)));
+const useNpm = !customVerify && !verifyRel && pkg && pkg.scripts && typeof pkg.scripts.test === "string" && pkg.scripts.test.trim();
 let verify = null;
 if (bad === 0) {
 	let cmd = null;
 	let args = [];
-	if (verifyRel) {
+	if (customVerify && typeof customVerify.command === "string") {
+		cmd = customVerify.command;
+		args = Array.isArray(customVerify.args) ? customVerify.args.map(String) : [];
+	} else if (verifyRel) {
 		cmd = process.execPath;
 		args = [verifyRel];
 	} else if (useNpm) {
@@ -157,7 +173,7 @@ if (bad === 0) {
 		const stdout = sanitize(v.stdout ?? "");
 		const stderr = sanitize(v.stderr ?? "");
 		verify = {
-			command: cmd === process.execPath ? "node " + verifyRel : "npm test",
+			command: customVerify ? [cmd, ...args].join(" ") : cmd === process.execPath ? "node " + verifyRel : "npm test",
 			exitCode,
 			durationMs: Date.now() - started,
 			timedOut,
@@ -271,6 +287,12 @@ async function runGate(
 			writeFileSync(full, content);
 		}
 		writeFileSync(join(dir, GATE_FILENAME), GATE_SOURCE);
+		if (process.env.TRIBUTARY_VERIFY_COMMAND) {
+			writeFileSync(
+				join(dir, ".tributary-verify.json"),
+				process.env.TRIBUTARY_VERIFY_COMMAND,
+			);
+		}
 
 		const result =
 			provider === "docker" ? await dockerRun(dir) : await localRun(dir);

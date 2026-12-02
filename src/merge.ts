@@ -766,11 +766,20 @@ export async function semanticGateFindings(
 		const src = (await fs.promises.readFile(file, "utf8")) as string;
 		const analysis = analyzeSource(src, rel);
 		if (!analysis.ok) {
-			parseFindings.push({
-				kind: "parse",
-				file: rel,
-				detail: `semantic gate: ${rel} does not parse (${analysis.message})`,
-			});
+			// TypeScript/TSX use non-erasable constructs (enums, JSX, type-only
+			// re-exports) that strip-only parsing cannot represent. Treat those
+			// parse failures as outside this gate's visibility rather than making
+			// every real TypeScript repository unmergeable; the executed project
+			// verification remains responsible for compile correctness. JavaScript
+			// parse failures still fail closed, and parseable TS still contributes
+			// arity facts.
+			if (!/\.tsx?$/.test(rel)) {
+				parseFindings.push({
+					kind: "parse",
+					file: rel,
+					detail: `semantic gate: ${rel} does not parse (${analysis.message})`,
+				});
+			}
 			continue;
 		}
 		// Replay the file's ops in source order so both write semantics
@@ -827,6 +836,33 @@ export async function semanticGateFindings(
 					`a conflict git cannot see`,
 			};
 		});
+}
+
+/**
+ * Findings introduced by a merge, treating the trunk's pre-existing gate
+ * findings as baseline. Real repositories are not green under a young static
+ * gate (optional arguments and cross-module type constructs create noise), so
+ * the merge gate must answer the narrower question it can honestly answer:
+ * did this change introduce a new semantic violation? Multiplying identical
+ * findings is preserved by counting keys, not using a bare set.
+ */
+export function introducedGateFindings(
+	baseline: GateFinding[],
+	merged: GateFinding[],
+): GateFinding[] {
+	const remaining = new Map<string, number>();
+	for (const finding of baseline) {
+		const key = `${finding.kind}\0${finding.file}\0${finding.detail}`;
+		remaining.set(key, (remaining.get(key) ?? 0) + 1);
+	}
+	const introduced: GateFinding[] = [];
+	for (const finding of merged) {
+		const key = `${finding.kind}\0${finding.file}\0${finding.detail}`;
+		const count = remaining.get(key) ?? 0;
+		if (count > 0) remaining.set(key, count - 1);
+		else introduced.push(finding);
+	}
+	return introduced;
 }
 
 /**
@@ -926,6 +962,7 @@ export async function mergeTaskIntoTrunk(opts: {
 		checkout: true,
 	});
 
+	const baselineSemanticFindings = await semanticGateFindings(fs, dir);
 	const outcome = await mergeBranches(
 		fs,
 		dir,
@@ -939,12 +976,17 @@ export async function mergeTaskIntoTrunk(opts: {
 	const verdict = opts.gate
 		? await opts.gate(await collectTree(fs, dir))
 		: null;
+	const mergedSemanticFindings = await semanticGateFindings(fs, dir);
+	const introducedFindings = introducedGateFindings(
+		baselineSemanticFindings,
+		mergedSemanticFindings,
+	);
 	const gateFailure =
 		(verdict
 			? verdict.ok
 				? null
 				: (verdict.reason ?? "sandbox gate failed")
-			: await runTestGate(fs, dir)) ?? (await runSemanticGate(fs, dir));
+			: await runTestGate(fs, dir)) ?? introducedFindings[0]?.detail;
 	if (gateFailure) {
 		return {
 			status: "failed",

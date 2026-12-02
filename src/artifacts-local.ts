@@ -36,7 +36,8 @@ import {
 	collectTree,
 	mergeBranches,
 	runTestGate,
-	runSemanticGate,
+	semanticGateFindings,
+	introducedGateFindings,
 	type MergeOutcome,
 	type SandboxGate,
 } from "./merge";
@@ -138,7 +139,14 @@ export class LocalArtifacts extends DurableObject {
 
 	/** Write the trunk fixture, committing only if it actually changed anything. */
 	private async writeSeedAndCommit(message: string): Promise<void> {
-		for (const [filepath, content] of Object.entries(SEED_FILES)) {
+		const env = (
+			this as unknown as { env?: { TRUNK_FILES?: Record<string, string> } }
+		).env;
+		const seed =
+			env?.TRUNK_FILES && Object.keys(env.TRUNK_FILES).length
+				? env.TRUNK_FILES
+				: SEED_FILES;
+		for (const [filepath, content] of Object.entries(seed)) {
 			await this.fs.promises.writeFile(`${DIR}/${filepath}`, content);
 			await git.add({ fs: this.fs, dir: DIR, filepath });
 		}
@@ -305,6 +313,16 @@ export class LocalArtifacts extends DurableObject {
 				ref: TRUNK_BRANCH,
 			});
 
+			// The previous operation often leaves the shared worktree on the task
+			// branch. Baseline findings must be measured on trunk, not on the
+			// change being evaluated, or the violation would subtract itself.
+			await git.checkout({
+				fs: this.fs,
+				dir: DIR,
+				ref: TRUNK_BRANCH,
+				force: true,
+			});
+			const baselineSemanticFindings = await semanticGateFindings(this.fs, DIR);
 			const outcome = await mergeBranches(
 				this.fs,
 				DIR,
@@ -318,13 +336,17 @@ export class LocalArtifacts extends DurableObject {
 			const verdict = args.gate
 				? await args.gate(await collectTree(this.fs, DIR))
 				: null;
+			const mergedSemanticFindings = await semanticGateFindings(this.fs, DIR);
+			const introducedFindings = introducedGateFindings(
+				baselineSemanticFindings,
+				mergedSemanticFindings,
+			);
 			const gateFailure =
 				(verdict
 					? verdict.ok
 						? null
 						: (verdict.reason ?? "sandbox gate failed")
-					: await runTestGate(this.fs, DIR)) ??
-				(await runSemanticGate(this.fs, DIR));
+					: await runTestGate(this.fs, DIR)) ?? introducedFindings[0]?.detail;
 
 			if (gateFailure || outcome.status === "failed") {
 				// Rewind the trunk ref — locally the merge advanced the branch in
@@ -359,20 +381,38 @@ export class LocalArtifacts extends DurableObject {
 	}
 
 	/**
+	 * Read a commit's tree directly from the object store. Checkout-and-scan is
+	 * simple, but on a 500-file real repository it rewrites the shared working
+	 * tree on every planner call; the object-store walk is read-only and much
+	 * cheaper.
+	 */
+	private async readTreeAtRef(ref: string): Promise<Record<string, string>> {
+		const files: Record<string, string> = {};
+		const decoder = new TextDecoder();
+		await git.walk({
+			fs: this.fs,
+			dir: DIR,
+			trees: [git.TREE({ ref })],
+			map: async (filepath, entries) => {
+				if (filepath === ".") return undefined;
+				const entry = entries?.[0];
+				if (!entry || (await entry.type()) !== "blob") return undefined;
+				const content = await entry.content();
+				if (content) files[filepath] = decoder.decode(content);
+				return undefined;
+			},
+		});
+		return files;
+	}
+
+	/**
 	 * Read a repo's full tree as path -> content. The agent planner uses the
 	 * trunk tree as its working context — what it is allowed to change.
 	 */
 	async readTree(args: { repo: string }): Promise<Record<string, string>> {
 		return this.run(async () => {
 			await this.boot();
-			const branch = this.branchFor(args.repo);
-			await git.checkout({
-				fs: this.fs,
-				dir: DIR,
-				ref: branch,
-				force: true,
-			});
-			return collectTree(this.fs, DIR);
+			return this.readTreeAtRef(this.branchFor(args.repo));
 		});
 	}
 

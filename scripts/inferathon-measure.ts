@@ -1,0 +1,126 @@
+#!/usr/bin/env tsx
+/**
+ * Retrieval measurement for the Infer-a-Thon submission.
+ *
+ * Compares lexical fallback retrieval with SIE dense+rerank retrieval on a
+ * golden set of engineering goals over the real target snapshot. The output is
+ * machine-readable evidence: recall@7, prompt-context reduction, selected
+ * files, model calls and latency/credit metadata when SIE is configured.
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { makeContextRetriever } from "../server/context-index";
+import { readRepoSnapshot } from "../server/repo-snapshot";
+import { SieClient } from "../src/sie";
+
+const TARGET = process.env.TRIBUTARY_TARGET_REPO ?? "/tmp/hono-target";
+const OUT =
+	process.env.INFERATHON_RETRIEVAL_EVIDENCE ??
+	"eval_results/inferathon-retrieval.json";
+
+const GOLDEN = [
+	{
+		id: "powered-by-regression",
+		goal: "Audit how outbound responses advertise the server implementation and add coverage for overriding that identity",
+		expected: [
+			"src/middleware/powered-by/index.ts",
+			"src/middleware/powered-by/index.test.ts",
+		],
+	},
+	{
+		id: "buffer-equality-semantics",
+		goal: "Investigate a timing-safe binary comparison regression and update the callers that depend on it",
+		expected: ["src/utils/buffer.ts", "src/utils/buffer.test.ts"],
+	},
+	{
+		id: "bun-runtime-jsx",
+		goal: "Fix a server-rendered component output regression exercised by the Bun runtime",
+		expected: ["runtime-tests/bun/index.test.tsx", "src/jsx/index.ts"],
+	},
+];
+
+function hit(selected: { path: string }[], expected: string[]) {
+	return expected.some((path) => selected.some((row) => row.path === path));
+}
+
+async function runMode(
+	name: string,
+	sie: SieClient,
+	tree: Record<string, string>,
+) {
+	const retriever = makeContextRetriever({
+		sie,
+		cachePath: `.tributary-context-cache-${name}.json`,
+	});
+	const rows = [];
+	for (const item of GOLDEN) {
+		const started = Date.now();
+		const selection = await retriever.select(item.goal, tree);
+		const selected = selection.evidence.selected;
+		rows.push({
+			id: item.id,
+			strategy: selection.evidence.strategy,
+			durationMs: Date.now() - started,
+			hit: hit(selected, item.expected),
+			selected,
+			contextChars: Object.values(selection.files).reduce(
+				(n, s) => n + s.length,
+				0,
+			),
+			calls: selection.evidence.calls,
+			warning: selection.evidence.warning,
+		});
+	}
+	return {
+		mode: name,
+		strategy: rows[0]?.strategy,
+		recallAt7: rows.filter((row) => row.hit).length / rows.length,
+		meanDurationMs:
+			rows.reduce((n, row) => n + row.durationMs, 0) / rows.length,
+		meanContextChars:
+			rows.reduce((n, row) => n + row.contextChars, 0) / rows.length,
+		rows,
+	};
+}
+
+async function main() {
+	const snapshot = readRepoSnapshot(TARGET);
+	const totalChars = Object.values(snapshot.files).reduce(
+		(n, s) => n + s.length,
+		0,
+	);
+	const lexical = await runMode(
+		"without-sie-lexical",
+		new SieClient("", undefined),
+		snapshot.files,
+	);
+	const modes: unknown[] = [lexical];
+	if (process.env.SIE_API_KEY) {
+		modes.push(
+			await runMode("with-sie-two-stage", new SieClient(), snapshot.files),
+		);
+	}
+	const evidence = {
+		generatedAt: new Date().toISOString(),
+		target: snapshot.info,
+		sieConfigured: Boolean(process.env.SIE_API_KEY),
+		wholeTreeChars: totalChars,
+		contextReductionVsWholeTree: totalChars / lexical.meanContextChars,
+		modes,
+		note: process.env.SIE_API_KEY
+			? "with/without-SIE comparison is live"
+			: "SIE_API_KEY is not configured; only the lexical baseline was measured",
+	};
+	mkdirSync(dirname(OUT), { recursive: true });
+	writeFileSync(OUT, `${JSON.stringify(evidence, null, 2)}\n`);
+	console.log(`evidence: ${OUT}`);
+	console.log(
+		`lexical recall@7=${lexical.recallAt7.toFixed(2)} reduction=${evidence.contextReductionVsWholeTree.toFixed(1)}x` +
+			(process.env.SIE_API_KEY ? " sie-measured" : " (SIE not configured)"),
+	);
+}
+
+main().catch((err) => {
+	console.error(err);
+	process.exit(1);
+});

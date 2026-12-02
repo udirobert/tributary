@@ -8,6 +8,7 @@ import { mergeTaskIntoTrunk } from "./merge";
 import { DASHBOARD_HTML } from "./dashboard";
 import { publicFileResponse } from "./site";
 import { LocalArtifacts } from "./artifacts-local";
+import { assessTaskSafety } from "./policy";
 import {
 	enqueueAgentTask,
 	prepareAgentTask,
@@ -51,6 +52,25 @@ export interface Env {
 	 * wrangler, where the in-process gates run as before.
 	 */
 	SANDBOX_GATE?: import("./merge").SandboxGate;
+	/** Optional large-repository planner context selector (Node runtime). */
+	CONTEXT_RETRIEVER?: {
+		select(
+			goal: string,
+			tree: Record<string, string>,
+		): Promise<{ files: Record<string, string>; evidence: unknown }>;
+	};
+	/** Optional SIE task-risk classifier (Node runtime). */
+	TRIAGE_TASK?: (goal: string) => Promise<{
+		requiresApproval: boolean;
+		reason: string;
+		[key: string]: unknown;
+	}>;
+	/** Seed files for LocalArtifacts when importing a real local repository. */
+	TRUNK_FILES?: Record<string, string>;
+	TRUNK_INFO?: Record<string, unknown>;
+	/** Fail closed for consequential automated writes when enabled. */
+	REQUIRE_APPROVAL?: boolean;
+
 	/**
 	 * Runtime self-description served at GET /config — set by the Node/Vultr
 	 * entry so the UI can show which providers are actually live (inference
@@ -60,6 +80,14 @@ export interface Env {
 		mode: string;
 		sandbox: string;
 		ai?: { provider: string; model: string };
+		context?: {
+			strategy: string;
+			embeddingModel?: string;
+			rerankModel?: string;
+		};
+		approval?: { required: boolean };
+		triage?: { strategy: string; model?: string };
+		target?: Record<string, unknown>;
 	};
 }
 
@@ -300,7 +328,7 @@ export class ClaimRegistry extends DurableObject {
 			);
 		`);
 		// Existing databases pick up the new columns idempotently.
-		for (const col of ["before", "history"]) {
+		for (const col of ["before", "history", "approval", "triage"]) {
 			try {
 				this.sql.exec(`ALTER TABLE tasks ADD COLUMN ${col} TEXT`);
 			} catch {
@@ -684,6 +712,8 @@ export class ClaimRegistry extends DurableObject {
 		goal: string;
 		footprint: string[];
 		edits?: Record<string, string>;
+		approval?: TaskRecord["approval"];
+		triage?: unknown;
 	}): Promise<TaskRecord> {
 		const now = Date.now();
 		const task: TaskRecord = {
@@ -691,19 +721,28 @@ export class ClaimRegistry extends DurableObject {
 			agentId: t.agentId,
 			goal: t.goal,
 			footprint: t.footprint,
-			status: "planning",
+			status:
+				t.approval?.state === "rejected"
+					? "blocked"
+					: t.approval?.state === "pending"
+						? "awaiting-approval"
+						: "planning",
 			edits: t.edits,
+			approval: t.approval,
+			triage: t.triage,
 			createdAt: now,
 			updatedAt: now,
 		};
 		this.sql.exec(
-			"INSERT INTO tasks (id, agent_id, goal, footprint, status, edits, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+			"INSERT INTO tasks (id, agent_id, goal, footprint, status, edits, approval, triage, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 			task.id,
 			task.agentId,
 			task.goal,
 			JSON.stringify(task.footprint),
 			task.status,
 			task.edits ? JSON.stringify(task.edits) : null,
+			task.approval ? JSON.stringify(task.approval) : null,
+			task.triage ? JSON.stringify(task.triage) : null,
 			now,
 			now,
 		);
@@ -728,6 +767,8 @@ export class ClaimRegistry extends DurableObject {
 			commit: (row.commit_hash as string) ?? undefined,
 			gate: json(row.gate),
 			resolution: json(row.resolution),
+			approval: json(row.approval),
+			triage: json(row.triage),
 			reason: (row.reason as string) ?? undefined,
 			history: json(row.history),
 			createdAt: row.created_at as number,
@@ -778,7 +819,7 @@ export class ClaimRegistry extends DurableObject {
 			];
 		}
 		this.sql.exec(
-			"UPDATE tasks SET status = ?, footprint = ?, plan = ?, edits = ?, before = ?, repo = ?, commit_hash = ?, gate = ?, resolution = ?, reason = ?, history = ?, updated_at = ? WHERE id = ?",
+			"UPDATE tasks SET status = ?, footprint = ?, plan = ?, edits = ?, before = ?, repo = ?, commit_hash = ?, gate = ?, resolution = ?, approval = ?, triage = ?, reason = ?, history = ?, updated_at = ? WHERE id = ?",
 			next.status,
 			JSON.stringify(next.footprint),
 			next.plan ? JSON.stringify(next.plan) : null,
@@ -788,6 +829,8 @@ export class ClaimRegistry extends DurableObject {
 			next.commit ?? null,
 			next.gate ? JSON.stringify(next.gate) : null,
 			next.resolution ? JSON.stringify(next.resolution) : null,
+			next.approval ? JSON.stringify(next.approval) : null,
+			next.triage ? JSON.stringify(next.triage) : null,
 			next.reason ?? null,
 			next.history ? JSON.stringify(next.history) : null,
 			next.updatedAt,
@@ -853,6 +896,31 @@ async function handleFetch(
 		const stub = env.CLAIM_REGISTRY.get(
 			env.CLAIM_REGISTRY.idFromName("global"),
 		);
+		const footprint = Array.isArray(body.footprint) ? body.footprint : [];
+		const edits =
+			body.edits && typeof body.edits === "object" ? body.edits : undefined;
+		const safety = assessTaskSafety({ goal: body.goal, footprint, edits });
+		const triage = env.TRIAGE_TASK
+			? await env.TRIAGE_TASK(body.goal)
+			: undefined;
+		const requiresApproval =
+			body.requireApproval === true ||
+			env.REQUIRE_APPROVAL === true ||
+			triage?.requiresApproval === true;
+		const approval =
+			safety.status === "block"
+				? {
+						state: "rejected" as const,
+						reason: `blocked by intake policy: ${safety.reasons.join("; ")}`,
+						at: Date.now(),
+					}
+				: requiresApproval
+					? {
+							state: "pending" as const,
+							reason: "operator approval required before automated work starts",
+							at: Date.now(),
+						}
+					: { state: "not-required" as const, at: Date.now() };
 		const task = await stub.createTask({
 			id,
 			agentId:
@@ -860,14 +928,88 @@ async function handleFetch(
 					? body.agentId
 					: `agent-${id.slice(2)}`,
 			goal: body.goal,
-			footprint: Array.isArray(body.footprint) ? body.footprint : [],
-			edits:
-				body.edits && typeof body.edits === "object" ? body.edits : undefined,
+			footprint,
+			edits,
+			approval,
+			triage,
+		});
+		if (safety.status === "block") {
+			await stub.updateTask(id, {
+				status: "blocked",
+				reason: approval.reason,
+			});
+			return Response.json(task, { status: 201 });
+		}
+		if (approval.state !== "pending") {
+			const run = runAgentTask(env, id);
+			if (ctx?.waitUntil) ctx.waitUntil(run);
+			else void run;
+		}
+		return Response.json(task, { status: 201 });
+	}
+
+	if (
+		request.method === "POST" &&
+		/^\/tasks\/[^/]+\/approve$/.test(url.pathname)
+	) {
+		const id = decodeURIComponent(url.pathname.split("/")[2]);
+		const stub = env.CLAIM_REGISTRY.get(
+			env.CLAIM_REGISTRY.idFromName("global"),
+		);
+		const task = (await stub.getTask(id)) as TaskRecord | null;
+		if (!task) return Response.json({ error: "not found" }, { status: 404 });
+		if (task.approval?.state !== "pending") {
+			return Response.json(
+				{ error: "task is not awaiting approval", approval: task.approval },
+				{ status: 409 },
+			);
+		}
+		const body = (await request.json().catch(() => ({}))) as { actor?: string };
+		const updated = await stub.updateTask(id, {
+			status: "planning",
+			approval: {
+				state: "approved",
+				actor: body.actor ?? "operator",
+				at: Date.now(),
+			},
 		});
 		const run = runAgentTask(env, id);
 		if (ctx?.waitUntil) ctx.waitUntil(run);
 		else void run;
-		return Response.json(task, { status: 201 });
+		return Response.json(updated);
+	}
+
+	if (
+		request.method === "POST" &&
+		/^\/tasks\/[^/]+\/reject$/.test(url.pathname)
+	) {
+		const id = decodeURIComponent(url.pathname.split("/")[2]);
+		const stub = env.CLAIM_REGISTRY.get(
+			env.CLAIM_REGISTRY.idFromName("global"),
+		);
+		const task = (await stub.getTask(id)) as TaskRecord | null;
+		if (!task) return Response.json({ error: "not found" }, { status: 404 });
+		if (task.approval?.state !== "pending") {
+			return Response.json(
+				{ error: "task is not awaiting approval", approval: task.approval },
+				{ status: 409 },
+			);
+		}
+		const body = (await request.json().catch(() => ({}))) as {
+			actor?: string;
+			reason?: string;
+		};
+		const updated = await stub.updateTask(id, {
+			status: "rejected",
+			approval: {
+				state: "rejected",
+				actor: body.actor ?? "operator",
+				reason: body.reason ?? "rejected by operator",
+				at: Date.now(),
+			},
+			reason: body.reason ?? "rejected by operator",
+		});
+		return Response.json(updated);
 	}
 
 	if (url.pathname === "/tasks" && request.method === "GET") {
