@@ -40,6 +40,11 @@ export interface SieExtractResult {
 	request?: Record<string, unknown>;
 }
 
+export interface SieChatMessage {
+	role: "system" | "user" | "assistant";
+	content: string;
+}
+
 export interface SieCallMeta {
 	model: string;
 	durationMs: number;
@@ -62,6 +67,12 @@ interface ScoreResponse {
 
 interface ExtractResponse {
 	items?: SieExtractResult[];
+	usage?: unknown;
+	request?: Record<string, unknown>;
+}
+
+interface ChatCompletionResponse {
+	choices?: { message?: { content?: string } }[];
 	usage?: unknown;
 	request?: Record<string, unknown>;
 }
@@ -227,6 +238,32 @@ export class SieClient {
 			meta: metaFor(model, started, response),
 		};
 	}
+	async chatCompletions(
+		model: string,
+		messages: SieChatMessage[],
+		params: { maxCompletionTokens?: number; temperature?: number } = {},
+	): Promise<{
+		content: string;
+		meta: SieCallMeta;
+		raw: ChatCompletionResponse;
+	}> {
+		const started = Date.now();
+		const response = (await this.post("/v1/chat/completions", {
+			model,
+			messages,
+			...(params.maxCompletionTokens
+				? { max_completion_tokens: params.maxCompletionTokens }
+				: {}),
+			...(params.temperature !== undefined
+				? { temperature: params.temperature }
+				: {}),
+		})) as ChatCompletionResponse;
+		return {
+			content: response.choices?.[0]?.message?.content ?? "",
+			meta: metaFor(model, started, response),
+			raw: response,
+		};
+	}
 }
 
 function metaFor(
@@ -235,6 +272,7 @@ function metaFor(
 	response: { usage?: unknown; request?: Record<string, unknown> },
 ): SieCallMeta {
 	const request = response.request ?? {};
+	const usage = (response.usage ?? {}) as Record<string, unknown>;
 	return {
 		model,
 		durationMs: Date.now() - started,
@@ -246,6 +284,10 @@ function metaFor(
 					: undefined,
 		usage: response.usage,
 		credits:
-			request.credits_debited_decimal ?? request.credits_debited ?? undefined,
+			request.credits_debited_decimal ??
+			request.credits_debited ??
+			usage.credits_charged_decimal ??
+			usage.credits_charged ??
+			undefined,
 	};
 }

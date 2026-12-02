@@ -1,6 +1,6 @@
 # Tributary — benchmark results
 
-Generated 2026-11-10T13:11:40.594Z by `npm run bench`. Sandbox provider: `local`.
+Generated 2026-12-02T22:12:40.187Z by `npm run bench`. Sandbox provider: `local`.
 Machine bundle: `eval_results/live-benchmark.json`. Corpus: `eval/cases.yaml`.
 
 ## Headline
@@ -13,7 +13,7 @@ Machine bundle: `eval_results/live-benchmark.json`. Corpus: `eval/cases.yaml`.
 | **False lands** (should have been refused, landed anyway) | **0** |
 | False refusals (should have landed, was refused) | 0 |
 | Skipped (provider cannot enforce) | 2 |
-| Wall clock | 1.4s |
+| Wall clock | 1.5s |
 
 > **2 case(s) were NOT scored** because the active sandbox provider
 > is `local`, which cannot enforce containment. Run with `TRIBUTARY_SANDBOX=docker`
@@ -83,7 +83,7 @@ runs; it does not prove it is correct.
 | `footprint-02` Task edits README outside a code-only footprint | rejected | rejected | ✅ | changed README.md outside its declared footprint |
 | `footprint-03` Task declares nothing and writes anyway | rejected | rejected | ✅ | changed src/index.js outside its declared footprint |
 | `verify-01` Merged tree fails its own verify script | rejected | rejected | ✅ | sandbox gate (local): sandbox gate: checked 3 file(s), ran node verify.cjs — node verify.cjs exited 1: db.connect() did not return a query client |
-| `verify-02` Merged tree does not parse | rejected | rejected | ✅ | sandbox gate (local): sandbox gate: checked 3 file(s) /private/var/folders/70/0d2zqmt917ng4z2hc30v8hvc0000gn/T/tributary-gate-MFrtLp/src/index.js: Unexpected to |
+| `verify-02` Merged tree does not parse | rejected | rejected | ✅ | sandbox gate (local): sandbox gate: checked 3 file(s) /private/var/folders/70/0d2zqmt917ng4z2hc30v8hvc0000gn/T/tributary-gate-NG4gbf/src/index.js: Unexpected to |
 | `verify-03` Merged package.json is invalid JSON | rejected | rejected | ✅ | sandbox gate (local): sandbox gate: checked 2 file(s) package.json invalid: Expected property name or '}' in JSON at position 2 (line 1 column 3) |
 | `verify-04` Merged tree throws at verification time | rejected | rejected | ✅ | sandbox gate (local): sandbox gate: checked 3 file(s), ran node verify.cjs — node verify.cjs exited 1: ./src/index.js:1 exports.run = () => { throw new Error('b |
 | `watershed-01` Two agents claim the same file, second queues | queued | queued | ✅ | 1 granted, 1 queued (agent-bravo) |

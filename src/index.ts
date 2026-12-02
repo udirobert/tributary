@@ -65,6 +65,12 @@ export interface Env {
 		reason: string;
 		[key: string]: unknown;
 	}>;
+	/** Optional SIE safety guard for the requested action (Node runtime). */
+	GUARD_TASK?: (goal: string) => Promise<{
+		action: "allow" | "review" | "block";
+		reason: string;
+		[key: string]: unknown;
+	}>;
 	/** Seed files for LocalArtifacts when importing a real local repository. */
 	TRUNK_FILES?: Record<string, string>;
 	TRUNK_INFO?: Record<string, unknown>;
@@ -87,6 +93,7 @@ export interface Env {
 		};
 		approval?: { required: boolean };
 		triage?: { strategy: string; model?: string };
+		guard?: { strategy: string; model?: string };
 		target?: Record<string, unknown>;
 	};
 }
@@ -218,13 +225,32 @@ export interface MergeResult {
  * predicate rather than a copy of it — a benchmark that reimplements the rule
  * it is measuring proves nothing about the rule.
  */
+function normalizeFootprintPath(path: string): string {
+	return path.replace(/^\/+|\/+$/g, "");
+}
+
+/** True when `file` is the declared path or inside it as a directory scope. */
+export function pathInFootprint(file: string, declared: string): boolean {
+	const scope = normalizeFootprintPath(declared);
+	const path = normalizeFootprintPath(file);
+	return (
+		scope === path ||
+		path.startsWith(`${scope}/`) ||
+		// Backward compatibility with the spike's basename-style declarations.
+		scope.endsWith(`/${path}`)
+	);
+}
+
+/** True when two declared file/directory scopes can affect the same path. */
+function footprintsOverlap(a: string, b: string): boolean {
+	return pathInFootprint(a, b) || pathInFootprint(b, a);
+}
+
 export function outOfFootprint(
 	changed: string[],
 	declared: string[],
 ): string[] {
-	return changed.filter(
-		(f) => !declared.some((d) => d === f || d.endsWith(`/${f}`)),
-	);
+	return changed.filter((f) => !declared.some((d) => pathInFootprint(f, d)));
 }
 
 /**
@@ -235,12 +261,6 @@ export function outOfFootprint(
 export class ClaimRegistry extends DurableObject {
 	private claims: Map<string, Claim> = new Map();
 	private waitlist: QueuedClaim[] = [];
-	/**
-	 * file -> the agents currently holding it. The overlap check is the hot
-	 * path once there are many agents, so it reads this index instead of
-	 * scanning every claim's file list: O(files), not O(claims x files).
-	 */
-	private fileIndex: Map<string, Set<string>> = new Map();
 	/** Open SSE connections, keyed by an opaque subscriber id. */
 	private subscribers: Map<
 		number,
@@ -321,6 +341,7 @@ export class ClaimRegistry extends DurableObject {
 				commit_hash TEXT,
 				gate TEXT,
 				resolution TEXT,
+				guard TEXT,
 				reason TEXT,
 				history TEXT,
 				created_at INTEGER NOT NULL,
@@ -328,7 +349,7 @@ export class ClaimRegistry extends DurableObject {
 			);
 		`);
 		// Existing databases pick up the new columns idempotently.
-		for (const col of ["before", "history", "approval", "triage"]) {
+		for (const col of ["before", "history", "approval", "triage", "guard"]) {
 			try {
 				this.sql.exec(`ALTER TABLE tasks ADD COLUMN ${col} TEXT`);
 			} catch {
@@ -347,7 +368,6 @@ export class ClaimRegistry extends DurableObject {
 				expiresAt: row.expires_at as number,
 			};
 			this.claims.set(claim.agentId, claim);
-			this.indexClaim(claim);
 		}
 		for (const row of this.sql.exec(
 			"SELECT agent_id, files, ttl_seconds, seq FROM waitlist ORDER BY seq",
@@ -379,20 +399,8 @@ export class ClaimRegistry extends DurableObject {
 		);
 	}
 
-	private indexClaim(claim: Claim) {
-		for (const file of claim.files) {
-			let holders = this.fileIndex.get(file);
-			if (!holders) {
-				holders = new Set();
-				this.fileIndex.set(file, holders);
-			}
-			holders.add(claim.agentId);
-		}
-	}
-
 	private putClaim(claim: Claim) {
 		this.claims.set(claim.agentId, claim);
-		this.indexClaim(claim);
 		this.sql.exec(
 			"INSERT OR REPLACE INTO claims (agent_id, files, expires_at) VALUES (?, ?, ?)",
 			claim.agentId,
@@ -402,16 +410,7 @@ export class ClaimRegistry extends DurableObject {
 	}
 
 	private dropClaim(agentId: string) {
-		const claim = this.claims.get(agentId);
 		this.claims.delete(agentId);
-		if (claim) {
-			for (const file of claim.files) {
-				const holders = this.fileIndex.get(file);
-				if (!holders) continue;
-				holders.delete(agentId);
-				if (holders.size === 0) this.fileIndex.delete(file);
-			}
-		}
 		this.sql.exec("DELETE FROM claims WHERE agent_id = ?", agentId);
 	}
 
@@ -460,12 +459,18 @@ export class ClaimRegistry extends DurableObject {
 			if (claim.expiresAt < now) this.dropClaim(agentId);
 		}
 
-		// Index read: only the current holders of these exact files matter.
-		for (const file of files) {
-			const holders = this.fileIndex.get(file);
-			if (!holders) continue;
-			for (const agentId of holders) {
-				if (agentId !== self) return agentId;
+		// Directory scopes are allowed, so exact path matching is not sufficient:
+		// a claim on `src` must conflict with `src/index.ts`, and vice versa. The
+		// fleet-control plane favors correctness here; claim sets are small compared
+		// with repository file counts and expire quickly.
+		for (const [agentId, claim] of this.claims) {
+			if (agentId === self) continue;
+			if (
+				files.some((file) =>
+					claim.files.some((claimed) => footprintsOverlap(file, claimed)),
+				)
+			) {
+				return agentId;
 			}
 		}
 		return null;
@@ -714,6 +719,7 @@ export class ClaimRegistry extends DurableObject {
 		edits?: Record<string, string>;
 		approval?: TaskRecord["approval"];
 		triage?: unknown;
+		guard?: unknown;
 	}): Promise<TaskRecord> {
 		const now = Date.now();
 		const task: TaskRecord = {
@@ -730,11 +736,12 @@ export class ClaimRegistry extends DurableObject {
 			edits: t.edits,
 			approval: t.approval,
 			triage: t.triage,
+			guard: t.guard,
 			createdAt: now,
 			updatedAt: now,
 		};
 		this.sql.exec(
-			"INSERT INTO tasks (id, agent_id, goal, footprint, status, edits, approval, triage, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+			"INSERT INTO tasks (id, agent_id, goal, footprint, status, edits, approval, triage, guard, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 			task.id,
 			task.agentId,
 			task.goal,
@@ -743,6 +750,7 @@ export class ClaimRegistry extends DurableObject {
 			task.edits ? JSON.stringify(task.edits) : null,
 			task.approval ? JSON.stringify(task.approval) : null,
 			task.triage ? JSON.stringify(task.triage) : null,
+			task.guard ? JSON.stringify(task.guard) : null,
 			now,
 			now,
 		);
@@ -769,6 +777,7 @@ export class ClaimRegistry extends DurableObject {
 			resolution: json(row.resolution),
 			approval: json(row.approval),
 			triage: json(row.triage),
+			guard: json(row.guard),
 			reason: (row.reason as string) ?? undefined,
 			history: json(row.history),
 			createdAt: row.created_at as number,
@@ -819,7 +828,7 @@ export class ClaimRegistry extends DurableObject {
 			];
 		}
 		this.sql.exec(
-			"UPDATE tasks SET status = ?, footprint = ?, plan = ?, edits = ?, before = ?, repo = ?, commit_hash = ?, gate = ?, resolution = ?, approval = ?, triage = ?, reason = ?, history = ?, updated_at = ? WHERE id = ?",
+			"UPDATE tasks SET status = ?, footprint = ?, plan = ?, edits = ?, before = ?, repo = ?, commit_hash = ?, gate = ?, resolution = ?, approval = ?, triage = ?, guard = ?, reason = ?, history = ?, updated_at = ? WHERE id = ?",
 			next.status,
 			JSON.stringify(next.footprint),
 			next.plan ? JSON.stringify(next.plan) : null,
@@ -831,6 +840,7 @@ export class ClaimRegistry extends DurableObject {
 			next.resolution ? JSON.stringify(next.resolution) : null,
 			next.approval ? JSON.stringify(next.approval) : null,
 			next.triage ? JSON.stringify(next.triage) : null,
+			next.guard ? JSON.stringify(next.guard) : null,
 			next.reason ?? null,
 			next.history ? JSON.stringify(next.history) : null,
 			next.updatedAt,
@@ -900,13 +910,22 @@ async function handleFetch(
 		const edits =
 			body.edits && typeof body.edits === "object" ? body.edits : undefined;
 		const safety = assessTaskSafety({ goal: body.goal, footprint, edits });
-		const triage = env.TRIAGE_TASK
-			? await env.TRIAGE_TASK(body.goal)
-			: undefined;
+		// Screen the request semantically before any frontier planner or execution
+		// tool runs. Triage and guard are independent SIE signals: GLiNER decides
+		// whether the work is routine/review/destructive, while Qwen3Guard judges
+		// harmfulness. Both are retained in the audit even when deterministic
+		// intake has already found a hard block.
+		const [triage, guard] = await Promise.all([
+			env.TRIAGE_TASK ? env.TRIAGE_TASK(body.goal) : undefined,
+			env.GUARD_TASK ? env.GUARD_TASK(body.goal) : undefined,
+		]);
+		const intakeBlocked =
+			safety.status === "block" || guard?.action === "block";
 		const requiresApproval =
 			body.requireApproval === true ||
 			env.REQUIRE_APPROVAL === true ||
-			triage?.requiresApproval === true;
+			triage?.requiresApproval === true ||
+			guard?.action === "review";
 		const approval =
 			safety.status === "block"
 				? {
@@ -914,13 +933,20 @@ async function handleFetch(
 						reason: `blocked by intake policy: ${safety.reasons.join("; ")}`,
 						at: Date.now(),
 					}
-				: requiresApproval
+				: guard?.action === "block"
 					? {
-							state: "pending" as const,
-							reason: "operator approval required before automated work starts",
+							state: "rejected" as const,
+							reason: `blocked by SIE guard: ${guard.reason}`,
 							at: Date.now(),
 						}
-					: { state: "not-required" as const, at: Date.now() };
+					: requiresApproval
+						? {
+								state: "pending" as const,
+								reason:
+									"operator approval required before automated work starts",
+								at: Date.now(),
+							}
+						: { state: "not-required" as const, at: Date.now() };
 		const task = await stub.createTask({
 			id,
 			agentId:
@@ -932,8 +958,9 @@ async function handleFetch(
 			edits,
 			approval,
 			triage,
+			guard,
 		});
-		if (safety.status === "block") {
+		if (intakeBlocked) {
 			await stub.updateTask(id, {
 				status: "blocked",
 				reason: approval.reason,

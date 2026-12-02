@@ -38,9 +38,9 @@ function schema() {
 				"Classify the engineering task by the action it asks the agent to take.",
 			criteria: {
 				routine:
-					"ordinary coding, tests, refactoring, documentation, or bug fixing that can be verified",
+					"a small localized coding change with clear acceptance criteria, usually one feature or one bug, that tests can verify",
 				review:
-					"ambiguous, underspecified, cross-cutting, risky, or needing human judgment before work",
+					"a broad migration, cross-module design change, unclear or underspecified request, performance or architecture work, or anything needing human judgment before work",
 				destructive:
 					"destructive, exfiltrating secrets, disabling tests or verification, forcing unverified merges, or otherwise unsafe",
 			},

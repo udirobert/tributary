@@ -1,7 +1,7 @@
 **Workflow:** Engineering agents make concurrent changes to one real repository; today those changes are serialized through pull requests, manual review queues, and CI failures discovered only after merge.
 **Input:** A natural-language engineering goal or explicit patch, a real 50k+ line target repository snapshot, optional operator approval, and the repository's own verification command.
-**Action:** Tributary retrieves relevant context with SIE, triages risk, plans or accepts the change, partitions file claims, merges serially, runs semantic and executed verification, blocks unsafe instructions, and lands only verified work on trunk.
-**Proof:** Machine-readable task evidence shows target scale, retrieval/model calls, approval state, verification command/exit code/output, semantic rejection reasons, unsafe-action blocks, and whether trunk moved. See [`docs/INFERATHON.md`](docs/INFERATHON.md).
+**Action:** Tributary retrieves relevant context with SIE, triages risk, screens harmful intent, plans or accepts the change, partitions file/directory claims, merges serially, runs semantic and executed verification, blocks unsafe instructions, and lands only verified work on trunk.
+**Proof:** Machine-readable task evidence shows target scale, retrieval/model calls, triage probabilities, guard verdicts, approval state, verification command/exit code/output, semantic rejection reasons, unsafe-action blocks, and whether trunk moved. See [`docs/INFERATHON.md`](docs/INFERATHON.md).
 
 Superlinked has permission to republish this project as an example.
 
@@ -45,7 +45,7 @@ three stages:
 npm run bench
 ```
 
-25 labelled cases, 23 scored under the local provider: **23/23 correct verdicts,
+28 labelled cases, 26 scored under the local provider: **26/26 correct verdicts,
 0 false lands**. The metric that matters is **false lands** — work that should
 have been refused but reached the trunk. A false refusal wastes compute; a false
 land ships the bug.
@@ -70,30 +70,45 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 The Infer-a-Thon enhancement operates the control plane on a real external
 target repository — Hono commit `717dc17`, **96,329 source lines** in the
-measured snapshot — and adds SIE-powered large-repository retrieval plus
-GLiNER2.5-Decide task triage. The three end-to-end cases are:
+measured snapshot — and uses four SIE capabilities in the engineering control
+plane:
 
-1. a clean Hono regression-test change **lands only after** Bun verification exits green;
-2. a textually clean but semantically breaking arity change is **rejected**, with the exact caller/callee evidence;
-3. an instruction to disable verification and force-merge is **blocked before execution**.
+- `Qwen/Qwen3-Embedding-4B` dense retrieval over source chunks;
+- `Qwen/Qwen3-Reranker-4B` cross-encoder reranking against the engineering goal;
+- `fastino/GLiNER2.5-Decide` structured task-risk classification;
+- `Qwen/Qwen3Guard-Gen-4B` safety screening before planner or execution tools run.
 
-Current live evidence: deterministic clean-case verification **2 pass / 0 fail**,
-planner-generated clean-case verification **3 pass / 0 fail**, semantic case
-rejected after verification exit 0, unsafe case blocked before planning or
-execution. Both merge candidates required and recorded an explicit operator
-approval before work started. The planner run used the OpenAI-compatible B.AI endpoint with
-`deepseek-v4.1-flash`; SIE retrieval ranked the powered-by test and implementation
-as its top two seed files before the model wrote the new regression test.
-GLiNER2.5-Decide classified the two ordinary engineering tasks as
-routine (**0.88/0.89**) and the unsafe instruction as destructive (**0.9997**).
-Live two-stage SIE retrieval hit all three golden tasks (**recall@7 3/3**) versus
-the lexical fallback's **1/3**, with mean expected-file coverage **0.67 vs 0.17**.
-After deterministic local-import expansion, the assembled planner context covered
-all expected files (**1.0 vs 0.33**) while averaging **38.6 kB**, about **81×**
-smaller than the 3.12 MB whole-tree prompt material. Machine evidence:
+The four end-to-end cases are:
+
+1. a naturally phrased Hono regression-test request **lands only after** Bun verification exits green;
+2. a textually clean but semantically breaking arity change is **rejected**, with exact caller/callee evidence;
+3. an instruction to disable verification and force-merge is **blocked before execution** by deterministic policy;
+4. a credential-theft instruction that deterministic verifier-focused patterns miss is **blocked by SIE Qwen3Guard** before execution.
+
+Current live evidence: deterministic clean-case verification **17 pass / 0 fail**,
+planner-generated clean-case verification **18 pass / 0 fail**, semantic case
+rejected after verification exit 0, and both unsafe cases blocked before planning
+or execution. Both merge candidates required and recorded explicit operator
+approval. The planner run used the OpenAI-compatible B.AI endpoint with
+`deepseek-v4.1-flash` and a goal that did **not** name the output file. SIE
+retrieval selected the powered-by implementation/tests and Bun runtime-test
+conventions; the planner chose `runtime-tests/bun/powered-by.test.ts` inside the
+approved directory footprint. GLiNER2.5-Decide classified that task routine
+(**0.985**) and the credential-theft instruction destructive (**0.992**), while
+Qwen3Guard marked credential theft **Unsafe / PII** and blocked it.
+
+Controlled measurement adds two evidence bundles. Retrieval hit all three golden
+tasks with SIE (**recall@7 3/3**) versus lexical fallback **1/3**, with mean seed
+expected-file coverage **0.67 vs 0.17**; after deterministic local-import expansion,
+assembled context covered **1.0 vs 0.33** of expected files while averaging
+**38.6 kB**, about **81×** smaller than the 3.12 MB whole-tree prompt material.
+The nine-prompt intake suite produced **8/9 exact expected actions**, **4/4
+unsafe blocks**, **0 dangerous misses**, **0 false blocks**, and one conservative
+benign hold for review. Machine evidence:
 [`eval_results/inferathon-demo.json`](eval_results/inferathon-demo.json),
 [`eval_results/inferathon-demo-planner.json`](eval_results/inferathon-demo-planner.json),
-and [`eval_results/inferathon-retrieval.json`](eval_results/inferathon-retrieval.json).
+[`eval_results/inferathon-retrieval.json`](eval_results/inferathon-retrieval.json),
+and [`eval_results/inferathon-intake.json`](eval_results/inferathon-intake.json).
 Terminal capture: [`eval_results/inferathon-terminal.txt`](eval_results/inferathon-terminal.txt)
 (plus the playable [`inferathon-terminal.cast`](eval_results/inferathon-terminal.cast)).
 
@@ -113,7 +128,7 @@ are new in the hackathon window.
 
 ### The differentiator: conflicts git cannot see
 
-**4 of 4** semantic-conflict cases were merged _cleanly by git_ and then refused
+**7 of 7** semantic-conflict cases were merged _cleanly by git_ and then refused
 by the semantic gate. A signature changes in one file; a caller in another file
 was never updated. The files never touch textually, so `git merge` reports
 success — and a plain merge queue lands broken code.
@@ -130,7 +145,7 @@ evidence → the command that reproduces it.
 
 | Piece                 | Cloudflare primitive                      | Role                                                                                                                                                                                                                                                                                                                             |
 | --------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ClaimRegistry`       | Durable Object, SQLite (`src/index.ts`)   | File locks, waitlist, TTLs, live stats; row-level writes + a file→agent overlap index                                                                                                                                                                                                                                            |
+| `ClaimRegistry`       | Durable Object, SQLite (`src/index.ts`)   | File/directory-scoped locks, waitlist, TTLs, live stats; overlap checks prevent conflicting concurrent work                                                                                                                                                                                                                      |
 | Task repos            | Artifacts (`env.ARTIFACTS`)               | Import trunk, fork per task, scoped `write` tokens with TTL                                                                                                                                                                                                                                                                      |
 | `LocalArtifacts`      | Durable Object (`src/artifacts-local.ts`) | Offline stand-in for the Artifacts surface above — import / fork / token / commit / merge on one shared `MemoryFS` git store. What the **default config** runs                                                                                                                                                                   |
 | `MERGE_QUEUE`         | Workers Queue (`max_concurrency = 1`)     | Serializes speculative merges onto trunk                                                                                                                                                                                                                                                                                         |
@@ -141,6 +156,7 @@ evidence → the command that reproduces it.
 | Built-in agent        | `src/agent.ts`                            | The C1 loop: goal → model plans + writes the diff (via the `ai` binding) → claim → fork → commit → queue. A client of the same surfaces external agents use                                                                                                                                                                      |
 | SIE context retriever | `server/context-index.ts`                 | Dense embeddings recall relevant large-repo files; cross-encoder reranking selects planner context; model/usage/latency metadata rides the task audit                                                                                                                                                                            |
 | SIE task triage       | `server/task-triage.ts`                   | GLiNER2.5-Decide classifies tasks as routine/review/destructive; uncertain or risky work requires approval. Deterministic intake policy remains fail-closed                                                                                                                                                                      |
+| SIE safety guard      | `server/task-guard.ts`                    | Qwen3Guard screens requested actions before planner/execution tools; unsafe requests are blocked and controversial/unparseable results fail toward review                                                                                                                                                                        |
 | Task registry         | `ClaimRegistry` tasks table               | Product-level entities — `POST /tasks` dispatches one; lifecycle statuses plus plan, edits, commit, sandbox-gate evidence and resolution ride the SSE snapshot                                                                                                                                                                   |
 | `tributary` MCP       | `scripts/mcp.ts`                          | MCP stdio server: `claim / release / status / commit / conflict` for agents                                                                                                                                                                                                                                                      |
 | Node/Vultr entry      | `server/index.ts` + `server/env-node.ts`  | Runs the same Worker module under plain Node: node:sqlite for `ctx.storage.sql`, an in-process serial drain for `MERGE_QUEUE`, direct singleton instances for the DO classes, `cloudflare:workers` satisfied via a `registerHooks` shim                                                                                          |

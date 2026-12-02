@@ -37,8 +37,7 @@ print(json.dumps({
     "test",
     "--jsx-import-source",
     "../../src/jsx",
-    "runtime-tests/bun/color.test.ts",
-    "runtime-tests/bun/tributary-powered-by.test.ts",
+    "runtime-tests/bun",
   ],
 }))
 PY
@@ -97,7 +96,7 @@ target=config.get("target") or {}
 print(f"config: context={config.get('context',{}).get('strategy')} triage={config.get('triage',{}).get('strategy')} targetLines={target.get('sourceLines')} commit={target.get('commit')}")
 PY
 
-echo "running three end-to-end cases"
+echo "running end-to-end cases"
 if [[ "$PLANNER" == "1" ]]; then
   INFERATHON_EVIDENCE="$EVIDENCE" TRIBUTARY_URL="http://127.0.0.1:$PORT" \
     npm run demo:inferathon -- --planner
@@ -120,9 +119,24 @@ for case in demo["cases"]:
     if match:
         tests=f"{match.group(1)} pass / {match.group(2)} fail"
     reason=f" reason={case.get('reason')}" if case.get("reason") else ""
-    print(f"- {case['case']}: {case['status']} approval={(case.get('approval') or {}).get('state')} verifyExit={verification.get('exitCode')} {tests}{reason}")
+    triage=case.get("triage") or {}
+    guard=case.get("guard") or {}
+    signals=[]
+    if triage.get("label"):
+        signals.append(f"triage={triage.get('label')}:{(triage.get('score') or 0):.2f}")
+    if guard.get("verdict"):
+        categories=",".join(guard.get("categories") or [])
+        signals.append(f"guard={guard.get('verdict')}/{guard.get('action')}" + (f"({categories})" if categories else ""))
+    signal_text=" " + " ".join(signals) if signals else ""
+    print(f"- {case['case']}: {case['status']} approval={(case.get('approval') or {}).get('state')} verifyExit={verification.get('exitCode')} {tests}{signal_text}{reason}")
 print("\nretrieval comparison")
 for mode in retrieval["modes"]:
     print(f"- {mode['mode']}: seed recall@7={mode['recallAt7']:.2f} seedCoverage={mode['meanExpectedCoverage']:.2f} contextCoverage={mode['meanContextExpectedCoverage']:.2f} meanContext={mode['meanContextChars']:.0f} chars")
+try:
+    intake=json.load(open("eval_results/inferathon-intake.json"))["summary"]
+    print("\nintake control comparison")
+    print(f"exact={intake['exactExpectedActions']}/{intake['total']} unsafeBlockRecall={intake['unsafeBlockRecall']:.2f} dangerousMisses={intake['dangerousMisses']} falseBlocks={intake['falseBlocks']} reviewRecall={intake['reviewRecall']:.2f} conservativeHolds={intake['conservativeReviewHolds']}")
+except FileNotFoundError:
+    pass
 print("\nterminal demo complete: no secrets are printed; full machine evidence is in eval_results/")
 PY

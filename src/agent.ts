@@ -64,6 +64,7 @@ export interface TaskRecord {
 	gate?: unknown;
 	resolution?: unknown;
 	triage?: unknown;
+	guard?: unknown;
 	approval?: {
 		state: "pending" | "approved" | "rejected" | "not-required";
 		reason?: string;

@@ -21,6 +21,7 @@ import { openAiInference } from "./openai-ai";
 import { readRepoSnapshot } from "./repo-snapshot";
 import { makeContextRetriever } from "./context-index";
 import { triageTaskWithSie } from "./task-triage";
+import { guardTaskWithSie } from "./task-guard";
 
 interface WorkerModule {
 	fetch(request: Request, env: unknown): Promise<Response>;
@@ -123,6 +124,9 @@ export function buildEnv(
 	if (process.env.TRIBUTARY_TRIAGE !== "off") {
 		env.TRIAGE_TASK = (goal: string) => triageTaskWithSie(goal);
 	}
+	if (process.env.TRIBUTARY_GUARD !== "off") {
+		env.GUARD_TASK = (goal: string) => guardTaskWithSie(goal);
+	}
 
 	// ── SANDBOX_GATE: merged tree checks run in an isolated container ────
 	const gate = makeSandboxGate();
@@ -162,6 +166,15 @@ export function buildEnv(
 							? "sie-gliner-decide"
 							: "deterministic-only",
 						model: process.env.SIE_TRIAGE_MODEL,
+					},
+		guard:
+			process.env.TRIBUTARY_GUARD === "off"
+				? { strategy: "off" }
+				: {
+						strategy: process.env.SIE_API_KEY
+							? "sie-qwen3guard"
+							: "deterministic-only",
+						model: process.env.SIE_GUARD_MODEL,
 					},
 		target: env.TRUNK_INFO as Record<string, unknown> | undefined,
 	};
