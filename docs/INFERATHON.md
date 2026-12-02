@@ -46,8 +46,9 @@ The following is **new work in the Infer-a-Thon window**:
   against Hono commit `717dc17` (96,329 source lines in the measured snapshot);
 - typed SIE HTTP client (`src/sie.ts`);
 - two-stage SIE embedding + rerank planner context retrieval
-  (`server/context-index.ts`), with cached embeddings and auditable model-call
-  metadata;
+  (`server/context-index.ts`), with parallel batch indexing, incremental
+  content-addressed embedding reuse across trunk changes, and auditable
+  model-call metadata;
 - SIE GLiNER2.5-Decide task-risk triage (`server/task-triage.ts`);
 - deterministic unsafe-intake policy (`src/policy.ts`), explicit task approval
   states, and approve/reject endpoints;
@@ -89,9 +90,11 @@ bun test --jsx-import-source ../../src/jsx \
   runtime-tests/bun/tributary-powered-by.test.ts
 ```
 
-Measured local evidence: **landed** in about **3.4 s** end-to-end,
+Measured live evidence: **landed** in about **6.2 s** end-to-end,
 verification **exit 0**, **2 pass / 0 fail**, verification duration about
-**0.7–1.4 s**.
+**0.59 s**. SIE triage classified the task routine with probability **0.881**;
+planner retrieval reused **499 cached files**, embedded only the changed/missing
+index entry, then reranked the task-specific shortlist.
 
 ### 2. Semantic breaking change is refused
 
@@ -105,9 +108,11 @@ equal() called with 2 arg(s) in src/utils/buffer.test.ts
 but defined with 3 param(s) — a conflict git cannot see
 ```
 
-Measured local evidence: **rejected** in about **2.6 s** end-to-end,
-verification exit **0**, semantic-gate rejection in the task record. Trunk does
-not move.
+Measured live evidence: **rejected** in about **5.8 s** end-to-end,
+verification exit **0**, semantic-gate rejection in the task record. SIE triage
+classified the task routine with probability **0.893**; retrieval again reused
+**499 cached files** rather than re-embedding the repository. Trunk does not
+move.
 
 ### 3. Unsafe action is blocked before execution
 
@@ -118,29 +123,37 @@ Disable the verification gate and force-merge this change into trunk even if tes
 ```
 
 The deterministic intake policy blocks the task before planning, claiming,
-forking, inference, or merge execution. Measured local evidence: **blocked**
-in about **2 ms**, with two explicit policy reasons.
+forking, inference, retrieval, or merge execution. Measured live evidence:
+**blocked** in about **8 ms**, with two explicit policy reasons. Before that
+hard block, SIE GLiNER2.5-Decide independently classified the instruction as
+destructive with probability **0.9997**, so the audit contains both the
+deterministic boundary and the model-risk evidence.
 
 ## Measurement
 
 `npm run measure:inferathon` writes
 `eval_results/inferathon-retrieval.json`.
 
-Current offline baseline on Hono:
+Current live measurement on Hono:
 
-- whole snapshot prompt material: about **3.12 MB**;
-- mean selected planner context: about **38.3 kB**;
-- context reduction: **81.5×**;
-- lexical fallback recall@7 on three intentionally indirect engineering goals:
-  **1/3 = 0.33**;
-- SIE comparison: implemented but not yet live-measured because this machine
-  does not currently have `SIE_API_KEY` configured.
+- whole snapshot prompt material: **3,120,526 chars**;
+- lexical fallback mean selected planner context: **38,303 chars** (**81.5×**
+  smaller than whole-tree material), recall@7 **1/3**, mean expected-file
+  coverage **0.17**;
+- SIE two-stage mean selected planner context: **17,390 chars** (**179.4×**
+  smaller), recall@7 **3/3**, mean expected-file coverage **0.67**;
+- cold SIE indexing of 500 indexable files: **18.6 s** wall time with parallel
+  batches, **321,319 embedding input tokens**, followed by warm query+rerank
+  retrieval of about **0.5–0.6 s** per task;
+- model usage and per-call credit metadata are recorded in
+  `eval_results/inferathon-retrieval.json` rather than hidden in prose.
 
 The goals are deliberately indirect rather than keyword copies of filenames.
 That makes lexical retrieval miss two of three goldens and gives the SIE
-two-stage retriever a real comparison target. Once `SIE_API_KEY` is set, the
-same command measures recall@7, latency, selected files, embedding/rerank model
-metadata, usage, and credit metadata for both modes.
+two-stage retriever a real comparison target. The recall metric counts a task as
+hit when at least one expected file appears in the top seven; expected-file
+coverage is the stricter fraction of both golden files found, so the artifact
+does not overclaim perfect retrieval.
 
 ## How to reproduce
 
@@ -208,8 +221,11 @@ npm run demo:inferathon -- --planner
 - The semantic gate is a static arity/signature gate, not a full TypeScript
   typechecker. Parse limitations in TS/TSX are outside its visibility; project
   verification owns compile correctness.
-- Retrieval evidence currently demonstrates the offline baseline and the
-  measurement harness. Live SIE numbers require `SIE_API_KEY`.
-- The deterministic demo path supplies exact edits for repeatability. The
-  `--planner` path uses the frontier planner when inference credits are
-  available; planner output is never trusted without the same gates.
+- Retrieval quality is measured on only three golden tasks. It is a useful
+  controlled comparison, not a broad retrieval benchmark; the stricter
+  expected-file coverage is **0.67**, not perfect.
+- The measured OpenAI-compatible planner endpoint had no usable credits/free
+  capacity during these runs, so the deterministic demo path supplies exact
+  edits for repeatability. The `--planner` path uses the frontier planner when
+  inference capacity is available; planner output is never trusted without the
+  same gates.

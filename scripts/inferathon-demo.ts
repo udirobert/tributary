@@ -114,6 +114,11 @@ function summarizeTask(task: Record<string, unknown>) {
 			? {
 					strategy: retrieval.strategy,
 					indexedFiles: retrieval.indexedFiles,
+					candidateCount: retrieval.candidateCount,
+					cacheHit: retrieval.cacheHit,
+					cachedFiles: retrieval.cachedFiles,
+					embeddingModel: retrieval.embeddingModel,
+					rerankModel: retrieval.rerankModel,
 					selected: retrieval.selected,
 					calls: retrieval.calls,
 					warning: retrieval.warning,

@@ -43,6 +43,16 @@ function hit(selected: { path: string }[], expected: string[]) {
 	return expected.some((path) => selected.some((row) => row.path === path));
 }
 
+function expectedCoverage(
+	selected: { path: string }[],
+	expected: string[],
+): number {
+	const present = expected.filter((path) =>
+		selected.some((row) => row.path === path),
+	).length;
+	return present / expected.length;
+}
+
 async function runMode(
 	name: string,
 	sie: SieClient,
@@ -62,6 +72,7 @@ async function runMode(
 			strategy: selection.evidence.strategy,
 			durationMs: Date.now() - started,
 			hit: hit(selected, item.expected),
+			expectedCoverage: expectedCoverage(selected, item.expected),
 			selected,
 			contextChars: Object.values(selection.files).reduce(
 				(n, s) => n + s.length,
@@ -75,6 +86,8 @@ async function runMode(
 		mode: name,
 		strategy: rows[0]?.strategy,
 		recallAt7: rows.filter((row) => row.hit).length / rows.length,
+		meanExpectedCoverage:
+			rows.reduce((n, row) => n + row.expectedCoverage, 0) / rows.length,
 		meanDurationMs:
 			rows.reduce((n, row) => n + row.durationMs, 0) / rows.length,
 		meanContextChars:
@@ -91,7 +104,7 @@ async function main() {
 	);
 	const lexical = await runMode(
 		"without-sie-lexical",
-		new SieClient("", undefined),
+		new SieClient("", ""),
 		snapshot.files,
 	);
 	const modes: unknown[] = [lexical];
@@ -114,9 +127,16 @@ async function main() {
 	mkdirSync(dirname(OUT), { recursive: true });
 	writeFileSync(OUT, `${JSON.stringify(evidence, null, 2)}\n`);
 	console.log(`evidence: ${OUT}`);
+	const sie = modes.find(
+		(mode) => (mode as { mode?: string }).mode === "with-sie-two-stage",
+	) as { recallAt7: number; meanExpectedCoverage: number } | undefined;
 	console.log(
 		`lexical recall@7=${lexical.recallAt7.toFixed(2)} reduction=${evidence.contextReductionVsWholeTree.toFixed(1)}x` +
-			(process.env.SIE_API_KEY ? " sie-measured" : " (SIE not configured)"),
+			(sie
+				? ` sie recall@7=${sie.recallAt7.toFixed(2)} coverage=${sie.meanExpectedCoverage.toFixed(2)}`
+				: process.env.SIE_API_KEY
+					? " sie-measured"
+					: " (SIE not configured)"),
 	);
 }
 

@@ -77,10 +77,14 @@ GLiNER2.5-Decide task triage. The three end-to-end cases are:
 2. a textually clean but semantically breaking arity change is **rejected**, with the exact caller/callee evidence;
 3. an instruction to disable verification and force-merge is **blocked before execution**.
 
-Current local evidence: clean case verification **2 pass / 0 fail**, semantic
+Current live evidence: clean case verification **2 pass / 0 fail**, semantic
 case rejected after verification exit 0, unsafe case blocked before planning or
-execution; planner context is reduced about **81.5×** versus whole-tree prompt
-material in the offline retrieval measurement. Machine evidence:
+execution. GLiNER2.5-Decide classified the two ordinary engineering tasks as
+routine (**0.88/0.89**) and the unsafe instruction as destructive (**0.9997**).
+Live two-stage SIE retrieval hit all three golden tasks (**recall@7 3/3**) versus
+the lexical fallback's **1/3**, with mean expected-file coverage **0.67 vs 0.17**;
+selected planner context averaged **17.4 kB**, about **179×** smaller than the
+3.12 MB whole-tree prompt material. Machine evidence:
 [`eval_results/inferathon-demo.json`](eval_results/inferathon-demo.json) and
 [`eval_results/inferathon-retrieval.json`](eval_results/inferathon-retrieval.json).
 

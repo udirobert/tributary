@@ -89,33 +89,69 @@ export class SieClient {
 
 	private async post(path: string, body: unknown): Promise<unknown> {
 		if (!this.apiKey) throw new SieError("SIE_API_KEY is not configured");
-		const response = await this.fetchImpl(
-			`${this.baseUrl.replace(/\/$/, "")}${path}`,
-			{
-				method: "POST",
-				headers: {
-					Authorization: `Bearer ${this.apiKey}`,
-					"Content-Type": "application/json",
-					Accept: "application/json",
-				},
-				body: JSON.stringify(body),
-			},
-		);
-		const text = await response.text();
-		let parsed: unknown;
-		try {
-			parsed = text ? JSON.parse(text) : undefined;
-		} catch {
-			parsed = { raw: text };
-		}
-		if (!response.ok) {
-			throw new SieError(
-				`SIE ${response.status} for ${path}`,
-				response.status,
-				parsed,
+		const started = Date.now();
+		const maxWaitMs = Number(process.env.SIE_MAX_WAIT_MS ?? 180_000);
+		let lastStatus: number | undefined;
+		let lastParsed: unknown;
+		for (let attempt = 0; attempt < 12; attempt++) {
+			let response: Response;
+			try {
+				response = await this.fetchImpl(
+					`${this.baseUrl.replace(/\/$/, "")}${path}`,
+					{
+						method: "POST",
+						headers: {
+							Authorization: `Bearer ${this.apiKey}`,
+							"Content-Type": "application/json",
+							Accept: "application/json",
+						},
+						body: JSON.stringify(body),
+					},
+				);
+			} catch (err) {
+				// Large embedding batches can occasionally hit a reset while the
+				// server is streaming a multi-megabyte JSON response. Retry transport
+				// failures inside the same bounded provisioning wait.
+				lastParsed = { transportError: (err as Error).message };
+				const delayMs = Math.min(2 ** attempt * 1000, 10_000);
+				if (Date.now() - started + delayMs > maxWaitMs) break;
+				await new Promise((resolve) => setTimeout(resolve, delayMs));
+				continue;
+			}
+			const text = await response.text();
+			let parsed: unknown;
+			try {
+				parsed = text ? JSON.parse(text) : undefined;
+			} catch {
+				parsed = { raw: text };
+			}
+			if (response.ok) return parsed;
+			lastStatus = response.status;
+			lastParsed = parsed;
+			// Serverless scale-from-zero answers 503/429 with Retry-After while a
+			// model lane is provisioned. That is normal operation, not a permanent
+			// failure; honor the server-provided delay inside a bounded total wait.
+			if (response.status !== 429 && response.status !== 503) break;
+			const retryAfterSeconds = Number(
+				response.headers.get("retry-after") ?? 0,
 			);
+			const delayMs = Math.max(
+				1000,
+				Math.min(
+					Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+						? retryAfterSeconds * 1000
+						: 2 ** attempt * 1000,
+					30_000,
+				),
+			);
+			if (Date.now() - started + delayMs > maxWaitMs) break;
+			await new Promise((resolve) => setTimeout(resolve, delayMs));
 		}
-		return parsed;
+		throw new SieError(
+			`SIE ${lastStatus ?? "request failed"} for ${path}`,
+			lastStatus,
+			lastParsed,
+		);
 	}
 
 	async encode(

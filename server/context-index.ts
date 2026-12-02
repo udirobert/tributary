@@ -16,6 +16,7 @@ export interface ContextSelectionEvidence {
 	indexedFiles: number;
 	candidateCount: number;
 	cacheHit?: boolean;
+	cachedFiles?: number;
 	embeddingModel?: string;
 	rerankModel?: string;
 	selected: {
@@ -41,6 +42,7 @@ interface IndexedFile {
 	path: string;
 	text: string;
 	chars: number;
+	chunkHash: string;
 	embedding?: number[];
 }
 
@@ -48,6 +50,11 @@ const EMBED_MODEL =
 	process.env.SIE_EMBEDDING_MODEL ?? "Qwen/Qwen3-Embedding-4B";
 const RERANK_MODEL = process.env.SIE_RERANK_MODEL ?? "Qwen/Qwen3-Reranker-4B";
 const MAX_INDEX_FILES = Number(process.env.TRIBUTARY_INDEX_FILES ?? 500);
+const INDEX_BATCH_FILES = Number(process.env.TRIBUTARY_INDEX_BATCH ?? 12);
+const INDEX_CONCURRENCY = Math.max(
+	1,
+	Number(process.env.TRIBUTARY_INDEX_CONCURRENCY ?? 3),
+);
 const FILE_CHARS = Number(process.env.TRIBUTARY_INDEX_FILE_CHARS ?? 5_000);
 const SELECT_FILES = Number(process.env.TRIBUTARY_CONTEXT_FILES ?? 7);
 const PER_FILE_PROMPT_CHARS = Number(
@@ -104,9 +111,7 @@ function treeHash(entries: IndexedFile[]): string {
 	for (const file of entries) {
 		hash.update(file.path);
 		hash.update("\0");
-		hash.update(String(file.chars));
-		hash.update("\0");
-		hash.update(file.text.slice(0, 200));
+		hash.update(file.chunkHash);
 		hash.update("\0");
 	}
 	return hash.digest("hex");
@@ -115,16 +120,17 @@ function treeHash(entries: IndexedFile[]): string {
 interface CacheFile {
 	key: string;
 	embeddingModel: string;
-	embeddings: Record<string, number[]>;
+	/** Legacy whole-tree embedding map, valid only when key matches exactly. */
+	embeddings?: Record<string, number[]>;
+	/** Content-addressed entries reusable across small trunk changes. */
+	files?: Record<string, { hash: string; embedding: number[] }>;
 }
 
-function readCache(path: string, key: string): CacheFile | null {
+function readCache(path: string): CacheFile | null {
 	try {
 		if (!existsSync(path)) return null;
 		const parsed = JSON.parse(readFileSync(path, "utf8")) as CacheFile;
-		return parsed.key === key && parsed.embeddingModel === EMBED_MODEL
-			? parsed
-			: null;
+		return parsed.embeddingModel === EMBED_MODEL ? parsed : null;
 	} catch {
 		return null;
 	}
@@ -162,6 +168,7 @@ export function makeContextRetriever(opts?: {
 				key: string;
 				files: IndexedFile[];
 				cacheHit: boolean;
+				cachedFiles: number;
 				calls: SieCallMeta[];
 		  }
 		| undefined;
@@ -175,64 +182,118 @@ export function makeContextRetriever(opts?: {
 				path,
 				text: content,
 				chars: content.length,
+				chunkHash: createHash("sha256")
+					.update(chunkText(path, content))
+					.digest("hex"),
 			}));
 		const key = treeHash(candidates);
-		if (indexed?.key === key) return indexed;
+		if (indexed?.key === key) {
+			indexed.cacheHit = indexed.files.some((file) => file.embedding?.length);
+			indexed.cachedFiles = indexed.files.filter(
+				(file) => file.embedding?.length,
+			).length;
+			return indexed;
+		}
 
-		const cached = readCache(cachePath, key);
+		const cached = readCache(cachePath);
 		const calls: SieCallMeta[] = [];
-		let cacheHit = false;
 		if (cached) {
-			cacheHit = true;
 			for (const file of candidates) {
-				file.embedding = cached.embeddings[file.path];
+				const entry = cached.files?.[file.path];
+				if (entry?.hash === file.chunkHash) {
+					file.embedding = entry.embedding;
+				} else if (cached.key === key) {
+					// Backward compatibility with the first whole-tree cache format.
+					file.embedding = cached.embeddings?.[file.path];
+				}
 			}
+		}
+		const reusedFiles = candidates.filter(
+			(file) => file.embedding?.length,
+		).length;
+		const cacheHit = reusedFiles > 0;
+		const writePartialCache = () => {
+			const files: Record<string, { hash: string; embedding: number[] }> = {};
+			for (const file of candidates) {
+				if (file.embedding) {
+					files[file.path] = {
+						hash: file.chunkHash,
+						embedding: file.embedding,
+					};
+				}
+			}
+			mkdirSync(dirname(cachePath), { recursive: true });
+			writeFileSync(
+				cachePath,
+				JSON.stringify({ key, embeddingModel: EMBED_MODEL, files }),
+			);
+		};
+		if (cached?.embeddings && !cached.files && cached.key === key) {
+			// Migrate a valid whole-tree cache without another embedding call so
+			// later one-file trunk changes can reuse unchanged files.
+			writePartialCache();
 		}
 
 		if (sie.enabled) {
 			const missing = candidates.filter((file) => !file.embedding?.length);
-			for (let i = 0; i < missing.length; i += 40) {
-				const batch = missing.slice(i, i + 40);
-				const result = await sie.encode(
-					EMBED_MODEL,
-					batch.map((file) => ({
-						id: file.path,
-						text: chunkText(file.path, file.text),
-					})),
-					"Represent this source file for retrieval by an engineering task:",
-				);
-				calls.push(result.meta);
-				for (const [index, item] of result.items.entries()) {
-					const file =
-						batch.find(
-							(row) =>
-								row.path === item.id ||
-								row.path === item.id?.replace(/^file:/, ""),
-						) ?? batch[index];
-					if (file && item.dense?.values) file.embedding = item.dense.values;
-				}
+			const batches: IndexedFile[][] = [];
+			for (let i = 0; i < missing.length; i += INDEX_BATCH_FILES) {
+				batches.push(missing.slice(i, i + INDEX_BATCH_FILES));
 			}
-			if (missing.length > 0) {
-				const embeddings: Record<string, number[]> = {};
-				for (const file of candidates) {
-					if (file.embedding) embeddings[file.path] = file.embedding;
-				}
-				mkdirSync(dirname(cachePath), { recursive: true });
-				writeFileSync(
-					cachePath,
-					JSON.stringify({ key, embeddingModel: EMBED_MODEL, embeddings }),
-				);
-			}
+			let nextBatch = 0;
+			const workers = Array.from(
+				{ length: Math.min(INDEX_CONCURRENCY, batches.length) },
+				async () => {
+					while (nextBatch < batches.length) {
+						const batch = batches[nextBatch++];
+						const result = await sie.encode(
+							EMBED_MODEL,
+							batch.map((file) => ({
+								id: file.path,
+								text: chunkText(file.path, file.text),
+							})),
+							"Represent this source file for retrieval by an engineering task:",
+						);
+						calls.push(result.meta);
+						for (const [index, item] of result.items.entries()) {
+							const file =
+								batch.find(
+									(row) =>
+										row.path === item.id ||
+										row.path === item.id?.replace(/^file:/, ""),
+								) ?? batch[index];
+							if (file && item.dense?.values)
+								file.embedding = item.dense.values;
+						}
+						// Persist progress after every batch. A transport failure near the end
+						// of a 400-file indexing run must not discard the embeddings already
+						// successfully measured and paid for.
+						writePartialCache();
+					}
+				},
+			);
+			await Promise.all(workers);
+			if (missing.length > 0) writePartialCache();
 		}
 
-		indexed = { key, files: candidates, cacheHit, calls };
+		indexed = {
+			key,
+			files: candidates,
+			cacheHit,
+			cachedFiles: reusedFiles,
+			calls,
+		};
 		return indexed;
 	}
 
 	return {
 		async select(goal, tree) {
 			const index = await indexTree(tree);
+			// Indexing call metadata belongs to the first task that pays for the
+			// index. Later cache hits must not duplicate those credits in every
+			// task audit; they only pay for their own query embedding and rerank.
 			const calls = [...index.calls];
+			index.calls = [];
 			const useSie =
 				sie.enabled && index.files.some((file) => file.embedding?.length);
 
@@ -308,6 +369,7 @@ export function makeContextRetriever(opts?: {
 					indexedFiles: index.files.length,
 					candidateCount: candidates.length,
 					cacheHit: index.cacheHit,
+					cachedFiles: index.cachedFiles,
 					embeddingModel: EMBED_MODEL,
 					rerankModel: RERANK_MODEL,
 					selected: ranked.slice(0, SELECT_FILES).map((row) => ({
@@ -339,6 +401,7 @@ export function makeContextRetriever(opts?: {
 				indexedFiles: index.files.length,
 				candidateCount: Math.min(24, ranked.length),
 				cacheHit: index.cacheHit,
+				cachedFiles: index.cachedFiles,
 				selected: ranked.slice(0, SELECT_FILES).map((row) => ({
 					path: row.file.path,
 					denseScore: row.denseScore,

@@ -13,3 +13,6 @@ eval_results/
 docs/submission-media/film/index.html
 docs/submission-media/deck/
 docs/submission-media/pdf-shell-img.html
+
+# Local SIE embedding cache; generated JSON can be tens of MB.
+.tributary-context-cache*.json
