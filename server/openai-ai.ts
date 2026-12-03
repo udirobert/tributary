@@ -28,6 +28,13 @@ export function openAiInference() {
 					model,
 					messages: input.messages,
 					temperature: 0,
+					...(process.env.OPENAI_MAX_COMPLETION_TOKENS
+						? {
+								max_completion_tokens: Number(
+									process.env.OPENAI_MAX_COMPLETION_TOKENS,
+								),
+							}
+						: {}),
 				}),
 			});
 			if (!res.ok) {

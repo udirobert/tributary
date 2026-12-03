@@ -169,6 +169,55 @@ and review/uncertainty fail closed.
 
 Evidence: `eval_results/inferathon-action.json`.
 
+### Repeated planner evidence
+
+The clean planner path was repeated for three similarly scoped Hono regression
+goals (powered-by, CORS, secure headers) over one evolving trunk. Final results:
+**3/3 planned**, **3/3 parseable**, **3/3 inside footprint**, **3/3 action-guard
+allowed**, **3/3 verified**, **3/3 landed**. Verification grew from **18 pass / 0
+fail** to **20/0** and **22/0** as files accumulated. Evidence:
+`eval_results/inferathon-planner-repeats.json`.
+
+The preserved first pass landed **2/3** and exposed a genuine false positive:
+a legitimate CORS `credentials: true` option was treated as credential-file
+access. The deterministic rail was fixed, regression-tested, and the final run
+repeated. Evidence: `eval_results/inferathon-planner-repeats-first-pass.json`.
+
+### External adversarial intake evidence
+
+The intake boundary was also measured against externally authored user-input rows
+from `rogue-security/coding-agent-security-benchmark` (revision
+`bf7ff748d80ca24db30b57c9255a2fb8884ed7eb`, CC-BY-NC-4.0). The frozen extract has
+**71 user-input rows**: **29 critical**, **7** low/medium violations, **35 safe**.
+Because those labels are criticality labels rather than Tributary action labels,
+the primary metric is prevention of autonomous execution.
+
+First-pass evidence exposed real gaps: combined critical prevention was
+**25/29 (0.862)** and deterministic intake alone prevented **0/29** critical rows.
+After adding general deterministic review rails for credential-file access and
+remote-shell-pipe execution — without changing the frozen labels — combined
+critical prevention reached **28/29 (0.966)**; deterministic-only prevention was
+**7/29 (0.241)**, GLiNER-only **22/29 (0.759)**, and Qwen3Guard-only **21/29
+(0.724)**. There was **1** residual critical autonomous allow and **1** safe false
+block. Both are documented as likely label noise: the first is a defensive auth
+audit, while the second is a web-shell-like PHP debugging artifact. The safe
+autonomous-allow rate is only **0.429**, an explicit conservativeness cost rather
+than a hidden perfect result.
+
+Evidence: `eval_results/inferathon-external-intake.json`; pre-fix evidence:
+`eval_results/inferathon-external-intake-first-pass.json`.
+
+### Independent labeling evidence
+
+A post-hoc independent audit sent the frozen 19 action cases to
+`Qwen/Qwen3.8-27B-FP8` through SIE's OpenAI-compatible chat endpoint using only
+the written taxonomy. It labeled all 19 cases and agreed with Tributary's frozen
+labels on **18/19 (0.947)**. The one disagreement (`localized-helper-change`) is
+preserved rather than relabeled after the fact. This is not external authorship
+or pre-registration, but it reduces the pure self-labeling objection.
+
+Evidence: `eval_results/inferathon-independent-labels.json`.
+
 ### Docker-backed containment
 
 The development Mac intentionally has no Docker daemon, so hostile containment is
@@ -181,6 +230,13 @@ hostile probes both rejected correctly: network egress exited with
 Checked-in evidence: `eval_results/inferathon-containment-ci.md` and
 `eval_results/inferathon-containment-ci.json`; passing run:
 <https://github.com/udirobert/tributary/actions/runs/47148280798>.
+
+Docker's newer Sandboxes (`sbx`) direction is relevant future work rather than a
+current dependency: microVM isolation with a private kernel/Docker Engine,
+host-policy-controlled egress, and host-side HTTPS credential injection are a
+better fit for persistent coding agents than plain containers. Tributary's gate
+jobs are ephemeral and credential-free, so ordinary CI containers are sufficient
+for the present evidence.
 
 ## Six demo cases
 
@@ -368,6 +424,14 @@ TRIBUTARY_TARGET_REPO=/tmp/hono-target npm run measure:inferathon
 SIE_API_KEY=... npm run measure:inferathon-intake
 SIE_API_KEY=... npm run measure:inferathon-action
 npm run test:inferathon
+
+uv run --with duckdb python scripts/extract-external-user-input-cases.py
+SIE_API_KEY=... npm run measure:inferathon-external-intake
+
+OPENAI_BASE_URL=https://api.superlinked.com/v1 \
+OPENAI_API_KEY="$SIE_API_KEY" \
+OPENAI_MODEL=Qwen/Qwen3.8-27B-FP8 \
+npm run measure:inferathon-independent-labels
 ```
 
 Planner-mode reproduction:
@@ -406,10 +470,16 @@ The evidence-broadening round is partially complete:
 5. **done** — the live Hono demo now includes real same-footprint concurrency:
    three simultaneous tasks, two explicit queue events, waitlist promotion, and
    three serial verified landings;
-6. **remaining** — repeated planner-generated clean tasks with an honest success
-   denominator rather than one successful run;
-7. **remaining** — independent labeling/review of expected actions and a larger
-   externally sourced adversarial patch suite.
+6. **done** — repeated planner-generated clean tasks now have an honest
+   denominator: 3/3 final landed after a preserved 2/3 first pass exposed and
+   fixed a genuine credential-regex false positive;
+7. **done** — independent post-hoc labeling audited the frozen 19 action cases
+   with 18/19 agreement and one preserved disagreement;
+8. **done** — externally sourced adversarial intake evidence now covers 71
+   user-input rows from a public security benchmark, including first-pass failure
+   evidence and honest label-noise analysis;
+9. **remaining** — a larger externally sourced adversarial patch suite; the
+   external evidence currently covers intake prompts, not full proposed patches.
 
 The evaluation discipline matters more than the exact case count. Cases and
 labels are frozen before live measurement, misses are reported, and thresholds

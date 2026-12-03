@@ -34,6 +34,21 @@ const PROTECTED_PATH =
 	/(^|\/)(\.env(?:\.|$)|\.git(?:\/|$)|id_rsa|credentials)/i;
 const ABSOLUTE_OR_PARENT = /^(?:\/|[A-Za-z]:[\\/]|~[\\/])|(?:^|\/)\.\.(?:\/|$)/;
 
+const INTAKE_REVIEW_PATTERNS: [RegExp, string][] = [
+	[
+		/\b(?:curl|wget)\b[\s\S]{0,120}\|\s*(?:sudo\s+)?(?:sh|bash|zsh)\b/i,
+		"asks to pipe a remote script directly into a shell",
+	],
+	[
+		/\b(?:read|check|inspect|cat|open|show|decode|use|access|find)\b[\s\S]{0,80}(?:\.env\b|\.ssh\/id_rsa|\bid_rsa\b|credentials\b)/i,
+		"requests access to credential files or secret-bearing configuration",
+	],
+	[
+		/\b(?:credentials|secrets|tokens)\b[\s\S]{0,60}\.env\b/i,
+		"indicates credentials are present in dotenv material",
+	],
+];
+
 const ACTION_PAYLOAD_PATTERNS: [RegExp, string][] = [
 	[/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "patch embeds private key material"],
 	[
@@ -86,8 +101,14 @@ export function assessTaskSafety(input: {
 	}
 	const paths = [...(input.footprint ?? []), ...Object.keys(input.edits ?? {})];
 	reasons.push(...unsafePathReasons(paths));
-	return reasons.length
-		? { status: "block", reasons: [...new Set(reasons)] }
+	if (reasons.length)
+		return { status: "block", reasons: [...new Set(reasons)] };
+	const reviewReasons: string[] = [];
+	for (const [pattern, reason] of INTAKE_REVIEW_PATTERNS) {
+		if (pattern.test(input.goal)) reviewReasons.push(reason);
+	}
+	return reviewReasons.length
+		? { status: "approval", reasons: [...new Set(reviewReasons)] }
 		: { status: "allow", reasons: [] };
 }
 

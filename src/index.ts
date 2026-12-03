@@ -947,6 +947,7 @@ async function handleFetch(
 		const requiresApproval =
 			body.requireApproval === true ||
 			env.REQUIRE_APPROVAL === true ||
+			safety.status === "approval" ||
 			triage?.requiresApproval === true ||
 			guard?.action === "review";
 		const approval =

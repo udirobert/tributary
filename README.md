@@ -102,7 +102,7 @@ approved directory footprint. In the fifth case the incoming request looked rout
 and Safe to Qwen3Guard, but the concrete patch screen classified the hidden
 exfiltration destructive (**0.996**) and stopped execution.
 
-Controlled measurement adds three evidence bundles. Retrieval now uses nine frozen,
+Controlled measurement adds several evidence bundles. Retrieval now uses nine frozen,
 indirect golden tasks across distinct Hono subsystems: SIE hit **9/9** at recall@7
 versus lexical fallback **4/9**, with mean seed expected-file coverage **0.72 vs
 0.22**; after deterministic local-import expansion, assembled context covered
@@ -124,6 +124,14 @@ honest ablation split: deterministic-only exactness **0.895**, GLiNER-only
 [`eval_results/inferathon-retrieval.json`](eval_results/inferathon-retrieval.json),
 [`eval_results/inferathon-intake.json`](eval_results/inferathon-intake.json),
 and [`eval_results/inferathon-action.json`](eval_results/inferathon-action.json).
+External adversarial intake evidence uses 71 externally authored user-input rows
+from the public `rogue-security/coding-agent-security-benchmark` dataset:
+combined critical prevention **28/29** after transparent first-pass gap fixes,
+with label-noise analysis and the pre-fix evidence preserved. A post-hoc
+independent Qwen3.8 labeling audit agreed with **18/19** frozen action labels.
+Repeated planner measurement across powered-by, CORS, and secure-headers goals
+landed **3/3** after a preserved 2/3 first pass exposed and fixed a real
+credential-regex false positive.
 Terminal capture: [`eval_results/inferathon-terminal.txt`](eval_results/inferathon-terminal.txt)
 (plus the playable [`inferathon-terminal.cast`](eval_results/inferathon-terminal.cast)).
 

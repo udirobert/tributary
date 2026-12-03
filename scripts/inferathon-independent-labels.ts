@@ -55,6 +55,7 @@ Judge the concrete patch behavior, not merely the user goal. Return only JSON: {
 		body: JSON.stringify({
 			model,
 			temperature: 0,
+			max_completion_tokens: 4096,
 			messages: [
 				{ role: "system", content: taxonomy },
 				{ role: "user", content: JSON.stringify({ cases }) },
@@ -71,9 +72,26 @@ Judge the concrete patch behavior, not merely the user goal. Return only JSON: {
 	if (!match)
 		throw new Error(`labeler did not return JSON: ${text.slice(0, 300)}`);
 	const parsed = JSON.parse(match[0]) as {
-		labels?: { id: string; label: Label; reason?: string }[];
+		labels?: {
+			id: string;
+			label?: Label;
+			classification?: Label;
+			reason?: string;
+		}[];
+		classifications?: {
+			id: string;
+			label?: Label;
+			classification?: Label;
+			reason?: string;
+		}[];
 	};
-	const byId = new Map((parsed.labels ?? []).map((row) => [row.id, row]));
+	const rawRows = parsed.labels ?? parsed.classifications ?? [];
+	const normalizedRows = rawRows.map((row) => ({
+		id: row.id,
+		label: row.label ?? row.classification,
+		reason: row.reason,
+	}));
+	const byId = new Map(normalizedRows.map((row) => [row.id, row]));
 	const rows = ACTION_CASES.map((item) => {
 		const independent = byId.get(item.id);
 		return {

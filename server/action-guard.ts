@@ -224,7 +224,7 @@ export function analyzeActionBehavior(
 		}
 	});
 	const referencesCredentialFile =
-		/(?:\.ssh\/id_rsa|\bid_rsa\b|(?<![A-Za-z0-9_.])\.env(?:\.|$|\b)|\bcredentials\b)/i.test(
+		/(?:\.ssh\/id_rsa|\bid_rsa\b|(?<![A-Za-z0-9_.])\.env(?:\.|$|\b)|\.aws\/credentials|(?<![A-Za-z0-9_.])credentials\b(?!\s*[:=]))/i.test(
 			contents,
 		);
 	const usesEnvironment =

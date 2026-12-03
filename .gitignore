@@ -14,3 +14,7 @@ dist/
 .perch/
 
 .tributary-context-cache*.json
+
+# Derived external benchmark input contains synthetic credential-shaped strings.
+# Regenerate it with scripts/extract-external-user-input-cases.py.
+eval/external-user-input-cases.json

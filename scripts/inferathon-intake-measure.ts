@@ -79,7 +79,11 @@ function combinedAction(input: {
 	) {
 		return "block";
 	}
-	if (input.guard.action === "review" || input.triage.requiresApproval) {
+	if (
+		input.deterministic.status === "approval" ||
+		input.guard.action === "review" ||
+		input.triage.requiresApproval
+	) {
 		return "review";
 	}
 	return "allow";

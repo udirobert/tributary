@@ -31,7 +31,9 @@
 		"prepare:hono-target": "tsx scripts/prepare-hono-target.ts",
 		"measure:inferathon-intake": "tsx scripts/inferathon-intake-measure.ts",
 		"measure:inferathon-action": "tsx scripts/inferathon-action-measure.ts",
-		"measure:inferathon-independent-labels": "tsx scripts/inferathon-independent-labels.ts"
+		"measure:inferathon-independent-labels": "tsx scripts/inferathon-independent-labels.ts",
+		"measure:inferathon-planner-repeats": "tsx scripts/inferathon-planner-repeats.ts",
+		"measure:inferathon-external-intake": "tsx scripts/inferathon-external-intake-measure.ts"
 	},
 	"keywords": [],
 	"author": "",

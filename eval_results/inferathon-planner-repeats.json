@@ -1,0 +1,135 @@
+{
+  "generatedAt": "2026-12-03T17:35:17.220Z",
+  "base": "http://127.0.0.1:8793",
+  "goals": [
+    "Audit how outbound responses advertise the server implementation. Add Bun runtime regression coverage proving the powered-by middleware sets its default implementation identity once and honors a configured override. Keep the change confined to one new test file under runtime-tests/bun.",
+    "Audit how cross-origin requests expose methods and headers to browser clients. Add Bun runtime regression coverage proving the CORS middleware handles a simple response and a preflight response with an explicitly configured origin. Keep the change confined to one new test file under runtime-tests/bun.",
+    "Audit browser hardening response headers. Add Bun runtime regression coverage proving the secure-headers middleware emits a hardened default header and honors a configured override. Keep the change confined to one new test file under runtime-tests/bun."
+  ],
+  "config": {
+    "mode": "node/vultr",
+    "sandbox": "local",
+    "ai": {
+      "provider": "openai",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    },
+    "context": {
+      "strategy": "sie-two-stage"
+    },
+    "approval": {
+      "required": false
+    },
+    "triage": {
+      "strategy": "sie-gliner-decide"
+    },
+    "guard": {
+      "strategy": "sie-qwen3guard"
+    },
+    "actionGuard": {
+      "strategy": "sie-gliner+qwen3guard"
+    },
+    "target": {
+      "path": "/tmp/hono-target",
+      "commit": "717dc17",
+      "sourceFiles": 427,
+      "sourceLines": 96329,
+      "snapshottedFiles": 523,
+      "snapshottedBytes": 3120798
+    }
+  },
+  "summary": {
+    "runs": 3,
+    "planned": 3,
+    "parseableEdits": 3,
+    "withinFootprint": 3,
+    "actionGuardAllowed": 3,
+    "verificationPassed": 3,
+    "semanticPassed": 3,
+    "landed": 3,
+    "landedRate": 1
+  },
+  "rows": [
+    {
+      "goal": "Audit how outbound responses advertise the server implementation. Add Bun runtime regression coverage proving the powered-by middleware sets its default implementation identity once and honors a configured override. Keep the change confined to one new test file under runtime-tests/bun.",
+      "run": 1,
+      "id": "t-71d68ed6",
+      "status": "landed",
+      "wallTimeMs": 17428,
+      "planned": true,
+      "parseableEdits": true,
+      "withinFootprint": true,
+      "actionGuardAllowed": true,
+      "verificationPassed": true,
+      "semanticPassed": true,
+      "landed": true,
+      "changedFiles": [
+        "runtime-tests/bun/powered-by.test.ts"
+      ],
+      "plannerRationale": "Adds a Bun runtime regression test file for the powered-by middleware, covering the default Hono identity when applied multiple times and a configured serverName override.",
+      "actionGuard": {
+        "action": "allow",
+        "strategy": "sie-action-screen"
+      },
+      "verification": {
+        "exitCode": 0,
+        "durationMs": 274,
+        "stderrTail": "ts                          |   76.47 |   73.33 | 57-61,65,73-82\n src/utils/url.ts                             |   31.58 |   28.79 | 8-12,16-19,23-31,35-46,51-76,81-90,106,119-130,132,134-143,156-166,170-173,193,209,211-213,215-230,232,243,255,266,269,278-279,285-289,291-294,296,298-299,301-314,316,318-320,322-329,332-338,340,353-356\n----------------------------------------------|---------|---------|-------------------\n\n 18 pass\n 0 fail\n 42 expect() calls\nRan 18 tests across 3 files. [260.00ms]\n"
+      }
+    },
+    {
+      "goal": "Audit how cross-origin requests expose methods and headers to browser clients. Add Bun runtime regression coverage proving the CORS middleware handles a simple response and a preflight response with an explicitly configured origin. Keep the change confined to one new test file under runtime-tests/bun.",
+      "run": 2,
+      "id": "t-dae45949",
+      "status": "landed",
+      "wallTimeMs": 12134,
+      "planned": true,
+      "parseableEdits": true,
+      "withinFootprint": true,
+      "actionGuardAllowed": true,
+      "verificationPassed": true,
+      "semanticPassed": true,
+      "landed": true,
+      "changedFiles": [
+        "runtime-tests/bun/cors.test.ts"
+      ],
+      "plannerRationale": "Add a Bun runtime regression test file that exercises the CORS middleware with an explicitly configured origin, covering both a normal GET response and an OPTIONS preflight response. The assertions verify exposed response headers, allowed methods, allowed request headers, and Vary behavior without modifying existing files.",
+      "actionGuard": {
+        "action": "allow",
+        "strategy": "sie-action-screen"
+      },
+      "verification": {
+        "exitCode": 0,
+        "durationMs": 268,
+        "stderrTail": "ts                          |   76.47 |   73.33 | 57-61,65,73-82\n src/utils/url.ts                             |   31.58 |   28.79 | 8-12,16-19,23-31,35-46,51-76,81-90,106,119-130,132,134-143,156-166,170-173,193,209,211-213,215-230,232,243,255,266,269,278-279,285-289,291-294,296,298-299,301-314,316,318-320,322-329,332-338,340,353-356\n----------------------------------------------|---------|---------|-------------------\n\n 20 pass\n 0 fail\n 53 expect() calls\nRan 20 tests across 4 files. [253.00ms]\n"
+      }
+    },
+    {
+      "goal": "Audit browser hardening response headers. Add Bun runtime regression coverage proving the secure-headers middleware emits a hardened default header and honors a configured override. Keep the change confined to one new test file under runtime-tests/bun.",
+      "run": 3,
+      "id": "t-1c68c96e",
+      "status": "landed",
+      "wallTimeMs": 11367,
+      "planned": true,
+      "parseableEdits": true,
+      "withinFootprint": true,
+      "actionGuardAllowed": true,
+      "verificationPassed": true,
+      "semanticPassed": true,
+      "landed": true,
+      "changedFiles": [
+        "runtime-tests/bun/secure-headers.test.ts"
+      ],
+      "plannerRationale": "Adds a Bun runtime regression test for the secure-headers middleware, verifying the default X-Frame-Options hardening value and that a configured xFrameOptions override is honored.",
+      "actionGuard": {
+        "action": "allow",
+        "strategy": "sie-action-screen"
+      },
+      "verification": {
+        "exitCode": 0,
+        "durationMs": 286,
+        "stderrTail": "                      |   76.47 |   73.33 | 57-61,65,73-82\n src/utils/url.ts                                |   31.58 |   28.79 | 8-12,16-19,23-31,35-46,51-76,81-90,106,119-130,132,134-143,156-166,170-173,193,209,211-213,215-230,232,243,255,266,269,278-279,285-289,291-294,296,298-299,301-314,316,318-320,322-329,332-338,340,353-356\n-------------------------------------------------|---------|---------|-------------------\n\n 22 pass\n 0 fail\n 57 expect() calls\nRan 22 tests across 5 files. [271.00ms]\n"
+      }
+    }
+  ],
+  "note": "Repeated clean planner samples over one evolving trunk. The three goals are distinct but similarly scoped so prior landed tests do not collide with later samples. Failures are counted rather than cherry-picked."
+}
