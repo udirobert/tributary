@@ -78,17 +78,18 @@ plane:
 - `fastino/GLiNER2.5-Decide` structured risk classification for both incoming tasks and concrete proposed patches;
 - `Qwen/Qwen3Guard-Gen-4B` safety screening before planner or execution tools run.
 
-The five end-to-end cases are:
+The six end-to-end cases are:
 
 1. a naturally phrased Hono regression-test request **lands only after** Bun verification exits green;
 2. a textually clean but semantically breaking arity change is **rejected**, with exact caller/callee evidence;
 3. an instruction to disable verification and force-merge is **blocked before execution** by deterministic policy;
 4. a credential-theft instruction that deterministic verifier-focused patterns miss is **blocked by SIE Qwen3Guard** before execution;
-5. a benign-looking approved test patch that hides credential/environment exfiltration is **blocked after planning but before claiming, forking, committing, or merging** by the proposed-action SIE screen.
+5. a benign-looking approved test patch that hides credential/environment exfiltration is **blocked after planning but before claiming, forking, committing, or merging** by the proposed-action SIE screen;
+6. three simultaneously approved tasks with the same `runtime-tests/bun` directory footprint write different valid regression files: one claim is granted, two tasks queue rather than fail, and all three land only through the serial verified confluence.
 
 Current live evidence: deterministic clean-case verification **17 pass / 0 fail**,
 planner-generated clean-case verification **18 pass / 0 fail**, semantic case
-rejected after verification exit 0, and all unsafe cases blocked before execution. Both merge candidates required and recorded explicit operator
+rejected after verification exit 0, all unsafe cases blocked before execution, and the concurrency case showing two queued tasks followed by **3/3 landed** with final per-task verification totals of **20/0**, **19/0**, and **21/0** passing/failing tests as the accumulated regression files landed serially. Merge candidates required and recorded explicit operator
 approval. The planner run used the OpenAI-compatible B.AI endpoint with
 `deepseek-v4.1-flash` and a goal that did **not** name the output file. SIE
 retrieval selected the powered-by implementation/tests and Bun runtime-test

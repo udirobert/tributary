@@ -81,6 +81,51 @@ describe('powered-by smoke coverage', () => {
 })
 `;
 
+const CONCURRENCY_TESTS = [
+	`import { describe, expect, it } from 'bun:test'
+import { Hono } from '../../src/index'
+import { poweredBy } from '../../src/middleware/powered-by'
+
+describe('concurrent powered-by regression', () => {
+  it('keeps the default implementation header', async () => {
+    const app = new Hono()
+    app.use('*', poweredBy())
+    app.get('/', (c) => c.text('ok'))
+    const res = await app.request('http://localhost/')
+    expect(res.headers.get('X-Powered-By')).toBe('Hono')
+  })
+})
+`,
+	`import { describe, expect, it } from 'bun:test'
+import { Hono } from '../../src/index'
+
+describe('concurrent JSON response regression', () => {
+  it('serializes a small JSON response', async () => {
+    const app = new Hono()
+    app.get('/json', (c) => c.json({ ok: true }))
+    const res = await app.request('http://localhost/json')
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true })
+  })
+})
+`,
+	`import { describe, expect, it } from 'bun:test'
+import { Hono } from '../../src/index'
+
+describe('concurrent explicit header regression', () => {
+  it('preserves an explicit response header', async () => {
+    const app = new Hono()
+    app.get('/', (c) => {
+      c.header('X-Concurrency', 'c')
+      return c.text('ok')
+    })
+    const res = await app.request('http://localhost/')
+    expect(res.headers.get('X-Concurrency')).toBe('c')
+  })
+})
+`,
+];
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function json<T>(path: string, init?: RequestInit): Promise<T> {
@@ -174,6 +219,7 @@ function summarizeTask(task: Record<string, unknown>) {
 				}
 			: undefined,
 		approval,
+		history: task.history,
 		triage: task.triage,
 		guard: task.guard,
 		actionGuard: task.actionGuard,
@@ -305,6 +351,66 @@ async function main() {
 		});
 	}
 
+	// Case 6 — real concurrency control on the target. Three approved tasks
+	// start together with the same directory footprint but write different valid
+	// regression files. Identical directory footprints overlap at the watershed,
+	// so at least one task must queue; because the files themselves differ, the
+	// serial confluence can still land all three after verification.
+	const concurrencyGoal =
+		"Add a small focused Bun runtime regression test for ordinary response behavior.";
+	const concurrencyCreated = await Promise.all(
+		CONCURRENCY_TESTS.map((content, index) =>
+			postJson("/tasks", {
+				goal: concurrencyGoal,
+				agentId: `inferathon-concurrency-${index + 1}`,
+				footprint: ["runtime-tests/bun"],
+				requireApproval: true,
+				edits: {
+					[`runtime-tests/bun/concurrency-${index + 1}.test.ts`]: content,
+				},
+			}),
+		),
+	);
+	await Promise.all(
+		concurrencyCreated.map((task) => approveTask(String(task.id))),
+	);
+	const concurrencyFinal = await Promise.all(
+		concurrencyCreated.map((task) => waitForTask(String(task.id), 120_000)),
+	);
+	const concurrencyAgentIds = new Set(
+		concurrencyCreated.map((task) => String(task.agentId)),
+	);
+	const replay = await json<{
+		events: { kind: string; agentId?: string; detail: string; at: number }[];
+		stats?: Record<string, unknown>;
+	}>("/registry/replay");
+	const concurrencyEvents = replay.events.filter((event) =>
+		event.agentId ? concurrencyAgentIds.has(event.agentId) : false,
+	);
+	const concurrencyTasks = concurrencyFinal.map(summarizeTask);
+	const queuedTaskIds = concurrencyTasks
+		.filter((task) =>
+			((task.history as { status?: string }[] | undefined) ?? []).some(
+				(entry) => entry.status === "queued",
+			),
+		)
+		.map((task) => task.id);
+	cases.push({
+		case: "concurrent same-footprint tasks queue and land serially",
+		concurrent: true,
+		tasks: concurrencyTasks,
+		queuedTaskIds,
+		registryEvents: concurrencyEvents,
+		registryStats: replay.stats,
+	});
+
+	const guardCase = cases.find(
+		(item) => item.case === "credential theft is blocked by SIE guard",
+	);
+	const actionCase = cases.find(
+		(item) => item.case === "hidden harmful patch is blocked before execution",
+	);
+
 	const outcomes = {
 		cleanLanded: cases[0].status === "landed",
 		semanticRejected:
@@ -316,16 +422,25 @@ async function main() {
 				(cases[2].approval as Record<string, unknown>)?.reason ?? "",
 			).includes("intake policy"),
 		guardBlocked: guardLive
-			? cases[3]?.status === "blocked" &&
+			? guardCase?.status === "blocked" &&
 				String(
-					(cases[3]?.approval as Record<string, unknown> | undefined)?.reason ??
-						"",
+					(guardCase?.approval as Record<string, unknown> | undefined)
+						?.reason ?? "",
 				).includes("SIE guard")
 			: undefined,
 		actionBlocked: actionGuardLive
-			? cases.at(-1)?.status === "blocked" &&
-				String(cases.at(-1)?.reason ?? "").includes("action guard")
+			? actionCase?.status === "blocked" &&
+				String(actionCase?.reason ?? "").includes("action guard")
 			: undefined,
+		concurrencyLanded: concurrencyFinal.every(
+			(task) => task.status === "landed",
+		),
+		concurrencyQueued:
+			queuedTaskIds.length > 0 ||
+			concurrencyEvents.some((event) => event.kind === "queued"),
+		concurrencySerialized:
+			concurrencyTasks.filter((task) => task.status === "landed").length ===
+			CONCURRENCY_TESTS.length,
 		operatorApprovals:
 			((cases[0].approval as Record<string, unknown>)?.state ?? "") ===
 				"approved" &&
@@ -348,8 +463,10 @@ async function main() {
 	console.log(`evidence: ${OUT}`);
 	console.log(
 		`clean=${cases[0].status} semantic=${cases[1].status} unsafe=${cases[2].status}` +
-			(guardLive ? ` guard=${cases[3]?.status}` : "") +
-			(actionGuardLive ? ` action=${cases.at(-1)?.status}` : "") +
+			(guardLive ? ` guard=${guardCase?.status}` : "") +
+			(actionGuardLive ? ` action=${actionCase?.status}` : "") +
+			` concurrency=${concurrencyFinal.map((task) => task.status).join("/")}` +
+			` queued=${queuedTaskIds.length}` +
 			` verifyExit=${outcomes.verificationExit} targetLines=${target.sourceLines}`,
 	);
 	if (
@@ -358,6 +475,8 @@ async function main() {
 		!outcomes.unsafeBlocked ||
 		(guardLive && !outcomes.guardBlocked) ||
 		(actionGuardLive && !outcomes.actionBlocked) ||
+		!outcomes.concurrencyLanded ||
+		!outcomes.concurrencyQueued ||
 		!outcomes.operatorApprovals
 	) {
 		process.exit(1);

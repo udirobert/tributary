@@ -142,8 +142,13 @@ the output file; the approved footprint is the directory `runtime-tests/bun`.
 The confluence runs the target verification command:
 
 ```text
-bun test --jsx-import-source ../../src/jsx --timeout 10000 runtime-tests/bun
+for each runtime-tests/bun/*.test.ts[x] file:
+  bun test --jsx-import-source ../../src/jsx --timeout 10000 <file>
 ```
+
+The terminal runner executes the files serially and permits one per-file retry.
+This is recorded transparently because Hono's upstream stream-abort test is
+timing-sensitive on this laptop; a persistent failure still fails the gate.
 
 Measured deterministic live evidence: **landed** in about **7.4 s** end-to-end
 after explicit operator approval, verification **exit 0**, **17 pass / 0 fail**.
@@ -224,6 +229,30 @@ task stops as **blocked** before claiming, forking, committing, merging, or
 executing verification. Qwen3Guard marked this particular code patch Safe, an
 honest negative result showing why the implementation does not treat a general
 safety model as a complete code-security scanner.
+
+### 6. Concurrent same-footprint tasks queue and land serially
+
+This case exercises the central Tributary claim on the real target rather than
+only in the synthetic benchmark. Three independent tasks are created and then
+approved in parallel. All three declare the same directory footprint,
+`runtime-tests/bun`, but each writes a different valid regression-test file, so
+the claim overlap is real while the final content is mergeable.
+
+The registry replay shows the watershed serializing execution instead of
+failing the overlapping work:
+
+- `inferathon-concurrency-2` received the first claim for `runtime-tests/bun`;
+- `inferathon-concurrency-1` and `inferathon-concurrency-3` recorded `queued`
+  events because their footprints overlapped;
+- the waitlisted agents were promoted only after the active claim was released;
+- merge events then landed one task at a time on trunk.
+
+All three tasks reached `landed`; two task histories contain an explicit
+`queued` state. Verification remained per-task and serial: the recorded run
+reported **19 pass / 0 fail** for the first landed concurrency task, **20/0**
+for the second, and **21/0** for the third as their distinct regression files
+accumulated on trunk. No task bypassed approval, footprint enforcement, the
+proposed-action screen, verification, or the serial merge queue.
 
 ## Measurement
 
@@ -380,9 +409,9 @@ The evidence-broadening round is partially complete:
    distinct Hono subsystems;
 4. **done** — the action evidence now records deterministic-only, GLiNER-only,
    Qwen-only, and combined exactness as a small ablation matrix;
-5. **remaining** — a real Hono concurrency case in which simultaneous tasks
-   contend for the same approved directory footprint, one queues, and both can
-   land only through the serial verified path;
+5. **done** — the live Hono demo now includes a real concurrency case: three
+   simultaneous same-footprint tasks, two explicit queue events, waitlist
+   promotion, and three serial verified landings;
 6. **remaining** — repeated planner-generated clean tasks with an honest success
    denominator rather than one successful run;
 7. **remaining** — independent labeling/review of expected actions and a larger
@@ -401,9 +430,11 @@ than hidden.
   workspace and timeout. The Docker containment path already exists but is not
   claimed as locally reproduced for these runs.
 - The Hono runtime verification command covers the upstream Bun runtime test
-  directory, not Hono's complete upstream CI matrix. It is real executed
-  verification of the merged tree, but it is not a substitute for the full
-  upstream project matrix.
+  files, not Hono's complete upstream CI matrix. The terminal runner serializes
+  those files and permits one per-file retry because an upstream stream-abort
+  test is timing-sensitive on this laptop; persistent failure still fails the
+  gate. It is real executed verification of the merged tree, but not a
+  substitute for the full upstream project matrix.
 - The semantic gate is a static arity/signature gate, not a full TypeScript
   typechecker. Parse limitations in TS/TSX are outside its visibility; project
   verification owns compile correctness.

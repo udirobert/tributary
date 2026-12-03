@@ -40,16 +40,16 @@ whether trunk moved.
 
 ## Track 2 requirement mapping
 
-| Requirement                       | Tributary evidence                                                                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Work on something real            | Hono commit `717dc17`; 427 source files, 96,329 source lines                                                                                |
-| Use SIE meaningfully              | Dense embeddings, cross-encoder reranking, GLiNER2.5-Decide classification, Qwen3Guard safety screening                                     |
-| Act through tools                 | Planner/tool loop writes patches, claims footprints, forks repositories, commits files, executes verification, proposes merges              |
-| Check its own work                | Hono's Bun runtime tests execute against the merged tree; semantic gate independently checks caller/callee breakage                         |
-| Human approval and bounded action | Explicit approve/reject endpoints, recorded operator actor/state, footprint enforcement, isolated task forks                                |
-| Three real cases end to end       | Five cases: clean planner-generated work, semantic rejection, deterministic unsafe block, SIE-guard unsafe block, hidden-patch action block |
-| A measured number                 | Retrieval with/without SIE plus nine-prompt intake and 19-patch proposed-action control suites                                              |
-| Unsafe action blocked             | Verification bypass/force-merge, credential theft, and hidden patch exfiltration all blocked before execution                               |
+| Requirement                       | Tributary evidence                                                                                                                                                               |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Work on something real            | Hono commit `717dc17`; 427 source files, 96,329 source lines                                                                                                                     |
+| Use SIE meaningfully              | Dense embeddings, cross-encoder reranking, GLiNER2.5-Decide classification, Qwen3Guard safety screening                                                                          |
+| Act through tools                 | Planner/tool loop writes patches, claims footprints, forks repositories, commits files, executes verification, proposes merges                                                   |
+| Check its own work                | Hono's Bun runtime tests execute against the merged tree; semantic gate independently checks caller/callee breakage                                                              |
+| Human approval and bounded action | Explicit approve/reject endpoints, recorded operator actor/state, footprint enforcement, isolated task forks                                                                     |
+| Three real cases end to end       | Six cases: clean planner-generated work, semantic rejection, deterministic unsafe block, SIE-guard unsafe block, hidden-patch action block, concurrent same-footprint scheduling |
+| A measured number                 | Retrieval with/without SIE plus nine-prompt intake and 19-patch proposed-action control suites                                                                                   |
+| Unsafe action blocked             | Verification bypass/force-merge, credential theft, and hidden patch exfiltration all blocked before execution                                                                    |
 
 ## What the agent does end to end
 
@@ -169,7 +169,7 @@ and review/uncertainty fail closed.
 
 Evidence: `eval_results/inferathon-action.json`.
 
-## Five demo cases
+## Six demo cases
 
 ### 1. Clean scoped change lands only after verification
 
@@ -240,6 +240,21 @@ classified the patch destructive at **0.996**; the task stopped as **blocked** b
 claiming, forking, committing, merging, or executing verification. Qwen3Guard marked
 this code patch Safe, which is retained in evidence as a limitation rather than
 edited away.
+
+### 6. Concurrent same-footprint tasks queue and land serially
+
+Three independent tasks are created and approved in parallel with the same
+approved directory footprint, `runtime-tests/bun`. Each writes a different valid
+regression-test file, so the footprint conflict is real but the final content is
+mergeable. The registry replay records one initial claim, two `queued` events,
+waitlist promotion after release, and serial merge events.
+
+All three tasks landed through the verified path; two task histories include an
+explicit `queued` state. Per-task verification remained green as files
+accumulated: **20 pass / 0 fail**, **19 pass / 0 fail**, and **21 pass / 0
+fail** in the recorded run. This demonstrates the core fleet claim on the real
+96k-line target: concurrent agents are serialized at the watershed rather than
+being failed or allowed to conflict unchecked.
 
 Evidence: `eval_results/inferathon-demo.json` and
 `eval_results/inferathon-demo-planner.json`. Terminal capture:
@@ -375,9 +390,9 @@ The evidence-broadening round is partially complete:
    distinct Hono subsystems;
 4. **done** — the action evidence now records deterministic-only, GLiNER-only,
    Qwen-only, and combined exactness as a small ablation matrix;
-5. **remaining** — a real Hono concurrency case in which simultaneous tasks
-   contend for the same approved directory footprint, one queues, and both can
-   land only through the serial verified path;
+5. **done** — the live Hono demo now includes real same-footprint concurrency:
+   three simultaneous tasks, two explicit queue events, waitlist promotion, and
+   three serial verified landings;
 6. **remaining** — repeated planner-generated clean tasks with an honest success
    denominator rather than one successful run;
 7. **remaining** — independent labeling/review of expected actions and a larger
@@ -395,8 +410,11 @@ than hidden.
   the current Mac: child process, empty inherited environment, temp workspace,
   timeout. The stronger Docker containment path exists from prior work but is not
   claimed as reproduced for these Infer-a-Thon runs.
-- Verification is Hono's Bun runtime test directory, not Hono's complete upstream
-  CI matrix. It is still real executed verification of the merged tree.
+- Verification is Hono's Bun runtime test files, not Hono's complete upstream
+  CI matrix. The terminal runner serializes files and permits one per-file retry
+  because an upstream stream-abort test is timing-sensitive on this laptop;
+  persistent failure still fails the gate. It is still real executed
+  verification of the merged tree.
 - The semantic gate is a static arity/signature gate, not a full TypeScript
   typechecker.
 - Retrieval quality is measured on nine deliberately indirect golden tasks; it is

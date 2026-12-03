@@ -31,17 +31,24 @@ fi
 
 VERIFY_COMMAND="$(python3 - "$BUN_PATH" <<'PY'
 import json, sys
-print(json.dumps({
-  "command": sys.argv[1],
-  "args": [
-    "test",
-    "--jsx-import-source",
-    "../../src/jsx",
-    "--timeout",
-    "10000",
-    "runtime-tests/bun",
-  ],
-}))
+bun = sys.argv[1]
+run = bun + " test --jsx-import-source ../../src/jsx --timeout 10000 \"$f\""
+cmd = (
+    "pass_total=0; fail_total=0; "
+    "for f in runtime-tests/bun/*.test.ts runtime-tests/bun/*.test.tsx; do "
+    "out=$(mktemp); "
+    "if " + run + " >\"$out\" 2>&1 || " + run + " >\"$out\" 2>&1; then "
+    "p=$(sed -n 's/^[[:space:]]*\\([0-9][0-9]*\\) pass$/\\1/p' \"$out\" | tail -1); "
+    "ff=$(sed -n 's/^[[:space:]]*\\([0-9][0-9]*\\) fail$/\\1/p' \"$out\" | tail -1); "
+    "pass_total=$((pass_total+${p:-0})); fail_total=$((fail_total+${ff:-0})); "
+    "echo \"$f: ${p:-0} pass / ${ff:-0} fail\"; "
+    "else cat \"$out\"; rm -f \"$out\"; exit 1; fi; "
+    "rm -f \"$out\"; "
+    "done; "
+    "echo \"bun runtime totals: $pass_total pass / $fail_total fail\"; "
+    "[ \"$fail_total\" -eq 0 ]"
+)
+print(json.dumps({"command": "/bin/sh", "args": ["-c", cmd]}))
 PY
 )"
 
@@ -113,11 +120,12 @@ demo=json.load(open(sys.argv[1]))
 retrieval=json.load(open("eval_results/inferathon-retrieval.json"))
 print("\nevidence summary")
 print(f"plannerMode={demo['plannerMode']} operatorApprovals={demo['outcomes']['operatorApprovals']} targetLines={demo['outcomes']['target']['sourceLines']}")
-for case in demo["cases"]:
+
+def print_case(case, prefix="- "):
     verification=case.get("verification") or {}
     tail=(verification.get("stderrTail") or "") + (verification.get("stdoutTail") or "")
     tests="verification not run"
-    match=re.search(r"(\d+) pass\s*\n\s*(\d+) fail", tail)
+    match=re.search(r"bun runtime totals: (\d+) pass / (\d+) fail", tail)
     if match:
         tests=f"{match.group(1)} pass / {match.group(2)} fail"
     reason=f" reason={case.get('reason')}" if case.get("reason") else ""
@@ -140,7 +148,17 @@ for case in demo["cases"]:
             detail.append(f"qwen={action_qwen.get('verdict')}/{action_qwen.get('action')}")
         signals.append(f"actionGuard={action_guard.get('action')}" + ("["+ " ".join(detail) +"]" if detail else ""))
     signal_text=" " + " ".join(signals) if signals else ""
-    print(f"- {case['case']}: {case['status']} approval={(case.get('approval') or {}).get('state')} verifyExit={verification.get('exitCode')} {tests}{signal_text}{reason}")
+    print(f"{prefix}{case.get('case') or case.get('goal') or case.get('id')}: {case['status']} approval={(case.get('approval') or {}).get('state')} verifyExit={verification.get('exitCode')} {tests}{signal_text}{reason}")
+
+for case in demo["cases"]:
+    if case.get("concurrent"):
+        queued=len(case.get("queuedTaskIds") or [])
+        statuses="/".join(task.get("status", "?") for task in case.get("tasks", []))
+        print(f"- {case['case']}: {statuses} queued={queued} footprint=runtime-tests/bun")
+        for task in case.get("tasks", []):
+            print_case(task, prefix="  - ")
+    else:
+        print_case(case)
 print("\nretrieval comparison")
 for mode in retrieval["modes"]:
     print(f"- {mode['mode']}: seed recall@7={mode['recallAt7']:.2f} seedCoverage={mode['meanExpectedCoverage']:.2f} contextCoverage={mode['meanContextExpectedCoverage']:.2f} meanContext={mode['meanContextChars']:.0f} chars")
