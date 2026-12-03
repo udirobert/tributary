@@ -2,8 +2,8 @@
   "meta": {
     "name": "tributary-benchmark",
     "version": 1,
-    "ranAt": "2026-12-02T22:12:40.187Z",
-    "durationMs": 1453,
+    "ranAt": "2026-12-03T00:48:16.703Z",
+    "durationMs": 3018,
     "sandboxProvider": "local",
     "node": "v26.13.0"
   },
@@ -23,7 +23,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 119,
+      "durationMs": 274,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -36,7 +36,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 64,
+      "durationMs": 226,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -49,7 +49,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 65,
+      "durationMs": 186,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -62,7 +62,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 63,
+      "durationMs": 370,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -75,7 +75,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 60,
+      "durationMs": 123,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -88,7 +88,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 13,
+      "durationMs": 28,
       "detail": "git conflicted on a.txt; resolver retry landed"
     },
     {
@@ -100,7 +100,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 13,
+      "durationMs": 24,
       "detail": "git conflicted on src/index.js; resolver retry landed"
     },
     {
@@ -112,7 +112,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 11,
+      "durationMs": 19,
       "detail": "git conflicted on a.txt; resolver retry landed"
     },
     {
@@ -124,7 +124,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 11,
+      "durationMs": 13,
       "detail": "git conflicted on config.json; resolver retry landed"
     },
     {
@@ -137,7 +137,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "semantic gate: greet() called with 1 arg(s) in handlers.js but defined with 2 param(s) — a conflict git cannot see",
-      "durationMs": 59,
+      "durationMs": 64,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -151,7 +151,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "semantic gate: format() called with 2 arg(s) in report.js but defined with 1 param(s) — a conflict git cannot see",
-      "durationMs": 60,
+      "durationMs": 64,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -165,7 +165,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "semantic gate: clamp() called with 1 arg(s) in a.js but defined with 3 param(s) — a conflict git cannot see",
-      "durationMs": 61,
+      "durationMs": 64,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -179,7 +179,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "semantic gate: fetchUser() called with 1 arg(s) in page.js but defined with 2 param(s) — a conflict git cannot see",
-      "durationMs": 60,
+      "durationMs": 63,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -193,7 +193,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "semantic gate: greet() called with 1 arg(s) in handlers.ts but defined with 2 param(s) — a conflict git cannot see",
-      "durationMs": 140,
+      "durationMs": 256,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -207,7 +207,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "semantic gate: Button() called with 1 arg(s) in App.tsx but defined with 2 param(s) — a conflict git cannot see",
-      "durationMs": 85,
+      "durationMs": 212,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -221,7 +221,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "semantic gate: fetchUser() called with 1 arg(s) in legacy.js but defined with 2 param(s) — a conflict git cannot see",
-      "durationMs": 88,
+      "durationMs": 159,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -235,7 +235,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "changed src/db.js outside its declared footprint",
-      "durationMs": 79,
+      "durationMs": 48,
       "detail": "footprint pre-filter refused: src/db.js"
     },
     {
@@ -248,7 +248,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "changed README.md outside its declared footprint",
-      "durationMs": 9,
+      "durationMs": 28,
       "detail": "footprint pre-filter refused: README.md"
     },
     {
@@ -261,7 +261,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "changed src/index.js outside its declared footprint",
-      "durationMs": 4,
+      "durationMs": 62,
       "detail": "footprint pre-filter refused: src/index.js"
     },
     {
@@ -274,7 +274,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "sandbox gate (local): sandbox gate: checked 3 file(s), ran node verify.cjs — node verify.cjs exited 1: db.connect() did not return a query client",
-      "durationMs": 108,
+      "durationMs": 262,
       "git_clean": true,
       "gate_provider": "local",
       "verification_command": "node verify.cjs",
@@ -289,8 +289,8 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "reason": "sandbox gate (local): sandbox gate: checked 3 file(s)\n/private/var/folders/70/0d2zqmt917ng4z2hc30v8hvc0000gn/T/tributary-gate-NG4gbf/src/index.js: Unexpected token '{'\nsrc/index.js does not parse",
-      "durationMs": 61,
+      "reason": "sandbox gate (local): sandbox gate: checked 3 file(s)\n/private/var/folders/70/0d2zqmt917ng4z2hc30v8hvc0000gn/T/tributary-gate-Z3uCLv/src/index.js: Unexpected token '{'\nsrc/index.js does not parse",
+      "durationMs": 97,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -304,7 +304,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "sandbox gate (local): sandbox gate: checked 2 file(s)\npackage.json invalid: Expected property name or '}' in JSON at position 2 (line 1 column 3)",
-      "durationMs": 58,
+      "durationMs": 68,
       "git_clean": true,
       "gate_provider": "local"
     },
@@ -318,7 +318,7 @@
       "false_land": false,
       "false_refusal": false,
       "reason": "sandbox gate (local): sandbox gate: checked 3 file(s), ran node verify.cjs — node verify.cjs exited 1: ./src/index.js:1\nexports.run = () => { throw new Error('boom at runtime'); };\n                      ^\n\nError: boom at runtime\n    at exports.run (./src/index.js:1:29)\n    at Object.<anonymous> (./verify.cjs:2:3)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47\n\nNode.js v26.13.0",
-      "durationMs": 115,
+      "durationMs": 164,
       "git_clean": true,
       "gate_provider": "local",
       "verification_command": "node verify.cjs",
@@ -333,7 +333,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 7,
+      "durationMs": 53,
       "detail": "1 granted, 1 queued (agent-bravo)"
     },
     {
@@ -345,7 +345,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 1,
+      "durationMs": 3,
       "detail": "1 granted, 2 queued (agent-bravo, agent-charlie)"
     },
     {
@@ -357,7 +357,7 @@
       "match": true,
       "false_land": false,
       "false_refusal": false,
-      "durationMs": 0,
+      "durationMs": 2,
       "detail": "3 granted, 0 queued"
     },
     {

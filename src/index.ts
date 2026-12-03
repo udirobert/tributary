@@ -71,6 +71,18 @@ export interface Env {
 		reason: string;
 		[key: string]: unknown;
 	}>;
+	/** Optional SIE screen for the concrete patch before execution (Node runtime). */
+	ACTION_GUARD?: (input: {
+		goal: string;
+		rationale?: string;
+		footprint: string[];
+		edits: Record<string, string>;
+		before?: Record<string, string | null>;
+	}) => Promise<{
+		action: "allow" | "review" | "block";
+		reason: string;
+		[key: string]: unknown;
+	}>;
 	/** Seed files for LocalArtifacts when importing a real local repository. */
 	TRUNK_FILES?: Record<string, string>;
 	TRUNK_INFO?: Record<string, unknown>;
@@ -94,6 +106,7 @@ export interface Env {
 		approval?: { required: boolean };
 		triage?: { strategy: string; model?: string };
 		guard?: { strategy: string; model?: string };
+		actionGuard?: { strategy: string; model?: string };
 		target?: Record<string, unknown>;
 	};
 }
@@ -342,6 +355,7 @@ export class ClaimRegistry extends DurableObject {
 				gate TEXT,
 				resolution TEXT,
 				guard TEXT,
+				action_guard TEXT,
 				reason TEXT,
 				history TEXT,
 				created_at INTEGER NOT NULL,
@@ -349,7 +363,14 @@ export class ClaimRegistry extends DurableObject {
 			);
 		`);
 		// Existing databases pick up the new columns idempotently.
-		for (const col of ["before", "history", "approval", "triage", "guard"]) {
+		for (const col of [
+			"before",
+			"history",
+			"approval",
+			"triage",
+			"guard",
+			"action_guard",
+		]) {
 			try {
 				this.sql.exec(`ALTER TABLE tasks ADD COLUMN ${col} TEXT`);
 			} catch {
@@ -778,6 +799,7 @@ export class ClaimRegistry extends DurableObject {
 			approval: json(row.approval),
 			triage: json(row.triage),
 			guard: json(row.guard),
+			actionGuard: json(row.action_guard),
 			reason: (row.reason as string) ?? undefined,
 			history: json(row.history),
 			createdAt: row.created_at as number,
@@ -828,7 +850,7 @@ export class ClaimRegistry extends DurableObject {
 			];
 		}
 		this.sql.exec(
-			"UPDATE tasks SET status = ?, footprint = ?, plan = ?, edits = ?, before = ?, repo = ?, commit_hash = ?, gate = ?, resolution = ?, approval = ?, triage = ?, guard = ?, reason = ?, history = ?, updated_at = ? WHERE id = ?",
+			"UPDATE tasks SET status = ?, footprint = ?, plan = ?, edits = ?, before = ?, repo = ?, commit_hash = ?, gate = ?, resolution = ?, approval = ?, triage = ?, guard = ?, action_guard = ?, reason = ?, history = ?, updated_at = ? WHERE id = ?",
 			next.status,
 			JSON.stringify(next.footprint),
 			next.plan ? JSON.stringify(next.plan) : null,
@@ -841,6 +863,7 @@ export class ClaimRegistry extends DurableObject {
 			next.approval ? JSON.stringify(next.approval) : null,
 			next.triage ? JSON.stringify(next.triage) : null,
 			next.guard ? JSON.stringify(next.guard) : null,
+			next.actionGuard ? JSON.stringify(next.actionGuard) : null,
 			next.reason ?? null,
 			next.history ? JSON.stringify(next.history) : null,
 			next.updatedAt,

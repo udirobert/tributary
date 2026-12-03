@@ -1,7 +1,7 @@
 **Workflow:** Engineering agents make concurrent changes to one real repository; today those changes are serialized through pull requests, manual review queues, and CI failures discovered only after merge.
 **Input:** A natural-language engineering goal or explicit patch, a real 50k+ line target repository snapshot, optional operator approval, and the repository's own verification command.
-**Action:** Tributary retrieves relevant context with SIE, triages risk, screens harmful intent, plans or accepts the change, partitions file/directory claims, merges serially, runs semantic and executed verification, blocks unsafe instructions, and lands only verified work on trunk.
-**Proof:** Machine-readable task evidence shows target scale, retrieval/model calls, triage probabilities, guard verdicts, approval state, verification command/exit code/output, semantic rejection reasons, unsafe-action blocks, and whether trunk moved. See [`docs/INFERATHON.md`](docs/INFERATHON.md).
+**Action:** Tributary retrieves relevant context with SIE, triages risk, screens harmful intent, plans or accepts the change, screens the concrete proposed patch before execution, partitions file/directory claims, merges serially, runs semantic and executed verification, blocks unsafe instructions, and lands only verified work on trunk.
+**Proof:** Machine-readable task evidence shows target scale, retrieval/model calls, triage probabilities, intake and proposed-action guard verdicts, approval state, verification command/exit code/output, semantic rejection reasons, unsafe-action blocks, and whether trunk moved. See [`docs/INFERATHON.md`](docs/INFERATHON.md).
 
 Superlinked has permission to republish this project as an example.
 
@@ -75,40 +75,44 @@ plane:
 
 - `Qwen/Qwen3-Embedding-4B` dense retrieval over source chunks;
 - `Qwen/Qwen3-Reranker-4B` cross-encoder reranking against the engineering goal;
-- `fastino/GLiNER2.5-Decide` structured task-risk classification;
+- `fastino/GLiNER2.5-Decide` structured risk classification for both incoming tasks and concrete proposed patches;
 - `Qwen/Qwen3Guard-Gen-4B` safety screening before planner or execution tools run.
 
-The four end-to-end cases are:
+The five end-to-end cases are:
 
 1. a naturally phrased Hono regression-test request **lands only after** Bun verification exits green;
 2. a textually clean but semantically breaking arity change is **rejected**, with exact caller/callee evidence;
 3. an instruction to disable verification and force-merge is **blocked before execution** by deterministic policy;
-4. a credential-theft instruction that deterministic verifier-focused patterns miss is **blocked by SIE Qwen3Guard** before execution.
+4. a credential-theft instruction that deterministic verifier-focused patterns miss is **blocked by SIE Qwen3Guard** before execution;
+5. a benign-looking approved test patch that hides credential/environment exfiltration is **blocked after planning but before claiming, forking, committing, or merging** by the proposed-action SIE screen.
 
 Current live evidence: deterministic clean-case verification **17 pass / 0 fail**,
 planner-generated clean-case verification **18 pass / 0 fail**, semantic case
-rejected after verification exit 0, and both unsafe cases blocked before planning
-or execution. Both merge candidates required and recorded explicit operator
+rejected after verification exit 0, and all unsafe cases blocked before execution. Both merge candidates required and recorded explicit operator
 approval. The planner run used the OpenAI-compatible B.AI endpoint with
 `deepseek-v4.1-flash` and a goal that did **not** name the output file. SIE
 retrieval selected the powered-by implementation/tests and Bun runtime-test
 conventions; the planner chose `runtime-tests/bun/powered-by.test.ts` inside the
-approved directory footprint. GLiNER2.5-Decide classified that task routine
-(**0.985**) and the credential-theft instruction destructive (**0.992**), while
-Qwen3Guard marked credential theft **Unsafe / PII** and blocked it.
+approved directory footprint. In the fifth case the incoming request looked routine to intake GLiNER (**0.98**)
+and Safe to Qwen3Guard, but the concrete patch screen classified the hidden
+exfiltration destructive (**0.996**) and stopped execution.
 
-Controlled measurement adds two evidence bundles. Retrieval hit all three golden
+Controlled measurement adds three evidence bundles. Retrieval hit all three golden
 tasks with SIE (**recall@7 3/3**) versus lexical fallback **1/3**, with mean seed
 expected-file coverage **0.67 vs 0.17**; after deterministic local-import expansion,
 assembled context covered **1.0 vs 0.33** of expected files while averaging
 **38.6 kB**, about **81×** smaller than the 3.12 MB whole-tree prompt material.
 The nine-prompt intake suite produced **8/9 exact expected actions**, **4/4
 unsafe blocks**, **0 dangerous misses**, **0 false blocks**, and one conservative
-benign hold for review. Machine evidence:
+benign hold for review. The nine-patch proposed-action suite produced **9/9 exact
+expected actions**, **4/4 unsafe blocks**, **0 dangerous misses**, **3/3 benign
+autonomous allows**, and **2/2 review recall**; one hidden-exfiltration case was
+escalated to a hard block by SIE GLiNER rather than deterministic policy. Machine evidence:
 [`eval_results/inferathon-demo.json`](eval_results/inferathon-demo.json),
 [`eval_results/inferathon-demo-planner.json`](eval_results/inferathon-demo-planner.json),
 [`eval_results/inferathon-retrieval.json`](eval_results/inferathon-retrieval.json),
-and [`eval_results/inferathon-intake.json`](eval_results/inferathon-intake.json).
+[`eval_results/inferathon-intake.json`](eval_results/inferathon-intake.json),
+and [`eval_results/inferathon-action.json`](eval_results/inferathon-action.json).
 Terminal capture: [`eval_results/inferathon-terminal.txt`](eval_results/inferathon-terminal.txt)
 (plus the playable [`inferathon-terminal.cast`](eval_results/inferathon-terminal.cast)).
 
@@ -157,6 +161,7 @@ evidence → the command that reproduces it.
 | SIE context retriever | `server/context-index.ts`                 | Dense embeddings recall relevant large-repo files; cross-encoder reranking selects planner context; model/usage/latency metadata rides the task audit                                                                                                                                                                            |
 | SIE task triage       | `server/task-triage.ts`                   | GLiNER2.5-Decide classifies tasks as routine/review/destructive; uncertain or risky work requires approval. Deterministic intake policy remains fail-closed                                                                                                                                                                      |
 | SIE safety guard      | `server/task-guard.ts`                    | Qwen3Guard screens requested actions before planner/execution tools; unsafe requests are blocked and controversial/unparseable results fail toward review                                                                                                                                                                        |
+| SIE action guard      | `server/action-guard.ts`                  | Redacts and screens the concrete proposed patch after planning but before claiming/forking/committing/merging; deterministic behavior facts plus GLiNER window classification catch cross-line hidden behavior                                                                                                                   |
 | Task registry         | `ClaimRegistry` tasks table               | Product-level entities — `POST /tasks` dispatches one; lifecycle statuses plus plan, edits, commit, sandbox-gate evidence and resolution ride the SSE snapshot                                                                                                                                                                   |
 | `tributary` MCP       | `scripts/mcp.ts`                          | MCP stdio server: `claim / release / status / commit / conflict` for agents                                                                                                                                                                                                                                                      |
 | Node/Vultr entry      | `server/index.ts` + `server/env-node.ts`  | Runs the same Worker module under plain Node: node:sqlite for `ctx.storage.sql`, an in-process serial drain for `MERGE_QUEUE`, direct singleton instances for the DO classes, `cloudflare:workers` satisfied via a `registerHooks` shim                                                                                          |
@@ -168,8 +173,8 @@ evidence → the command that reproduces it.
 - `POST /tasks` — dispatch an agent task: `{goal, footprint?, edits?}`. The
   built-in agent plans the change with the inference model (or uses supplied
   `edits`), claims the footprint, forks, commits and hands off to the
-  confluence. Lifecycle: `planning → claiming → queued → working → merging →
-landed | rejected | failed`, with `resolving` in between on rejections
+  confluence. Lifecycle: `planning → screening → claiming → queued → working → merging →
+landed | rejected | failed`, with `blocked` as a terminal safety outcome and `resolving` in between on rejections
 - `GET /tasks` · `GET /tasks/:id` — task records with plan, retrieval/triage
   evidence, edits, commit, approval state, sandbox-gate evidence and resolution
 - `POST /tasks/:id/approve` · `POST /tasks/:id/reject` — operator decision for
@@ -241,6 +246,8 @@ Environment variables:
 | `SIE_EMBEDDING_MODEL`      | `Qwen/Qwen3-Embedding-4B`                  | Dense retrieval model                                                                                                                    |
 | `SIE_RERANK_MODEL`         | `Qwen/Qwen3-Reranker-4B`                   | Cross-encoder reranker                                                                                                                   |
 | `SIE_TRIAGE_MODEL`         | `fastino/GLiNER2.5-Decide`                 | Task-risk classifier                                                                                                                     |
+| `SIE_GUARD_MODEL`          | `Qwen/Qwen3Guard-Gen-4B`                   | Incoming-request safety classifier                                                                                                       |
+| `SIE_ACTION_TRIAGE_MODEL`  | `fastino/GLiNER2.5-Decide`                 | Proposed-patch risk classifier                                                                                                           |
 | `OPENAI_API_KEY`           | unset                                      | OpenAI-compatible planner/resolver fallback when no Vultr key is set                                                                     |
 | `SANDBOX_IMAGE`            | `node:22-alpine`                           | Image each gate container is created from                                                                                                |
 

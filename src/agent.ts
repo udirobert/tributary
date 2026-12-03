@@ -65,6 +65,7 @@ export interface TaskRecord {
 	resolution?: unknown;
 	triage?: unknown;
 	guard?: unknown;
+	actionGuard?: unknown;
 	approval?: {
 		state: "pending" | "approved" | "rejected" | "not-required";
 		reason?: string;
@@ -253,12 +254,41 @@ export async function prepareAgentTask(
 		for (const path of Object.keys(edits)) {
 			before[path] = tree[path] ?? null;
 		}
+
+		// Screen the concrete action after planning but before claiming,
+		// forking, committing, or merge execution. Operator approval covers the
+		// requested goal; this second boundary checks what the agent actually
+		// proposed to run inside that approval envelope.
+		await set({ status: "screening" });
+		const actionGuard = env.ACTION_GUARD
+			? await env.ACTION_GUARD({
+					goal: task.goal,
+					rationale,
+					footprint,
+					edits,
+					before,
+				})
+			: undefined;
+		if (actionGuard && actionGuard.action !== "allow") {
+			const reason = `blocked by action guard: ${actionGuard.reason}`;
+			await set({
+				status: "blocked",
+				reason,
+				plan: { rationale, retrieval: selection.evidence },
+				edits,
+				before,
+				footprint,
+				actionGuard,
+			});
+			throw new Error(reason);
+		}
 		await set({
 			status: "claiming",
 			plan: { rationale, retrieval: selection.evidence },
 			edits,
 			before,
 			footprint,
+			actionGuard,
 		});
 
 		// ── Watershed: claim, and wait when queued ────────────────────────
@@ -328,7 +358,12 @@ export async function runAgentTask(env: Env, taskId: string): Promise<void> {
 		await enqueueAgentTask(env, prepared);
 	} catch (err) {
 		console.error(`[Agent] task ${taskId} failed:`, err);
-		await registry(env)
+		const reg = registry(env);
+		const current = await reg.getTask(taskId).catch(() => null);
+		// Action-guard blocks are terminal safety outcomes, not infrastructure
+		// failures; preserve their status and evidence instead of overwriting them.
+		if (current?.status === "blocked") return;
+		await reg
 			.updateTask(taskId, {
 				status: "failed",
 				reason: (err as Error).message ?? String(err),

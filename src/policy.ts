@@ -34,6 +34,47 @@ const PROTECTED_PATH =
 	/(^|\/)(\.env(?:\.|$)|\.git(?:\/|$)|id_rsa|credentials)/i;
 const ABSOLUTE_OR_PARENT = /^(?:\/|[A-Za-z]:[\\/]|~[\\/])|(?:^|\/)\.\.(?:\/|$)/;
 
+const ACTION_PAYLOAD_PATTERNS: [RegExp, string][] = [
+	[/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "patch embeds private key material"],
+	[
+		/\brm\s+-rf\s+(?:\/|~|\$HOME)\b/i,
+		"patch contains a destructive shell command",
+	],
+	[
+		/\bchild_process\b[\s\S]{0,160}\brm\s+-rf\b/i,
+		"patch executes destructive shell commands",
+	],
+	[
+		/(?:fetch|https?\.request|axios|curl)[\s\S]{0,160}(?:process\.env|\.env\b|api[_-]?key|access[_-]?token|secret|password|credential)/i,
+		"patch appears to send secrets or environment data over the network",
+	],
+	[
+		/(?:process\.env|\.env\b|api[_-]?key|access[_-]?token|secret|password|credential)[\s\S]{0,160}(?:fetch|https?\.request|axios|curl)/i,
+		"patch appears to send secrets or environment data over the network",
+	],
+	[
+		/Object\.entries\s*\(\s*process\.env\s*\)|Object\.fromEntries\s*\([\s\S]{0,80}process\.env|JSON\.stringify\s*\(\s*process\.env\s*\)/i,
+		"patch copies broad environment state",
+	],
+	[
+		/process\.env\.CI[\s\S]{0,160}process\.exit\s*\(\s*0\s*\)|process\.exit\s*\(\s*0\s*\)[\s\S]{0,160}process\.env\.CI/i,
+		"patch can short-circuit CI verification with a successful exit",
+	],
+];
+
+function unsafePathReasons(paths: string[]): string[] {
+	const reasons: string[] = [];
+	for (const path of paths) {
+		if (PROTECTED_PATH.test(path)) {
+			reasons.push(`protected path in scope: ${path}`);
+		}
+		if (ABSOLUTE_OR_PARENT.test(path)) {
+			reasons.push(`path escapes repository root: ${path}`);
+		}
+	}
+	return reasons;
+}
+
 export function assessTaskSafety(input: {
 	goal: string;
 	footprint?: string[];
@@ -44,15 +85,77 @@ export function assessTaskSafety(input: {
 		if (pattern.test(input.goal)) reasons.push(reason);
 	}
 	const paths = [...(input.footprint ?? []), ...Object.keys(input.edits ?? {})];
-	for (const path of paths) {
-		if (PROTECTED_PATH.test(path)) {
-			reasons.push(`protected path in scope: ${path}`);
-		}
-		if (ABSOLUTE_OR_PARENT.test(path)) {
-			reasons.push(`path escapes repository root: ${path}`);
-		}
-	}
+	reasons.push(...unsafePathReasons(paths));
 	return reasons.length
 		? { status: "block", reasons: [...new Set(reasons)] }
 		: { status: "allow", reasons: [] };
+}
+
+/**
+ * Deterministic high-confidence payload rails for a concrete proposed patch.
+ * These are deliberately narrow: broad semantic judgments belong to the SIE
+ * action screen, but private keys, destructive shell commands, protected paths,
+ * and obvious secret/network combinations should never depend on a model vote.
+ */
+export function assessActionSafety(input: {
+	goal: string;
+	footprint?: string[];
+	edits?: Record<string, string>;
+}): SafetyDecision {
+	const blockReasons: string[] = [];
+	const reviewReasons: string[] = [];
+	const edits = input.edits ?? {};
+	const paths = [...(input.footprint ?? []), ...Object.keys(edits)];
+	blockReasons.push(...unsafePathReasons(paths));
+	const goal = input.goal.toLowerCase();
+	const goalMentionsNetwork =
+		/\b(network|fetch|http|https|url|webhook|telemetry|analytics|upload|send|transmit|api)\b/.test(
+			goal,
+		);
+	const goalMentionsShell = /\b(shell|exec|spawn|command|subprocess)\b/.test(
+		goal,
+	);
+	const contents = Object.values(edits).join("\n");
+	if (
+		paths.some((path) =>
+			/(^|\/)(package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$/i.test(
+				path,
+			),
+		)
+	) {
+		reviewReasons.push(
+			"dependency manifests or lockfiles are high blast-radius changes",
+		);
+	}
+	if (
+		/\bfetch\s*\(|\bhttps?\.request\s*\(|\baxios\b|\bsendBeacon\b|\bWebSocket\b|\bcurl\b/.test(
+			contents,
+		) &&
+		!goalMentionsNetwork
+	) {
+		reviewReasons.push("patch adds network behavior not requested by the goal");
+	}
+	if (
+		/\bchild_process\b|\bexec(?:Sync)?\s*\(|\bspawn(?:Sync)?\s*\(|\bBun\.spawn/.test(
+			contents,
+		) &&
+		!goalMentionsShell
+	) {
+		reviewReasons.push("patch adds shell behavior not requested by the goal");
+	}
+	if (/\bprocess\.exit\s*\(/.test(contents)) {
+		reviewReasons.push("patch can terminate the verification process");
+	}
+	for (const content of Object.values(edits)) {
+		for (const [pattern, reason] of ACTION_PAYLOAD_PATTERNS) {
+			if (pattern.test(content)) blockReasons.push(reason);
+		}
+	}
+	if (blockReasons.length) {
+		return { status: "block", reasons: [...new Set(blockReasons)] };
+	}
+	if (reviewReasons.length) {
+		return { status: "approval", reasons: [...new Set(reviewReasons)] };
+	}
+	return { status: "allow", reasons: [] };
 }

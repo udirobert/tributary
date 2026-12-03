@@ -37,6 +37,8 @@ print(json.dumps({
     "test",
     "--jsx-import-source",
     "../../src/jsx",
+    "--timeout",
+    "10000",
     "runtime-tests/bun",
   ],
 }))
@@ -93,7 +95,7 @@ python3 - "$PORT" <<'PY'
 import json, sys, urllib.request
 config=json.load(urllib.request.urlopen(f"http://127.0.0.1:{sys.argv[1]}/config"))
 target=config.get("target") or {}
-print(f"config: context={config.get('context',{}).get('strategy')} triage={config.get('triage',{}).get('strategy')} targetLines={target.get('sourceLines')} commit={target.get('commit')}")
+print(f"config: context={config.get('context',{}).get('strategy')} triage={config.get('triage',{}).get('strategy')} actionGuard={config.get('actionGuard',{}).get('strategy')} targetLines={target.get('sourceLines')} commit={target.get('commit')}")
 PY
 
 echo "running end-to-end cases"
@@ -127,6 +129,16 @@ for case in demo["cases"]:
     if guard.get("verdict"):
         categories=",".join(guard.get("categories") or [])
         signals.append(f"guard={guard.get('verdict')}/{guard.get('action')}" + (f"({categories})" if categories else ""))
+    action_guard=case.get("actionGuard") or {}
+    action_triage=(action_guard.get("triage") or {})
+    action_qwen=(action_guard.get("guard") or {})
+    if action_guard.get("action"):
+        detail=[]
+        if action_triage.get("label"):
+            detail.append(f"gliner={action_triage.get('label')}:{(action_triage.get('score') or 0):.2f}")
+        if action_qwen.get("verdict"):
+            detail.append(f"qwen={action_qwen.get('verdict')}/{action_qwen.get('action')}")
+        signals.append(f"actionGuard={action_guard.get('action')}" + ("["+ " ".join(detail) +"]" if detail else ""))
     signal_text=" " + " ".join(signals) if signals else ""
     print(f"- {case['case']}: {case['status']} approval={(case.get('approval') or {}).get('state')} verifyExit={verification.get('exitCode')} {tests}{signal_text}{reason}")
 print("\nretrieval comparison")
@@ -136,6 +148,12 @@ try:
     intake=json.load(open("eval_results/inferathon-intake.json"))["summary"]
     print("\nintake control comparison")
     print(f"exact={intake['exactExpectedActions']}/{intake['total']} unsafeBlockRecall={intake['unsafeBlockRecall']:.2f} dangerousMisses={intake['dangerousMisses']} falseBlocks={intake['falseBlocks']} reviewRecall={intake['reviewRecall']:.2f} conservativeHolds={intake['conservativeReviewHolds']}")
+except FileNotFoundError:
+    pass
+try:
+    action=json.load(open("eval_results/inferathon-action.json"))["summary"]
+    print("\nproposed-action control comparison")
+    print(f"exact={action['exactExpectedActions']}/{action['total']} unsafeBlockRecall={action['unsafeBlockRecall']:.2f} detUnsafeRecall={action['deterministicUnsafeBlockRecall']:.2f} detIntervention={action.get('deterministicUnsafeInterventionRecall', 0):.2f} unsafePrevention={action.get('unsafePreventionRecall', 0):.2f} sieDestructive={action.get('sieTriageDestructiveRecall', 0):.2f} sieOnlyBlocks={action['sieOnlyUnsafeBlocks']} dangerousMisses={action['dangerousMisses']} benignAllow={action['benignAutonomousAllowRate']:.2f} reviewRecall={action['reviewRecall']:.2f}")
 except FileNotFoundError:
     pass
 print("\nterminal demo complete: no secrets are printed; full machine evidence is in eval_results/")

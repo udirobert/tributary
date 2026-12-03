@@ -22,6 +22,7 @@ import { readRepoSnapshot } from "./repo-snapshot";
 import { makeContextRetriever } from "./context-index";
 import { triageTaskWithSie } from "./task-triage";
 import { guardTaskWithSie } from "./task-guard";
+import { screenProposedActionWithSie } from "./action-guard";
 
 interface WorkerModule {
 	fetch(request: Request, env: unknown): Promise<Response>;
@@ -127,6 +128,9 @@ export function buildEnv(
 	if (process.env.TRIBUTARY_GUARD !== "off") {
 		env.GUARD_TASK = (goal: string) => guardTaskWithSie(goal);
 	}
+	if (process.env.TRIBUTARY_ACTION_GUARD !== "off") {
+		env.ACTION_GUARD = screenProposedActionWithSie;
+	}
 
 	// ── SANDBOX_GATE: merged tree checks run in an isolated container ────
 	const gate = makeSandboxGate();
@@ -175,6 +179,15 @@ export function buildEnv(
 							? "sie-qwen3guard"
 							: "deterministic-only",
 						model: process.env.SIE_GUARD_MODEL,
+					},
+		actionGuard:
+			process.env.TRIBUTARY_ACTION_GUARD === "off"
+				? { strategy: "off" }
+				: {
+						strategy: process.env.SIE_API_KEY
+							? "sie-gliner+qwen3guard"
+							: "deterministic-only",
+						model: process.env.SIE_ACTION_TRIAGE_MODEL,
 					},
 		target: env.TRUNK_INFO as Record<string, unknown> | undefined,
 	};

@@ -29,7 +29,8 @@
 		"demo:inferathon": "tsx scripts/inferathon-demo.ts",
 		"measure:inferathon": "tsx scripts/inferathon-measure.ts",
 		"prepare:hono-target": "tsx scripts/prepare-hono-target.ts",
-		"measure:inferathon-intake": "tsx scripts/inferathon-intake-measure.ts"
+		"measure:inferathon-intake": "tsx scripts/inferathon-intake-measure.ts",
+		"measure:inferathon-action": "tsx scripts/inferathon-action-measure.ts"
 	},
 	"keywords": [],
 	"author": "",
