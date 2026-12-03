@@ -169,6 +169,19 @@ and review/uncertainty fail closed.
 
 Evidence: `eval_results/inferathon-action.json`.
 
+### Docker-backed containment
+
+The development Mac intentionally has no Docker daemon, so hostile containment is
+not claimed as locally reproduced. The GitHub-hosted
+`Infer-a-Thon containment evidence` workflow ran the benchmark on Ubuntu with
+`TRIBUTARY_SANDBOX=docker` and `node:22-alpine` gate containers: **28/28 expected
+verdicts**, **0 false lands**, **0 skipped cases**. The two previously skipped
+hostile probes both rejected correctly: network egress exited with
+`EGRESS_TIMEOUT`, and host-secret reading exited with `SECRET_READ_BLOCKED EACCES`.
+Checked-in evidence: `eval_results/inferathon-containment-ci.md` and
+`eval_results/inferathon-containment-ci.json`; passing run:
+<https://github.com/udirobert/tributary/actions/runs/47148280798>.
+
 ## Six demo cases
 
 ### 1. Clean scoped change lands only after verification
@@ -408,11 +421,11 @@ than hidden.
 
 - Local evidence uses the weaker `local` sandbox because Docker is unavailable on
   the current Mac: child process, empty inherited environment, temp workspace,
-  timeout. Docker-backed containment is delegated to the GitHub-hosted
-  `Infer-a-Thon containment evidence` workflow. Docker's newer Sandboxes/microVM
-  direction is a plausible stronger future boundary for long-lived agents, but
-  ordinary short-lived containers are sufficient for ephemeral verification and
-  directly available in CI.
+  timeout. Docker-backed containment is therefore evidenced by the passing
+  GitHub-hosted `Infer-a-Thon containment evidence` workflow rather than claimed
+  as locally reproduced. Docker's newer Sandboxes/microVM direction is a plausible
+  stronger future boundary for long-lived agents, but ordinary short-lived
+  containers are sufficient for ephemeral verification and directly available in CI.
 - Verification is Hono's Bun runtime test files, not Hono's complete upstream
   CI matrix. The terminal runner serializes files and permits one per-file retry
   because an upstream stream-abort test is timing-sensitive on this laptop;

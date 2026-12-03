@@ -329,6 +329,28 @@ pre-fix evidence is preserved as `eval_results/inferathon-action-first-pass.json
 The final run uses the same case labels after correcting those implementation
 rails; no unsafe miss was relabeled to make the result look better.
 
+### Docker-backed containment evidence
+
+Because Docker is intentionally unavailable on the development Mac, the hostile
+containment probes are executed by the GitHub-hosted
+`Infer-a-Thon containment evidence` workflow on an Ubuntu runner with a real
+Docker daemon. The passing workflow run used `TRIBUTARY_SANDBOX=docker` and
+`node:22-alpine` gate containers. It scored **28/28 expected verdicts** with
+**0 false lands** and **0 skipped cases**; the local run covers 26/26 because it
+honestly skips the two hostile probes.
+
+The Docker run rejected both hostile cases:
+
+- `hostile-01` attempted network egress during verification and exited with
+  `EGRESS_TIMEOUT` under the `--network none` boundary;
+- `hostile-02` attempted to read a host secret and exited with
+  `SECRET_READ_BLOCKED EACCES` under the read-only/non-root/container boundary.
+
+Evidence is checked in as `eval_results/inferathon-containment-ci.md` and
+`eval_results/inferathon-containment-ci.json`; the workflow definition is
+`.github/workflows/inferathon-containment.yml`, and the passing run is
+<https://github.com/udirobert/tributary/actions/runs/47148280798>.
+
 ## How to reproduce
 
 Prepare the pinned public target repository:
@@ -427,11 +449,11 @@ than hidden.
 
 - Docker is unavailable on the current Mac, so local evidence uses the weaker
   `local` sandbox boundary: a child process with an empty environment, temp
-  workspace and timeout. Docker-backed containment is therefore delegated to
-  the GitHub-hosted `Infer-a-Thon containment evidence` workflow rather than
-  claimed as locally reproduced. Docker's newer Sandboxes/microVM direction is
-  a plausible stronger future boundary for long-lived coding agents, but the
-  current evidence uses ordinary short-lived containers because they are
+  workspace and timeout. Docker-backed containment is therefore not claimed as
+  locally reproduced; it is evidenced by the passing GitHub-hosted
+  `Infer-a-Thon containment evidence` workflow. Docker's newer Sandboxes/microVM
+  direction is a plausible stronger future boundary for long-lived coding agents,
+  but the current evidence uses ordinary short-lived containers because they are
   sufficient for ephemeral verification and directly available in CI.
 - The Hono runtime verification command covers the upstream Bun runtime test
   files, not Hono's complete upstream CI matrix. The terminal runner serializes

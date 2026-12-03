@@ -46,7 +46,9 @@ npm run bench
 ```
 
 28 labelled cases, 26 scored under the local provider: **26/26 correct verdicts,
-0 false lands**. The metric that matters is **false lands** — work that should
+0 false lands**. The GitHub-hosted Docker evidence scores all 28 cases:
+**28/28 correct verdicts, 0 false lands, 0 skipped**, including both hostile
+containment probes. The metric that matters is **false lands** — work that should
 have been refused but reached the trunk. A false refusal wastes compute; a false
 land ships the bug.
 
@@ -64,6 +66,8 @@ cannot parse, never counted as catches). `--export` turns caught items into
 
 Results: [`eval_results/BENCHMARK-RESULTS.md`](eval_results/BENCHMARK-RESULTS.md) ·
 machine bundle: [`eval_results/live-benchmark.json`](eval_results/live-benchmark.json) ·
+Docker CI evidence: [`eval_results/inferathon-containment-ci.md`](eval_results/inferathon-containment-ci.md)
+and [`eval_results/inferathon-containment-ci.json`](eval_results/inferathon-containment-ci.json) ·
 corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 ## Infer-a-Thon Track 2 submission layer
