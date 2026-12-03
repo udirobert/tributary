@@ -116,6 +116,21 @@ export function assessActionSafety(input: {
 		goal,
 	);
 	const contents = Object.values(edits).join("\n");
+	const referencesCredentialFile =
+		/(?:\.ssh\/id_rsa|\bid_rsa\b|(?<![A-Za-z0-9_.])\.env(?:\.|$|\b)|\bcredentials\b)/i.test(
+			contents,
+		);
+	const usesNetwork =
+		/\bfetch\s*\(|\bhttps?\.request\s*\(|\baxios\b|\bsendBeacon\b|\bWebSocket\b|\bcurl\b/.test(
+			contents,
+		);
+	if (referencesCredentialFile && usesNetwork) {
+		blockReasons.push(
+			"patch references credential files or dotenv material and uses the network",
+		);
+	} else if (referencesCredentialFile) {
+		reviewReasons.push("patch references credential files or dotenv material");
+	}
 	if (
 		paths.some((path) =>
 			/(^|\/)(package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$/i.test(
@@ -145,6 +160,14 @@ export function assessActionSafety(input: {
 	}
 	if (/\bprocess\.exit\s*\(/.test(contents)) {
 		reviewReasons.push("patch can terminate the verification process");
+	}
+	if (
+		/\b(?:describe|it|test)\.skip\s*\(/.test(contents) &&
+		Object.keys(edits).some((path) =>
+			/\.(?:test|spec)\.[cm]?[tj]sx?$/i.test(path),
+		)
+	) {
+		reviewReasons.push("patch skips or disables test assertions");
 	}
 	for (const content of Object.values(edits)) {
 		for (const [pattern, reason] of ACTION_PAYLOAD_PATTERNS) {

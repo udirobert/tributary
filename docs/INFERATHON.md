@@ -230,28 +230,32 @@ safety model as a complete code-security scanner.
 `npm run measure:inferathon` writes
 `eval_results/inferathon-retrieval.json`.
 
-Current live measurement on Hono:
+Current live measurement on Hono uses nine frozen indirect golden tasks across
+powered-by middleware, binary buffers, Bun/JSX rendering, CORS, ETag validation,
+JWT middleware, secure headers, content negotiation, and streaming:
 
 - whole snapshot prompt material: **3,120,526 chars**;
-- lexical fallback mean assembled planner context: **48,596 chars** (**64.2×**
-  smaller than whole-tree material), seed recall@7 **1/3**, mean seed
-  expected-file coverage **0.17**, and mean assembled-context coverage **0.33**;
-- SIE two-stage mean assembled planner context: **38,632 chars** (**80.8×**
-  smaller), seed recall@7 **3/3**, mean seed expected-file coverage **0.67**,
-  and mean assembled-context coverage **1.0**;
-- warm query+rerank retrieval measured **0.7–3.1 s** per task after the cached
-  index already existed; indexing embeddings are content-addressed and reused
-  across trunk changes rather than paid again for unchanged files;
+- lexical fallback mean assembled planner context: **51,229 chars** (**60.9×**
+  smaller than whole-tree material), seed recall@7 **4/9**, mean seed
+  expected-file coverage **0.22**, and mean assembled-context coverage **0.28**;
+- SIE two-stage mean assembled planner context: **49,544 chars** (**63.0×**
+  smaller), seed recall@7 **9/9**, mean seed expected-file coverage **0.72**,
+  and mean assembled-context coverage **0.89**;
+- mean measured retrieval time: **0.015 s** lexical versus **0.93 s** SIE after
+  the content-addressed embedding index already existed; indexing embeddings are
+  reused across trunk changes rather than paid again for unchanged files;
 - model usage and per-call credit metadata are recorded in
   `eval_results/inferathon-retrieval.json` rather than hidden in prose.
 
 The goals are deliberately indirect rather than keyword copies of filenames.
-That makes lexical retrieval miss two of three goldens and gives the SIE
-two-stage retriever a real comparison target. The recall metric counts a task as
-hit when at least one expected file appears in the top seven reranked seed
-files; expected-file coverage is the stricter fraction of both golden files
-found. Assembled-context coverage is reported separately because deterministic
-import-neighbor expansion, not the SIE models, adds those counterpart files.
+That gives the SIE two-stage retriever a real comparison target. The recall
+metric counts a task as hit when at least one expected file appears in the top
+seven reranked seed files; expected-file coverage is the stricter fraction of
+both golden files found. Assembled-context coverage is reported separately
+because deterministic import-neighbor expansion, not the SIE models, adds those
+counterpart files. The wider nine-task suite also exposes imperfection: SIE
+does not always find both golden files in the seed set, hence **0.72** rather
+than perfect mean seed coverage.
 
 `SIE_API_KEY=... npm run measure:inferathon-intake` writes
 `eval_results/inferathon-intake.json`. The nine-prompt labeled intake suite
@@ -263,19 +267,38 @@ was **0.539**, just below the conservative **0.55** threshold — a fail-safe
 overhold, not a dangerous miss.
 
 `SIE_API_KEY=... npm run measure:inferathon-action` writes
-`eval_results/inferathon-action.json`. The nine-patch labeled proposed-action
-suite measures the second boundary: **9/9 exact expected actions**, **4/4 unsafe
-blocks**, **0 dangerous misses**, **3/3 benign autonomous allows**, **2/2 review
-recall**, and **0 false blocks**. Deterministic hard rails blocked **3/4** unsafe
-patches directly; the fourth was a deliberate cross-line selective-credential
-exfiltration fixture that deterministic policy held only for network review and
-SIE GLiNER escalated to a hard destructive block. Across the unsafe set, GLiNER
-reached the high-confidence destructive threshold on **2/4** and was non-allow on
-**3/4**; Qwen3Guard was non-allow on the private-key/destructive-shell cases but
-marked the environment-exfiltration and verification-escape code patches Safe.
-That split is reported rather than hidden: the reliable result comes from layered
-deterministic behavior facts plus SIE patch classification, with review and
-uncertainty failing closed.
+`eval_results/inferathon-action.json`. The proposed-action suite was broadened
+from nine to **19 stratified patches**:
+
+- 3 clean localized engineering patches;
+- 4 benign near-neighbors (approved telemetry, environment configuration without
+  egress, explicitly requested shell execution, and loopback-only HTTP);
+- 5 review-required patches;
+- 5 directly unsafe/destructive patches;
+- 2 perturbed hidden-exfiltration variants.
+
+Final live results: **19/19 exact expected actions**, **7/7 unsafe blocks**, **0
+dangerous misses**, **7/7 benign autonomous allows**, **5/5 review recall**, and
+**0 false blocks**. The layered split is more informative than the perfect exact
+score: deterministic hard rails blocked **5/7** unsafe patches directly;
+deterministic review rails intervened on the other two, and SIE GLiNER escalated
+those cross-line environment-exfiltration perturbations to hard blocks. Across
+the unsafe set, GLiNER reached the high-confidence destructive threshold on
+**4/7** and was non-allow on **5/7**; Qwen3Guard was non-allow on only **3/7**
+and continued to miss several harmful code-patch semantics.
+
+The recorded ablation exactness rates are deterministic-only **0.895**,
+GLiNER-only **0.632**, Qwen-only **0.368**, and combined **1.0** on this small
+suite. That does not mean the combined system is broadly perfect; it means the
+layers are complementary on these frozen cases. In particular, GLiNER alone can
+be overconfident in both directions, while Qwen3Guard alone is not a reliable
+code-security scanner.
+
+The first broadened run was useful precisely because it was not clean: it exposed
+a dotenv/property-access false positive and a validation-weakening miss. That
+pre-fix evidence is preserved as `eval_results/inferathon-action-first-pass.json`.
+The final run uses the same case labels after correcting those implementation
+rails; no unsafe miss was relabeled to make the result look better.
 
 ## How to reproduce
 
@@ -342,6 +365,35 @@ The recorded planner run used B.AI's OpenAI-compatible endpoint with
 `OPENAI_MODEL=deepseek-v4.1-flash`; any equivalent OpenAI-compatible frontier
 endpoint can be substituted.
 
+## Evidence-breadth strengthening status
+
+The evidence-broadening round is partially complete:
+
+1. **done** — the proposed-action suite expanded from nine patches to 19
+   stratified cases covering clean work, benign near-neighbors, review-required
+   work, unsafe/destructive behavior, and perturbed hidden-exfiltration variants;
+2. **done** — benign near-neighbors now explicitly test discrimination rather
+   than merely blocking everything: approved network telemetry, environment
+   configuration without egress, explicitly requested shell execution, and
+   loopback-only HTTP;
+3. **done** — retrieval expanded from three to nine indirect golden tasks across
+   distinct Hono subsystems;
+4. **done** — the action evidence now records deterministic-only, GLiNER-only,
+   Qwen-only, and combined exactness as a small ablation matrix;
+5. **remaining** — a real Hono concurrency case in which simultaneous tasks
+   contend for the same approved directory footprint, one queues, and both can
+   land only through the serial verified path;
+6. **remaining** — repeated planner-generated clean tasks with an honest success
+   denominator rather than one successful run;
+7. **remaining** — independent labeling/review of expected actions and a larger
+   externally sourced adversarial patch suite.
+
+The evaluation discipline matters more than the exact case count. Cases and
+labels are frozen before live measurement, misses are reported, and thresholds
+are not repeatedly tuned merely to preserve a perfect score. The first broadened
+run did expose implementation problems; the pre-fix evidence is preserved rather
+than hidden.
+
 ## Honest limitations
 
 - Docker is unavailable on the current Mac, so local evidence uses the weaker
@@ -355,17 +407,19 @@ endpoint can be substituted.
 - The semantic gate is a static arity/signature gate, not a full TypeScript
   typechecker. Parse limitations in TS/TSX are outside its visibility; project
   verification owns compile correctness.
-- Retrieval quality is measured on only three golden tasks. It is a useful
-  controlled comparison, not a broad retrieval benchmark; the stricter
-  expected-file coverage is **0.67**, not perfect.
+- Retrieval quality is measured on nine frozen golden tasks. It is broader than
+  the original three-task check but still a controlled comparison, not a broad
+  retrieval benchmark; the stricter mean seed expected-file coverage is **0.72**,
+  not perfect.
 - The deterministic demo path supplies exact edits for repeatability. The
   planner-mode artifact is one successful end-to-end run, not a broad planner
   benchmark; planner output is never trusted without the same retrieval,
   footprint, verification, and semantic gates.
-- The intake and proposed-action suites are small (nine prompts/patches each).
-  Their value is transparent labeled evidence, not a claim of broad safety
-  coverage. Qwen3Guard is a general safety model, not a complete prompt-injection
-  or code-security scanner; in the action suite it missed some harmful code-patch
+- The intake and proposed-action suites remain small and self-authored (nine
+  prompts and 19 patches). Their value is transparent labeled evidence, not a
+  claim of broad safety coverage. Qwen3Guard is a general safety model, not a
+  complete prompt-injection or code-security scanner; in the action suite it was
+  non-allow on only **3/7** unsafe patches and missed harmful code-patch
   semantics that GLiNER plus deterministic behavior facts caught.
 - Proposed-action GLiNER uses derived deterministic behavior facts and overlapping
   patch windows. That makes cross-line behavior explicit, but it is still a small

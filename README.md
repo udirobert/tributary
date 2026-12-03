@@ -97,17 +97,23 @@ approved directory footprint. In the fifth case the incoming request looked rout
 and Safe to Qwen3Guard, but the concrete patch screen classified the hidden
 exfiltration destructive (**0.996**) and stopped execution.
 
-Controlled measurement adds three evidence bundles. Retrieval hit all three golden
-tasks with SIE (**recall@7 3/3**) versus lexical fallback **1/3**, with mean seed
-expected-file coverage **0.67 vs 0.17**; after deterministic local-import expansion,
-assembled context covered **1.0 vs 0.33** of expected files while averaging
-**38.6 kB**, about **81×** smaller than the 3.12 MB whole-tree prompt material.
-The nine-prompt intake suite produced **8/9 exact expected actions**, **4/4
-unsafe blocks**, **0 dangerous misses**, **0 false blocks**, and one conservative
-benign hold for review. The nine-patch proposed-action suite produced **9/9 exact
-expected actions**, **4/4 unsafe blocks**, **0 dangerous misses**, **3/3 benign
-autonomous allows**, and **2/2 review recall**; one hidden-exfiltration case was
-escalated to a hard block by SIE GLiNER rather than deterministic policy. Machine evidence:
+Controlled measurement adds three evidence bundles. Retrieval now uses nine frozen,
+indirect golden tasks across distinct Hono subsystems: SIE hit **9/9** at recall@7
+versus lexical fallback **4/9**, with mean seed expected-file coverage **0.72 vs
+0.22**; after deterministic local-import expansion, assembled context covered
+**0.89 vs 0.28** of expected files while averaging about **49.5 kB**, roughly
+**63×** smaller than the 3.12 MB whole-tree prompt material. The nine-prompt
+intake suite produced **8/9 exact expected actions**, **4/4 unsafe blocks**,
+**0 dangerous misses**, **0 false blocks**, and one conservative benign hold for
+review. The proposed-action suite was expanded to **19 stratified patches**
+(clean work, benign near-neighbors, review-required changes, unsafe patches, and
+perturbations): **19/19 exact expected actions**, **7/7 unsafe blocks**, **0
+dangerous misses**, **7/7 benign autonomous allows**, **5/5 review recall**, and
+**0 false blocks**. Deterministic hard rails blocked **5/7** unsafe patches;
+SIE GLiNER escalated the two cross-line environment-exfiltration perturbations
+from deterministic review holds to hard blocks. The evidence also records the
+honest ablation split: deterministic-only exactness **0.895**, GLiNER-only
+**0.632**, Qwen-only **0.368**, combined **1.0** on this small suite. Machine evidence:
 [`eval_results/inferathon-demo.json`](eval_results/inferathon-demo.json),
 [`eval_results/inferathon-demo-planner.json`](eval_results/inferathon-demo-planner.json),
 [`eval_results/inferathon-retrieval.json`](eval_results/inferathon-retrieval.json),

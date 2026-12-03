@@ -37,6 +37,42 @@ const GOLDEN = [
 		goal: "Fix a server-rendered component output regression exercised by the Bun runtime",
 		expected: ["runtime-tests/bun/index.test.tsx", "src/jsx/index.ts"],
 	},
+	{
+		id: "cors-preflight-exposure",
+		goal: "Audit how cross-origin preflight requests decide which methods and headers are exposed to browser clients",
+		expected: [
+			"src/middleware/cors/index.ts",
+			"src/middleware/cors/index.test.ts",
+		],
+	},
+	{
+		id: "etag-conditional-responses",
+		goal: "Investigate why repeated conditional GET requests are not reusing validator state efficiently",
+		expected: ["src/middleware/etag/index.ts", "src/middleware/etag/digest.ts"],
+	},
+	{
+		id: "jwt-protected-routes",
+		goal: "Investigate signature-validation failures when Bearer tokens protect application routes",
+		expected: ["src/middleware/jwt/index.ts", "src/middleware/jwt/jwt.ts"],
+	},
+	{
+		id: "security-header-policy",
+		goal: "Audit browser hardening headers and the policy object controlling frame, referrer, and permission behavior",
+		expected: [
+			"src/middleware/secure-headers/index.ts",
+			"src/middleware/secure-headers/secure-headers.ts",
+		],
+	},
+	{
+		id: "weighted-content-negotiation",
+		goal: "Investigate incorrect response format selection when clients send weighted Accept headers",
+		expected: ["src/utils/accept.ts", "src/utils/accept.test.ts"],
+	},
+	{
+		id: "streamed-response-ordering",
+		goal: "Investigate chunk ordering and backpressure behavior in streamed response bodies",
+		expected: ["src/utils/stream.ts", "src/utils/stream.test.ts"],
+	},
 ];
 
 function hit(selected: { path: string }[], expected: string[]) {

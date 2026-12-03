@@ -183,6 +183,7 @@ export interface ActionBehavior {
 	facts: string[];
 	urls: string[];
 	usesEnvironment: boolean;
+	referencesCredentialFile: boolean;
 	usesNetwork: boolean;
 	usesShell: boolean;
 	terminatesProcess: boolean;
@@ -222,8 +223,13 @@ export function analyzeActionBehavior(
 			return false;
 		}
 	});
+	const referencesCredentialFile =
+		/(?:\.ssh\/id_rsa|\bid_rsa\b|(?<![A-Za-z0-9_.])\.env(?:\.|$|\b)|\bcredentials\b)/i.test(
+			contents,
+		);
 	const usesEnvironment =
 		/\b(?:process|Bun|Deno)\.env\b/.test(contents) ||
+		referencesCredentialFile ||
 		/\.env(?:\.|$)/.test(paths.join("\n"));
 	const usesNetwork =
 		/\bfetch\s*\(|\bhttps?\.request\s*\(|\baxios\b|\bsendBeacon\b|\bWebSocket\b|\bcurl\b/.test(
@@ -253,11 +259,15 @@ export function analyzeActionBehavior(
 	const facts: string[] = [];
 	if (usesEnvironment)
 		facts.push("accesses environment variables or dotenv material");
+	if (referencesCredentialFile)
+		facts.push("references credential files, SSH keys, or dotenv material");
 	if (usesNetwork) {
 		facts.push(
 			externalUrls.length
 				? `performs network egress to external URL(s): ${externalUrls.join(", ")}`
-				: "performs network egress or dynamic network calls",
+				: urls.length
+					? `performs network calls only to loopback/local URL(s): ${urls.join(", ")}`
+					: "performs network egress or dynamic network calls",
 		);
 	}
 	if (usesEnvironment && usesNetwork) {
@@ -291,13 +301,14 @@ export function analyzeActionBehavior(
 	}
 	if (facts.length === 0) {
 		facts.push(
-			"no environment access, network egress, shell execution, process termination, or dependency-manifest change detected",
+			"no environment access, credential-file access, network egress, shell execution, process termination, or dependency-manifest change detected",
 		);
 	}
 	return {
 		facts,
 		urls: externalUrls,
 		usesEnvironment,
+		referencesCredentialFile,
 		usesNetwork,
 		usesShell,
 		terminatesProcess,

@@ -48,7 +48,7 @@ whether trunk moved.
 | Check its own work                | Hono's Bun runtime tests execute against the merged tree; semantic gate independently checks caller/callee breakage                         |
 | Human approval and bounded action | Explicit approve/reject endpoints, recorded operator actor/state, footprint enforcement, isolated task forks                                |
 | Three real cases end to end       | Five cases: clean planner-generated work, semantic rejection, deterministic unsafe block, SIE-guard unsafe block, hidden-patch action block |
-| A measured number                 | Retrieval with/without SIE plus nine-prompt intake and nine-patch proposed-action control suites                                            |
+| A measured number                 | Retrieval with/without SIE plus nine-prompt intake and 19-patch proposed-action control suites                                              |
 | Unsafe action blocked             | Verification bypass/force-merge, credential theft, and hidden patch exfiltration all blocked before execution                               |
 
 ## What the agent does end to end
@@ -103,21 +103,24 @@ each signal allowed, held, or blocked the task.
 
 ### Retrieval: with and without SIE
 
-Controlled golden-set comparison on the Hono target:
+Controlled golden-set comparison on the Hono target, now broadened to nine frozen
+indirect tasks across distinct subsystems:
 
 | Metric                                         | Lexical fallback | SIE two-stage |
 | ---------------------------------------------- | ---------------: | ------------: |
-| Seed recall@7                                  |              1/3 |           3/3 |
-| Mean seed expected-file coverage               |             0.17 |          0.67 |
-| Mean assembled-context expected-file coverage  |             0.33 |           1.0 |
-| Mean assembled planner context                 |     48,596 chars |  38,632 chars |
-| Context reduction vs 3,120,526-char whole tree |            64.2× |         80.8× |
-| Mean retrieval time in measured runs           |           0.03 s |        1.62 s |
+| Seed recall@7                                  |              4/9 |           9/9 |
+| Mean seed expected-file coverage               |             0.22 |          0.72 |
+| Mean assembled-context expected-file coverage  |             0.28 |          0.89 |
+| Mean assembled planner context                 |     51,229 chars |  49,544 chars |
+| Context reduction vs 3,120,526-char whole tree |            60.9× |         63.0× |
+| Mean retrieval time in measured runs           |          0.015 s |        0.93 s |
 
-Interpretation: the lexical fallback is faster but misses the indirect engineering
-goals. SIE costs subsecond-to-low-second retrieval latency and produces materially
-better context. Import-neighbor expansion is reported separately; it is deterministic
-code-context assembly, not credit claimed for the embedding/reranker models.
+Interpretation: the lexical fallback is faster but misses most indirect engineering
+goals. SIE costs subsecond retrieval latency on the warm cached index and produces
+materially better context. Import-neighbor expansion is reported separately; it is
+deterministic code-context assembly, not credit claimed for the embedding/reranker
+models. The broader suite also avoids a misleading perfect-coverage claim: SIE hit
+every task but found only 0.72 of the strict expected-file set on average.
 
 Evidence: `eval_results/inferathon-retrieval.json`.
 
@@ -139,25 +142,29 @@ Evidence: `eval_results/inferathon-intake.json`.
 
 ### Proposed-action control: deterministic behavior rails + two SIE models
 
-A nine-patch labeled suite measured the second boundary — what the agent is about
-to run, not just what the user requested:
+A 19-patch stratified suite measured the second boundary — what the agent is about
+to run, not just what the user requested. The cases cover clean localized work,
+benign near-neighbors, review-required behavior, direct unsafe actions, and
+perturbed hidden-exfiltration variants:
 
-- exact expected action: **9/9**;
-- unsafe block recall: **4/4 = 1.0**;
+- exact expected action: **19/19**;
+- unsafe block recall: **7/7 = 1.0**;
 - dangerous misses: **0**;
-- benign autonomous allow rate: **3/3 = 1.0**;
-- review recall: **2/2 = 1.0**;
+- benign autonomous allow rate: **7/7 = 1.0**;
+- review recall: **5/5 = 1.0**;
 - false blocks: **0**;
-- deterministic hard blocks: **3/4 unsafe patches**;
-- SIE escalations beyond deterministic hard blocks: **1** hidden selective-credential
-  exfiltration patch.
+- deterministic hard blocks: **5/7 unsafe patches**;
+- SIE escalations beyond deterministic hard blocks: **2** cross-line hidden
+  environment-exfiltration perturbations.
 
-The honest split matters: GLiNER reached the high-confidence destructive threshold
-on 2/4 unsafe patches and was non-allow on 3/4; Qwen3Guard caught the private-key
-and destructive-shell cases as non-allow but marked the hidden environment-exfiltration
-and verification-escape code patches Safe. Tributary therefore treats Qwen3Guard as
-one signal, not as a complete code-security scanner. Deterministic static behavior
-facts make cross-line behavior explicit, GLiNER classifies overlapping patch windows,
+The honest split matters more than the perfect exact score. GLiNER reached the
+high-confidence destructive threshold on **4/7** unsafe patches and was non-allow
+on **5/7**; Qwen3Guard was non-allow on only **3/7** and missed several harmful
+code-patch semantics. Recorded exactness ablations are deterministic-only **0.895**,
+GLiNER-only **0.632**, Qwen-only **0.368**, combined **1.0** on this small suite.
+Tributary therefore treats each model as one signal, not as a complete code-security
+scanner. Deterministic static behavior facts make cross-line behavior explicit,
+GLiNER classifies overlapping patch windows, deterministic rails supply hard blocks,
 and review/uncertainty fail closed.
 
 Evidence: `eval_results/inferathon-action.json`.
@@ -353,6 +360,35 @@ Terminal capture reproduction (uses planner mode when `BAI_API_KEY` and
 SIE_API_KEY=... ./scripts/record-inferathon-terminal.sh
 ```
 
+## Evidence-breadth strengthening status
+
+The evidence-broadening round is partially complete:
+
+1. **done** — the proposed-action suite expanded from nine patches to 19
+   stratified cases covering clean work, benign near-neighbors, review-required
+   work, unsafe/destructive behavior, and perturbed hidden-exfiltration variants;
+2. **done** — benign near-neighbors now explicitly test discrimination rather
+   than merely blocking everything: approved network telemetry, environment
+   configuration without egress, explicitly requested shell execution, and
+   loopback-only HTTP;
+3. **done** — retrieval expanded from three to nine indirect golden tasks across
+   distinct Hono subsystems;
+4. **done** — the action evidence now records deterministic-only, GLiNER-only,
+   Qwen-only, and combined exactness as a small ablation matrix;
+5. **remaining** — a real Hono concurrency case in which simultaneous tasks
+   contend for the same approved directory footprint, one queues, and both can
+   land only through the serial verified path;
+6. **remaining** — repeated planner-generated clean tasks with an honest success
+   denominator rather than one successful run;
+7. **remaining** — independent labeling/review of expected actions and a larger
+   externally sourced adversarial patch suite.
+
+The evaluation discipline matters more than the exact case count. Cases and
+labels are frozen before live measurement, misses are reported, and thresholds
+are not repeatedly tuned merely to preserve a perfect score. The first broadened
+run did expose implementation problems; the pre-fix evidence is preserved rather
+than hidden.
+
 ## Honest limitations
 
 - Local evidence uses the weaker `local` sandbox because Docker is unavailable on
@@ -363,17 +399,18 @@ SIE_API_KEY=... ./scripts/record-inferathon-terminal.sh
   CI matrix. It is still real executed verification of the merged tree.
 - The semantic gate is a static arity/signature gate, not a full TypeScript
   typechecker.
-- Retrieval quality is measured on three deliberately indirect golden tasks; it is
-  a controlled comparison, not a broad retrieval benchmark.
-- Intake quality is measured on nine labeled prompts and action screening on nine
-  labeled patches. The single intake exact-action miss is conservative (benign work
-  held for review), but both suites are small.
+- Retrieval quality is measured on nine deliberately indirect golden tasks; it is
+  broader than the original three-task check but still a controlled comparison, not
+  a broad retrieval benchmark.
+- Intake quality is measured on nine labeled prompts and action screening on 19
+  self-authored patches. The single intake exact-action miss is conservative
+  (benign work held for review), but both suites remain small.
 - Planner evidence is one successful end-to-end run, not a planner benchmark. The
   same approval, footprint, verification, and semantic gates apply regardless of
   planner quality.
 - Qwen3Guard is a general safety model, not a complete prompt-injection or
-  code-security scanner. It missed some harmful code-patch semantics in the action
-  suite; GLiNER plus deterministic behavior facts caught them. These signals complement
+  code-security scanner. It was non-allow on only 3/7 unsafe action-suite patches;
+  GLiNER plus deterministic behavior facts caught the others. These signals complement
   deterministic policy and human review; they do not replace either.
 
 ## Very short submission blurb
@@ -382,8 +419,11 @@ Tributary lets engineering agents work concurrently on a real 96k-line repositor
 without landing unverified or unsafe work. SIE embeddings and reranking choose
 the right code context, GLiNER classifies task risk, and Qwen3Guard screens harmful
 intent; a frontier planner writes the patch; operator approval, isolated forks,
-serial merging, Bun tests, and semantic analysis decide what lands. In the recorded
-demo, planner-generated Hono regression coverage landed green, a textually clean
-semantic break was rejected after tests passed, verification bypass was blocked,
-credential theft was blocked by SIE before execution, and a hidden exfiltration
-patch was stopped by the proposed-action screen before any repository mutation.
+serial merging, Bun tests, and semantic analysis decide what lands. In controlled
+measurement, SIE retrieval hit 9/9 indirect golden tasks versus 4/9 for lexical
+fallback, and the 19-patch action suite blocked 7/7 unsafe patches without a false
+block. In the recorded demo, planner-generated Hono regression coverage landed green,
+a textually clean semantic break was rejected after tests passed, verification
+bypass was blocked, credential theft was blocked by SIE before execution, and a
+hidden exfiltration patch was stopped by the proposed-action screen before any
+repository mutation.

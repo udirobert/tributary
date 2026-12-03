@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T18:16:51.158Z",
+  "generatedAt": "2026-12-03T13:20:00.061Z",
   "target": {
     "path": "/tmp/hono-target",
     "commit": "717dc17",
@@ -10,22 +10,22 @@
   },
   "sieConfigured": true,
   "wholeTreeChars": 3120526,
-  "contextReductionVsWholeTree": 64.21319852663781,
+  "contextReductionVsWholeTree": 60.913139664513665,
   "modes": [
     {
       "mode": "without-sie-lexical",
       "strategy": "lexical-fallback",
-      "recallAt7": 0.3333333333333333,
-      "meanExpectedCoverage": 0.16666666666666666,
-      "contextRecall": 0.3333333333333333,
-      "meanContextExpectedCoverage": 0.3333333333333333,
-      "meanDurationMs": 28.666666666666668,
-      "meanContextChars": 48596.333333333336,
+      "recallAt7": 0.4444444444444444,
+      "meanExpectedCoverage": 0.2222222222222222,
+      "contextRecall": 0.4444444444444444,
+      "meanContextExpectedCoverage": 0.2777777777777778,
+      "meanDurationMs": 14.666666666666666,
+      "meanContextChars": 51229.11111111111,
       "rows": [
         {
           "id": "powered-by-regression",
           "strategy": "lexical-fallback",
-          "durationMs": 52,
+          "durationMs": 33,
           "hit": false,
           "expectedCoverage": 0,
           "contextHit": false,
@@ -126,7 +126,7 @@
         {
           "id": "buffer-equality-semantics",
           "strategy": "lexical-fallback",
-          "durationMs": 17,
+          "durationMs": 15,
           "hit": false,
           "expectedCoverage": 0,
           "contextHit": false,
@@ -227,7 +227,7 @@
         {
           "id": "bun-runtime-jsx",
           "strategy": "lexical-fallback",
-          "durationMs": 17,
+          "durationMs": 13,
           "hit": true,
           "expectedCoverage": 0.5,
           "contextHit": true,
@@ -309,6 +309,552 @@
           "contextChars": 35789,
           "calls": [],
           "warning": "SIE_API_KEY is not configured"
+        },
+        {
+          "id": "cors-preflight-exposure",
+          "strategy": "lexical-fallback",
+          "durationMs": 14,
+          "hit": true,
+          "expectedCoverage": 0.5,
+          "contextHit": true,
+          "contextExpectedCoverage": 0.5,
+          "selected": [
+            {
+              "path": "src/middleware/secure-headers/secure-headers.ts",
+              "denseScore": 0.8,
+              "chars": 13041
+            },
+            {
+              "path": "src/middleware/secure-headers/index.test.ts",
+              "denseScore": 0.7333333333333333,
+              "chars": 23723
+            },
+            {
+              "path": "src/middleware/secure-headers/permissions-policy.ts",
+              "denseScore": 0.7333333333333333,
+              "chars": 2222
+            },
+            {
+              "path": "src/adapter/cloudflare-pages/handler.test.ts",
+              "denseScore": 0.6,
+              "chars": 9271
+            },
+            {
+              "path": "src/middleware/cors/index.ts",
+              "denseScore": 0.6,
+              "chars": 5395
+            },
+            {
+              "path": "src/middleware/csrf/index.ts",
+              "denseScore": 0.6,
+              "chars": 5554
+            },
+            {
+              "path": "src/middleware/secure-headers/index.ts",
+              "denseScore": 0.6,
+              "chars": 326
+            }
+          ],
+          "expanded": [
+            {
+              "path": "src/context.ts",
+              "source": "src/middleware/secure-headers/secure-headers.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/types.ts",
+              "source": "src/middleware/secure-headers/secure-headers.ts",
+              "chars": 89909
+            },
+            {
+              "path": "src/utils/encode.ts",
+              "source": "src/middleware/secure-headers/secure-headers.ts",
+              "chars": 1136
+            },
+            {
+              "path": "src/hono.ts",
+              "source": "src/middleware/secure-headers/index.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/middleware/powered-by/index.ts",
+              "source": "src/middleware/secure-headers/index.test.ts",
+              "chars": 809
+            },
+            {
+              "path": "src/helper/cookie/index.ts",
+              "source": "src/adapter/cloudflare-pages/handler.test.ts",
+              "chars": 4325
+            },
+            {
+              "path": "src/http-exception.ts",
+              "source": "src/adapter/cloudflare-pages/handler.test.ts",
+              "chars": 2307
+            },
+            {
+              "path": "src/adapter/cloudflare-pages/handler.ts",
+              "source": "src/adapter/cloudflare-pages/handler.test.ts",
+              "chars": 4055
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [],
+          "warning": "SIE_API_KEY is not configured"
+        },
+        {
+          "id": "etag-conditional-responses",
+          "strategy": "lexical-fallback",
+          "durationMs": 13,
+          "hit": false,
+          "expectedCoverage": 0,
+          "contextHit": false,
+          "contextExpectedCoverage": 0,
+          "selected": [
+            {
+              "path": "src/middleware/method-not-allowed/index.ts",
+              "denseScore": 0.8333333333333334,
+              "chars": 4455
+            },
+            {
+              "path": "src/middleware/method-not-allowed/index.test.ts",
+              "denseScore": 0.75,
+              "chars": 9666
+            },
+            {
+              "path": "adapters/cloudflare-workers/src/websocket.test.ts",
+              "denseScore": 0.5833333333333334,
+              "chars": 3648
+            },
+            {
+              "path": "adapters/cloudflare-workers/src/websocket.ts",
+              "denseScore": 0.5833333333333334,
+              "chars": 1695
+            },
+            {
+              "path": "src/adapter/cloudflare-workers/websocket.test.ts",
+              "denseScore": 0.5833333333333334,
+              "chars": 3680
+            },
+            {
+              "path": "src/adapter/cloudflare-workers/websocket.ts",
+              "denseScore": 0.5833333333333334,
+              "chars": 1863
+            },
+            {
+              "path": "src/middleware/serve-static/index.test.ts",
+              "denseScore": 0.5833333333333334,
+              "chars": 15594
+            }
+          ],
+          "expanded": [
+            {
+              "path": "src/context.ts",
+              "source": "src/middleware/method-not-allowed/index.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/helper/route/index.ts",
+              "source": "src/middleware/method-not-allowed/index.ts",
+              "chars": 4599
+            },
+            {
+              "path": "src/hono.ts",
+              "source": "src/middleware/method-not-allowed/index.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/router.ts",
+              "source": "src/middleware/method-not-allowed/index.ts",
+              "chars": 2727
+            },
+            {
+              "path": "src/router/trie-router/index.ts",
+              "source": "src/middleware/method-not-allowed/index.ts",
+              "chars": 82
+            },
+            {
+              "path": "src/types.ts",
+              "source": "src/middleware/method-not-allowed/index.ts",
+              "chars": 89909
+            },
+            {
+              "path": "adapters/cloudflare-workers/src/index.ts",
+              "source": "adapters/cloudflare-workers/src/websocket.test.ts",
+              "chars": 200
+            },
+            {
+              "path": "src/adapter/cloudflare-workers/index.ts",
+              "source": "src/adapter/cloudflare-workers/websocket.test.ts",
+              "chars": 350
+            },
+            {
+              "path": "src/index.ts",
+              "source": "src/adapter/cloudflare-workers/websocket.test.ts",
+              "chars": 1104
+            },
+            {
+              "path": "src/helper/websocket/index.ts",
+              "source": "src/adapter/cloudflare-workers/websocket.ts",
+              "chars": 3977
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [],
+          "warning": "SIE_API_KEY is not configured"
+        },
+        {
+          "id": "jwt-protected-routes",
+          "strategy": "lexical-fallback",
+          "durationMs": 11,
+          "hit": false,
+          "expectedCoverage": 0,
+          "contextHit": false,
+          "contextExpectedCoverage": 0,
+          "selected": [
+            {
+              "path": "src/middleware/bearer-auth/index.test.ts",
+              "denseScore": 0.5,
+              "chars": 38029
+            },
+            {
+              "path": "src/middleware/bearer-auth/index.ts",
+              "denseScore": 0.4,
+              "chars": 9484
+            },
+            {
+              "path": "src/utils/jwt/jwt.test.ts",
+              "denseScore": 0.4,
+              "chars": 63912
+            },
+            {
+              "path": "src/middleware/csrf/index.ts",
+              "denseScore": 0.3,
+              "chars": 5554
+            },
+            {
+              "path": "src/middleware/jwk/jwk.ts",
+              "denseScore": 0.3,
+              "chars": 7000
+            },
+            {
+              "path": "src/middleware/method-not-allowed/index.ts",
+              "denseScore": 0.3,
+              "chars": 4455
+            },
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "denseScore": 0.3,
+              "chars": 9495
+            }
+          ],
+          "expanded": [
+            {
+              "path": "src/hono.ts",
+              "source": "src/middleware/bearer-auth/index.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/index.ts",
+              "source": "src/middleware/bearer-auth/index.test.ts",
+              "chars": 1104
+            },
+            {
+              "path": "src/context.ts",
+              "source": "src/middleware/bearer-auth/index.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/http-exception.ts",
+              "source": "src/middleware/bearer-auth/index.ts",
+              "chars": 2307
+            },
+            {
+              "path": "src/types.ts",
+              "source": "src/middleware/bearer-auth/index.ts",
+              "chars": 89909
+            },
+            {
+              "path": "src/utils/buffer.ts",
+              "source": "src/middleware/bearer-auth/index.ts",
+              "chars": 2924
+            },
+            {
+              "path": "src/utils/http-status.ts",
+              "source": "src/middleware/bearer-auth/index.ts",
+              "chars": 1453
+            },
+            {
+              "path": "src/utils/encode.ts",
+              "source": "src/utils/jwt/jwt.test.ts",
+              "chars": 1136
+            },
+            {
+              "path": "src/utils/jwt/jwa.ts",
+              "source": "src/utils/jwt/jwt.test.ts",
+              "chars": 655
+            },
+            {
+              "path": "src/utils/jwt/jws.ts",
+              "source": "src/utils/jwt/jwt.test.ts",
+              "chars": 7458
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [],
+          "warning": "SIE_API_KEY is not configured"
+        },
+        {
+          "id": "security-header-policy",
+          "strategy": "lexical-fallback",
+          "durationMs": 12,
+          "hit": true,
+          "expectedCoverage": 0.5,
+          "contextHit": true,
+          "contextExpectedCoverage": 0.5,
+          "selected": [
+            {
+              "path": "src/middleware/secure-headers/permissions-policy.ts",
+              "denseScore": 1.0769230769230769,
+              "chars": 2222
+            },
+            {
+              "path": "src/middleware/secure-headers/secure-headers.ts",
+              "denseScore": 0.7692307692307693,
+              "chars": 13041
+            },
+            {
+              "path": "src/middleware/secure-headers/index.test.ts",
+              "denseScore": 0.6923076923076923,
+              "chars": 23723
+            },
+            {
+              "path": "adapters/aws-lambda/src/handler.test.ts",
+              "denseScore": 0.5384615384615384,
+              "chars": 22737
+            },
+            {
+              "path": "src/adapter/aws-lambda/handler.test.ts",
+              "denseScore": 0.5384615384615384,
+              "chars": 22763
+            },
+            {
+              "path": "src/utils/headers.ts",
+              "denseScore": 0.5384615384615384,
+              "chars": 7380
+            },
+            {
+              "path": "adapters/aws-lambda/src/handler.ts",
+              "denseScore": 0.46153846153846156,
+              "chars": 20827
+            }
+          ],
+          "expanded": [
+            {
+              "path": "src/context.ts",
+              "source": "src/middleware/secure-headers/secure-headers.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/types.ts",
+              "source": "src/middleware/secure-headers/secure-headers.ts",
+              "chars": 89909
+            },
+            {
+              "path": "src/utils/encode.ts",
+              "source": "src/middleware/secure-headers/secure-headers.ts",
+              "chars": 1136
+            },
+            {
+              "path": "src/middleware/secure-headers/index.ts",
+              "source": "src/middleware/secure-headers/index.test.ts",
+              "chars": 326
+            },
+            {
+              "path": "src/hono.ts",
+              "source": "src/middleware/secure-headers/index.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/middleware/powered-by/index.ts",
+              "source": "src/middleware/secure-headers/index.test.ts",
+              "chars": 809
+            },
+            {
+              "path": "adapters/aws-lambda/src/types.ts",
+              "source": "adapters/aws-lambda/src/handler.test.ts",
+              "chars": 3643
+            },
+            {
+              "path": "src/helper/cookie/index.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 4325
+            },
+            {
+              "path": "src/middleware/body-limit/index.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 3203
+            },
+            {
+              "path": "src/adapter/aws-lambda/handler.ts",
+              "source": "src/adapter/aws-lambda/handler.test.ts",
+              "chars": 22787
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [],
+          "warning": "SIE_API_KEY is not configured"
+        },
+        {
+          "id": "weighted-content-negotiation",
+          "strategy": "lexical-fallback",
+          "durationMs": 12,
+          "hit": true,
+          "expectedCoverage": 0.5,
+          "contextHit": true,
+          "contextExpectedCoverage": 0.5,
+          "selected": [
+            {
+              "path": "src/helper/accepts/accepts.ts",
+              "denseScore": 0.5454545454545454,
+              "chars": 3276
+            },
+            {
+              "path": ".github/workflows/no-response.yml",
+              "denseScore": 0.45454545454545453,
+              "chars": 730
+            },
+            {
+              "path": "docs/CODE_OF_CONDUCT.md",
+              "denseScore": 0.45454545454545453,
+              "chars": 5229
+            },
+            {
+              "path": "src/helper/accepts/accepts.test.ts",
+              "denseScore": 0.45454545454545453,
+              "chars": 12902
+            },
+            {
+              "path": "src/middleware/secure-headers/permissions-policy.ts",
+              "denseScore": 0.45454545454545453,
+              "chars": 2222
+            },
+            {
+              "path": "src/utils/accept.test.ts",
+              "denseScore": 0.45454545454545453,
+              "chars": 9769
+            },
+            {
+              "path": "src/utils/headers.ts",
+              "denseScore": 0.45454545454545453,
+              "chars": 7380
+            }
+          ],
+          "expanded": [
+            {
+              "path": "src/context.ts",
+              "source": "src/helper/accepts/accepts.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/utils/accept.ts",
+              "source": "src/helper/accepts/accepts.ts",
+              "chars": 7324
+            },
+            {
+              "path": "src/index.ts",
+              "source": "src/helper/accepts/accepts.test.ts",
+              "chars": 1104
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [],
+          "warning": "SIE_API_KEY is not configured"
+        },
+        {
+          "id": "streamed-response-ordering",
+          "strategy": "lexical-fallback",
+          "durationMs": 9,
+          "hit": false,
+          "expectedCoverage": 0,
+          "contextHit": false,
+          "contextExpectedCoverage": 0,
+          "selected": [
+            {
+              "path": "adapters/aws-lambda/test/stream-backpressure.test.ts",
+              "denseScore": 0.7777777777777778,
+              "chars": 2934
+            },
+            {
+              "path": "adapters/service-worker/src/handler.test.ts",
+              "denseScore": 0.6666666666666666,
+              "chars": 3468
+            },
+            {
+              "path": "src/adapter/service-worker/handler.test.ts",
+              "denseScore": 0.6666666666666666,
+              "chars": 3474
+            },
+            {
+              "path": "adapters/lambda-edge/src/handler.ts",
+              "denseScore": 0.5555555555555556,
+              "chars": 6892
+            },
+            {
+              "path": "adapters/netlify/src/handler.ts",
+              "denseScore": 0.5555555555555556,
+              "chars": 295
+            },
+            {
+              "path": "adapters/vercel/src/handler.test.ts",
+              "denseScore": 0.5555555555555556,
+              "chars": 1026
+            },
+            {
+              "path": "adapters/vercel/src/handler.ts",
+              "denseScore": 0.5555555555555556,
+              "chars": 226
+            }
+          ],
+          "expanded": [
+            {
+              "path": "adapters/aws-lambda/src/handler.ts",
+              "source": "adapters/aws-lambda/test/stream-backpressure.test.ts",
+              "chars": 20827
+            },
+            {
+              "path": "adapters/aws-lambda/src/types.ts",
+              "source": "adapters/aws-lambda/test/stream-backpressure.test.ts",
+              "chars": 3643
+            },
+            {
+              "path": "adapters/service-worker/src/handler.ts",
+              "source": "adapters/service-worker/src/handler.test.ts",
+              "chars": 941
+            },
+            {
+              "path": "adapters/service-worker/src/types.ts",
+              "source": "adapters/service-worker/src/handler.test.ts",
+              "chars": 491
+            },
+            {
+              "path": "src/hono.ts",
+              "source": "src/adapter/service-worker/handler.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/adapter/service-worker/handler.ts",
+              "source": "src/adapter/service-worker/handler.test.ts",
+              "chars": 1200
+            },
+            {
+              "path": "src/adapter/service-worker/types.ts",
+              "source": "src/adapter/service-worker/handler.test.ts",
+              "chars": 621
+            }
+          ],
+          "contextChars": 40273,
+          "calls": [],
+          "warning": "SIE_API_KEY is not configured"
         }
       ]
     },
@@ -316,16 +862,16 @@
       "mode": "with-sie-two-stage",
       "strategy": "sie-two-stage",
       "recallAt7": 1,
-      "meanExpectedCoverage": 0.6666666666666666,
+      "meanExpectedCoverage": 0.7222222222222222,
       "contextRecall": 1,
-      "meanContextExpectedCoverage": 1,
-      "meanDurationMs": 1623.3333333333333,
-      "meanContextChars": 38632,
+      "meanContextExpectedCoverage": 0.8888888888888888,
+      "meanDurationMs": 930.1111111111111,
+      "meanContextChars": 49544,
       "rows": [
         {
           "id": "powered-by-regression",
           "strategy": "sie-two-stage",
-          "durationMs": 3071,
+          "durationMs": 1171,
           "hit": true,
           "expectedCoverage": 0.5,
           "contextHit": true,
@@ -333,43 +879,43 @@
           "selected": [
             {
               "path": "src/middleware/powered-by/index.test.ts",
-              "denseScore": 0.5373036613024984,
+              "denseScore": 0.5370304526246445,
               "rerankScore": 0.9836542010307312,
               "chars": 1207
             },
             {
               "path": "adapters/vercel/src/conninfo.test.ts",
-              "denseScore": 0.5104390395253644,
+              "denseScore": 0.511803399457399,
               "rerankScore": 0.08311980217695236,
               "chars": 424
             },
             {
               "path": "bunfig.toml",
-              "denseScore": 0.5233821118892372,
+              "denseScore": 0.5255170408617138,
               "rerankScore": 0.060291267931461334,
               "chars": 92
             },
             {
               "path": "adapters/netlify/src/mod.ts",
-              "denseScore": 0.500031224462934,
+              "denseScore": 0.502575397905338,
               "rerankScore": 0.041401904076337814,
               "chars": 82
             },
             {
               "path": "adapters/bun/src/server.test.ts",
-              "denseScore": 0.4993400499540776,
+              "denseScore": 0.5007502151618709,
               "rerankScore": 0.031086040660738945,
               "chars": 508
             },
             {
               "path": "src/client/client.test.ts",
-              "denseScore": 0.49174438207013194,
+              "denseScore": 0.4922464667379337,
               "rerankScore": 0.029454916715621948,
               "chars": 67817
             },
             {
               "path": "src/adapter/netlify/mod.ts",
-              "denseScore": 0.5092021950550982,
+              "denseScore": 0.5120451494473888,
               "rerankScore": 0.021874552592635155,
               "chars": 76
             }
@@ -430,33 +976,35 @@
           "calls": [
             {
               "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 2519,
+              "durationMs": 582,
               "usage": {
                 "input_tokens": 26,
                 "credits_charged": 1,
                 "credits_charged_decimal": "1.000000",
                 "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
+              },
+              "credits": "1.000000"
             },
             {
               "model": "Qwen/Qwen3-Reranker-4B",
-              "durationMs": 425,
+              "durationMs": 488,
               "usage": {
-                "input_tokens": 7388,
+                "input_tokens": 7422,
                 "input_tokens_details": {
-                  "content_tokens": 5972
+                  "content_tokens": 6006
                 },
                 "credits_charged": 26,
                 "credits_charged_decimal": "26.000000",
                 "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
+              },
+              "credits": "26.000000"
             }
           ]
         },
         {
           "id": "buffer-equality-semantics",
           "strategy": "sie-two-stage",
-          "durationMs": 1105,
+          "durationMs": 684,
           "hit": true,
           "expectedCoverage": 1,
           "contextHit": true,
@@ -464,43 +1012,43 @@
           "selected": [
             {
               "path": "src/utils/buffer.ts",
-              "denseScore": 0.4983461212034889,
+              "denseScore": 0.4984405291143498,
               "rerankScore": 0.8698906302452087,
               "chars": 2924
             },
             {
               "path": "src/utils/buffer.test.ts",
-              "denseScore": 0.4771834770231578,
+              "denseScore": 0.47726494799851504,
               "rerankScore": 0.1382550746202469,
               "chars": 5410
             },
             {
               "path": "src/utils/crypto.test.ts",
-              "denseScore": 0.42135002169453045,
+              "denseScore": 0.4215976884308089,
               "rerankScore": 0.08303726464509964,
               "chars": 1573
             },
             {
               "path": "src/utils/encode.ts",
-              "denseScore": 0.38308089718748234,
+              "denseScore": 0.38253518096245753,
               "rerankScore": 0.007613357622176409,
               "chars": 1136
             },
             {
               "path": "package.cjs.json",
-              "denseScore": 0.39660493492600735,
+              "denseScore": 0.3959549539526903,
               "rerankScore": 0.006243869196623564,
               "chars": 25
             },
             {
               "path": "adapters/lambda-edge/src/handler.test.ts",
-              "denseScore": 0.4047501951063246,
+              "denseScore": 0.4039542410287893,
               "rerankScore": 0.005722889676690102,
               "chars": 14848
             },
             {
               "path": "src/middleware/timing/index.ts",
-              "denseScore": 0.4263652448749887,
+              "denseScore": 0.4266275554949094,
               "rerankScore": 0.004563259892165661,
               "chars": 237
             }
@@ -526,17 +1074,18 @@
           "calls": [
             {
               "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 416,
+              "durationMs": 243,
               "usage": {
                 "input_tokens": 27,
                 "credits_charged": 1,
                 "credits_charged_decimal": "1.000000",
                 "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
+              },
+              "credits": "1.000000"
             },
             {
               "model": "Qwen/Qwen3-Reranker-4B",
-              "durationMs": 666,
+              "durationMs": 436,
               "usage": {
                 "input_tokens": 10127,
                 "input_tokens_details": {
@@ -545,14 +1094,15 @@
                 "credits_charged": 38,
                 "credits_charged_decimal": "38.000000",
                 "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
+              },
+              "credits": "38.000000"
             }
           ]
         },
         {
           "id": "bun-runtime-jsx",
           "strategy": "sie-two-stage",
-          "durationMs": 694,
+          "durationMs": 641,
           "hit": true,
           "expectedCoverage": 0.5,
           "contextHit": true,
@@ -560,43 +1110,43 @@
           "selected": [
             {
               "path": "src/helper/streaming/utils.ts",
-              "denseScore": 0.6121781010685594,
+              "denseScore": 0.6139873912887586,
               "rerankScore": 0.803318440914154,
               "chars": 422
             },
             {
               "path": "benchmarks/jsx/src/react-jsx/react.ts",
-              "denseScore": 0.6293202320150855,
+              "denseScore": 0.6286863632386129,
               "rerankScore": 0.4595218598842621,
               "chars": 161
             },
             {
               "path": "benchmarks/jsx/src/react-jsx/nano.ts",
-              "denseScore": 0.592428800843029,
+              "denseScore": 0.5920951128795857,
               "rerankScore": 0.3875816762447357,
               "chars": 133
             },
             {
               "path": "adapters/bun/src/ssg.ts",
-              "denseScore": 0.6384779047047163,
+              "denseScore": 0.6398145138268598,
               "rerankScore": 0.3352409601211548,
               "chars": 690
             },
             {
               "path": "src/adapter/bun/ssg.ts",
-              "denseScore": 0.6469652404069773,
+              "denseScore": 0.648419761890389,
               "rerankScore": 0.31515052914619446,
               "chars": 906
             },
             {
               "path": "benchmarks/jsx/src/react.ts",
-              "denseScore": 0.6241587503853236,
+              "denseScore": 0.6234437076014793,
               "rerankScore": 0.2865309715270996,
               "chars": 237
             },
             {
               "path": "runtime-tests/bun/index.test.tsx",
-              "denseScore": 0.6110639432023941,
+              "denseScore": 0.611384612818773,
               "rerankScore": 0.2289208471775055,
               "chars": 7927
             }
@@ -657,17 +1207,18 @@
           "calls": [
             {
               "model": "Qwen/Qwen3-Embedding-4B",
-              "durationMs": 259,
+              "durationMs": 270,
               "usage": {
                 "input_tokens": 24,
                 "credits_charged": 1,
                 "credits_charged_decimal": "1.000000",
                 "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
+              },
+              "credits": "1.000000"
             },
             {
               "model": "Qwen/Qwen3-Reranker-4B",
-              "durationMs": 426,
+              "durationMs": 366,
               "usage": {
                 "input_tokens": 6533,
                 "input_tokens_details": {
@@ -676,7 +1227,716 @@
                 "credits_charged": 22,
                 "credits_charged_decimal": "22.000000",
                 "rate_book_version": "2026-11-29-production-bootstrap-v63"
-              }
+              },
+              "credits": "22.000000"
+            }
+          ]
+        },
+        {
+          "id": "cors-preflight-exposure",
+          "strategy": "sie-two-stage",
+          "durationMs": 792,
+          "hit": true,
+          "expectedCoverage": 1,
+          "contextHit": true,
+          "contextExpectedCoverage": 1,
+          "selected": [
+            {
+              "path": "src/middleware/cors/index.test.ts",
+              "denseScore": 0.5836403901368277,
+              "rerankScore": 0.19628551602363586,
+              "chars": 16799
+            },
+            {
+              "path": "src/utils/headers.ts",
+              "denseScore": 0.5395353010953816,
+              "rerankScore": 0.030078960582613945,
+              "chars": 7380
+            },
+            {
+              "path": "src/middleware/cors/index.ts",
+              "denseScore": 0.5683331740838253,
+              "rerankScore": 0.02792932838201523,
+              "chars": 5395
+            },
+            {
+              "path": "benchmarks/routers-deno/deno.json",
+              "denseScore": 0.48135441271619805,
+              "rerankScore": 0.005763733293861151,
+              "chars": 56
+            },
+            {
+              "path": "adapters/service-worker/src/types.ts",
+              "denseScore": 0.505956039031348,
+              "rerankScore": 0.004463224206119776,
+              "chars": 491
+            },
+            {
+              "path": "src/request/constants.ts",
+              "denseScore": 0.4918911547966367,
+              "rerankScore": 0.003301370656117797,
+              "chars": 56
+            },
+            {
+              "path": "src/middleware/secure-headers/index.ts",
+              "denseScore": 0.5155373919344388,
+              "rerankScore": 0.0031249404419213533,
+              "chars": 326
+            }
+          ],
+          "expanded": [
+            {
+              "path": "src/hono.ts",
+              "source": "src/middleware/cors/index.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/context.ts",
+              "source": "src/middleware/cors/index.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/types.ts",
+              "source": "src/middleware/cors/index.ts",
+              "chars": 89909
+            },
+            {
+              "path": "src/middleware/secure-headers/secure-headers.ts",
+              "source": "src/middleware/secure-headers/index.ts",
+              "chars": 13041
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [
+            {
+              "model": "Qwen/Qwen3-Embedding-4B",
+              "durationMs": 270,
+              "usage": {
+                "input_tokens": 28,
+                "credits_charged": 1,
+                "credits_charged_decimal": "1.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "1.000000"
+            },
+            {
+              "model": "Qwen/Qwen3-Reranker-4B",
+              "durationMs": 514,
+              "usage": {
+                "input_tokens": 13704,
+                "input_tokens_details": {
+                  "content_tokens": 12288
+                },
+                "credits_charged": 53,
+                "credits_charged_decimal": "53.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "53.000000"
+            }
+          ]
+        },
+        {
+          "id": "etag-conditional-responses",
+          "strategy": "sie-two-stage",
+          "durationMs": 1905,
+          "hit": true,
+          "expectedCoverage": 0.5,
+          "contextHit": true,
+          "contextExpectedCoverage": 0.5,
+          "selected": [
+            {
+              "path": "src/validator/validator.ts",
+              "denseScore": 0.3940703498691979,
+              "rerankScore": 0.9641422629356384,
+              "chars": 6167
+            },
+            {
+              "path": "src/middleware/etag/index.ts",
+              "denseScore": 0.4052538153350364,
+              "rerankScore": 0.8572931885719299,
+              "chars": 3832
+            },
+            {
+              "path": "src/middleware/etag/index.test.ts",
+              "denseScore": 0.3977309339191513,
+              "rerankScore": 0.8374650478363037,
+              "chars": 17712
+            },
+            {
+              "path": "src/validator/validator.test.ts",
+              "denseScore": 0.394415704284698,
+              "rerankScore": 0.6494179368019104,
+              "chars": 39881
+            },
+            {
+              "path": "src/validator/index.ts",
+              "denseScore": 0.43878468562685113,
+              "rerankScore": 0.3220983147621155,
+              "chars": 179
+            },
+            {
+              "path": "perf-measures/type-check/client.ts",
+              "denseScore": 0.38264492229612673,
+              "rerankScore": 0.035135891288518906,
+              "chars": 179
+            },
+            {
+              "path": "src/request/constants.ts",
+              "denseScore": 0.44446071651527735,
+              "rerankScore": 0.02394022047519684,
+              "chars": 56
+            }
+          ],
+          "expanded": [
+            {
+              "path": "src/context.ts",
+              "source": "src/validator/validator.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/helper/cookie/index.ts",
+              "source": "src/validator/validator.ts",
+              "chars": 4325
+            },
+            {
+              "path": "src/http-exception.ts",
+              "source": "src/validator/validator.ts",
+              "chars": 2307
+            },
+            {
+              "path": "src/types.ts",
+              "source": "src/validator/validator.ts",
+              "chars": 89909
+            },
+            {
+              "path": "src/utils/body.ts",
+              "source": "src/validator/validator.ts",
+              "chars": 8019
+            },
+            {
+              "path": "src/utils/buffer.ts",
+              "source": "src/validator/validator.ts",
+              "chars": 2924
+            },
+            {
+              "path": "src/validator/utils.ts",
+              "source": "src/validator/validator.ts",
+              "chars": 2200
+            },
+            {
+              "path": "src/middleware/etag/digest.ts",
+              "source": "src/middleware/etag/index.ts",
+              "chars": 2639
+            },
+            {
+              "path": "src/hono.ts",
+              "source": "src/middleware/etag/index.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/request.ts",
+              "source": "src/validator/validator.test.ts",
+              "chars": 14338
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [
+            {
+              "model": "Qwen/Qwen3-Embedding-4B",
+              "durationMs": 255,
+              "usage": {
+                "input_tokens": 25,
+                "credits_charged": 1,
+                "credits_charged_decimal": "1.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "1.000000"
+            },
+            {
+              "model": "Qwen/Qwen3-Reranker-4B",
+              "durationMs": 1643,
+              "usage": {
+                "input_tokens": 10462,
+                "input_tokens_details": {
+                  "content_tokens": 9046
+                },
+                "credits_charged": 39,
+                "credits_charged_decimal": "39.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "39.000000"
+            }
+          ]
+        },
+        {
+          "id": "jwt-protected-routes",
+          "strategy": "sie-two-stage",
+          "durationMs": 694,
+          "hit": true,
+          "expectedCoverage": 0.5,
+          "contextHit": true,
+          "contextExpectedCoverage": 0.5,
+          "selected": [
+            {
+              "path": "src/middleware/bearer-auth/index.test.ts",
+              "denseScore": 0.5620216616330519,
+              "rerankScore": 0.7500340342521667,
+              "chars": 38029
+            },
+            {
+              "path": "src/middleware/bearer-auth/index.ts",
+              "denseScore": 0.537980277161729,
+              "rerankScore": 0.7493429780006409,
+              "chars": 9484
+            },
+            {
+              "path": "src/middleware/jwt/jwt.ts",
+              "denseScore": 0.47468863879734835,
+              "rerankScore": 0.7289198040962219,
+              "chars": 6082
+            },
+            {
+              "path": "src/middleware/jwt/index.test.ts",
+              "denseScore": 0.5501053157574153,
+              "rerankScore": 0.6776684522628784,
+              "chars": 30595
+            },
+            {
+              "path": "src/middleware/jwk/index.test.ts",
+              "denseScore": 0.5114701341426574,
+              "rerankScore": 0.6081501245498657,
+              "chars": 43998
+            },
+            {
+              "path": "src/utils/jwt/jws.ts",
+              "denseScore": 0.4466866801424725,
+              "rerankScore": 0.6026445031166077,
+              "chars": 7458
+            },
+            {
+              "path": "src/middleware/jwk/index.ts",
+              "denseScore": 0.4759633283432789,
+              "rerankScore": 0.5989336371421814,
+              "chars": 28
+            }
+          ],
+          "expanded": [
+            {
+              "path": "src/hono.ts",
+              "source": "src/middleware/bearer-auth/index.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/index.ts",
+              "source": "src/middleware/bearer-auth/index.test.ts",
+              "chars": 1104
+            },
+            {
+              "path": "src/context.ts",
+              "source": "src/middleware/bearer-auth/index.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/http-exception.ts",
+              "source": "src/middleware/bearer-auth/index.ts",
+              "chars": 2307
+            },
+            {
+              "path": "src/types.ts",
+              "source": "src/middleware/bearer-auth/index.ts",
+              "chars": 89909
+            },
+            {
+              "path": "src/utils/buffer.ts",
+              "source": "src/middleware/bearer-auth/index.ts",
+              "chars": 2924
+            },
+            {
+              "path": "src/utils/http-status.ts",
+              "source": "src/middleware/bearer-auth/index.ts",
+              "chars": 1453
+            },
+            {
+              "path": "src/helper/cookie/index.ts",
+              "source": "src/middleware/jwt/jwt.ts",
+              "chars": 4325
+            },
+            {
+              "path": "src/utils/cookie.ts",
+              "source": "src/middleware/jwt/jwt.ts",
+              "chars": 9145
+            },
+            {
+              "path": "src/utils/jwt/index.ts",
+              "source": "src/middleware/jwt/jwt.ts",
+              "chars": 157
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [
+            {
+              "model": "Qwen/Qwen3-Embedding-4B",
+              "durationMs": 244,
+              "usage": {
+                "input_tokens": 23,
+                "credits_charged": 1,
+                "credits_charged_decimal": "1.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "1.000000"
+            },
+            {
+              "model": "Qwen/Qwen3-Reranker-4B",
+              "durationMs": 444,
+              "usage": {
+                "input_tokens": 14369,
+                "input_tokens_details": {
+                  "content_tokens": 12953
+                },
+                "credits_charged": 56,
+                "credits_charged_decimal": "56.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "56.000000"
+            }
+          ]
+        },
+        {
+          "id": "security-header-policy",
+          "strategy": "sie-two-stage",
+          "durationMs": 685,
+          "hit": true,
+          "expectedCoverage": 1,
+          "contextHit": true,
+          "contextExpectedCoverage": 1,
+          "selected": [
+            {
+              "path": "src/middleware/secure-headers/permissions-policy.ts",
+              "denseScore": 0.6268360387442249,
+              "rerankScore": 0.9531551599502563,
+              "chars": 2222
+            },
+            {
+              "path": "src/middleware/secure-headers/secure-headers.ts",
+              "denseScore": 0.5444369835092645,
+              "rerankScore": 0.8809335231781006,
+              "chars": 13041
+            },
+            {
+              "path": "src/middleware/secure-headers/index.ts",
+              "denseScore": 0.6024521445328335,
+              "rerankScore": 0.8742232918739319,
+              "chars": 326
+            },
+            {
+              "path": "src/middleware/secure-headers/index.test.ts",
+              "denseScore": 0.5739055857599139,
+              "rerankScore": 0.7077594995498657,
+              "chars": 23723
+            },
+            {
+              "path": "src/utils/headers.ts",
+              "denseScore": 0.5189626308203055,
+              "rerankScore": 0.38414454460144043,
+              "chars": 7380
+            },
+            {
+              "path": "src/middleware/csrf/index.ts",
+              "denseScore": 0.4515854924507389,
+              "rerankScore": 0.016455182805657387,
+              "chars": 5554
+            },
+            {
+              "path": "benchmarks/routers-deno/deno.json",
+              "denseScore": 0.4628076068146253,
+              "rerankScore": 0.008082603104412556,
+              "chars": 56
+            }
+          ],
+          "expanded": [
+            {
+              "path": "src/context.ts",
+              "source": "src/middleware/secure-headers/secure-headers.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/types.ts",
+              "source": "src/middleware/secure-headers/secure-headers.ts",
+              "chars": 89909
+            },
+            {
+              "path": "src/utils/encode.ts",
+              "source": "src/middleware/secure-headers/secure-headers.ts",
+              "chars": 1136
+            },
+            {
+              "path": "src/hono.ts",
+              "source": "src/middleware/secure-headers/index.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/middleware/powered-by/index.ts",
+              "source": "src/middleware/secure-headers/index.test.ts",
+              "chars": 809
+            },
+            {
+              "path": "src/http-exception.ts",
+              "source": "src/middleware/csrf/index.ts",
+              "chars": 2307
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [
+            {
+              "model": "Qwen/Qwen3-Embedding-4B",
+              "durationMs": 263,
+              "usage": {
+                "input_tokens": 29,
+                "credits_charged": 1,
+                "credits_charged_decimal": "1.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "1.000000"
+            },
+            {
+              "model": "Qwen/Qwen3-Reranker-4B",
+              "durationMs": 414,
+              "usage": {
+                "input_tokens": 10803,
+                "input_tokens_details": {
+                  "content_tokens": 9387
+                },
+                "credits_charged": 40,
+                "credits_charged_decimal": "40.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "40.000000"
+            }
+          ]
+        },
+        {
+          "id": "weighted-content-negotiation",
+          "strategy": "sie-two-stage",
+          "durationMs": 890,
+          "hit": true,
+          "expectedCoverage": 1,
+          "contextHit": true,
+          "contextExpectedCoverage": 1,
+          "selected": [
+            {
+              "path": "src/helper/accepts/accepts.ts",
+              "denseScore": 0.5319281128391704,
+              "rerankScore": 0.8925641179084778,
+              "chars": 3276
+            },
+            {
+              "path": "src/utils/accept.ts",
+              "denseScore": 0.5782291435639657,
+              "rerankScore": 0.7076177000999451,
+              "chars": 7324
+            },
+            {
+              "path": "src/helper/accepts/accepts.test.ts",
+              "denseScore": 0.5695263082056535,
+              "rerankScore": 0.6223044395446777,
+              "chars": 12902
+            },
+            {
+              "path": "src/utils/accept.test.ts",
+              "denseScore": 0.5442713801905308,
+              "rerankScore": 0.38150665163993835,
+              "chars": 9769
+            },
+            {
+              "path": "src/helper/accepts/index.ts",
+              "denseScore": 0.604472639773996,
+              "rerankScore": 0.34528717398643494,
+              "chars": 84
+            },
+            {
+              "path": "src/utils/headers.ts",
+              "denseScore": 0.4955665504123129,
+              "rerankScore": 0.21437212824821472,
+              "chars": 7380
+            },
+            {
+              "path": "src/client/index.ts",
+              "denseScore": 0.47074846369074946,
+              "rerankScore": 0.19584433734416962,
+              "chars": 325
+            }
+          ],
+          "expanded": [
+            {
+              "path": "src/context.ts",
+              "source": "src/helper/accepts/accepts.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/index.ts",
+              "source": "src/helper/accepts/accepts.test.ts",
+              "chars": 1104
+            },
+            {
+              "path": "src/client/client.ts",
+              "source": "src/client/index.ts",
+              "chars": 7485
+            },
+            {
+              "path": "src/client/utils.ts",
+              "source": "src/client/index.ts",
+              "chars": 3842
+            },
+            {
+              "path": "src/client/types.ts",
+              "source": "src/client/index.ts",
+              "chars": 12496
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [
+            {
+              "model": "Qwen/Qwen3-Embedding-4B",
+              "durationMs": 239,
+              "usage": {
+                "input_tokens": 23,
+                "credits_charged": 1,
+                "credits_charged_decimal": "1.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "1.000000"
+            },
+            {
+              "model": "Qwen/Qwen3-Reranker-4B",
+              "durationMs": 644,
+              "usage": {
+                "input_tokens": 16311,
+                "input_tokens_details": {
+                  "content_tokens": 14895
+                },
+                "credits_charged": 64,
+                "credits_charged_decimal": "64.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "64.000000"
+            }
+          ]
+        },
+        {
+          "id": "streamed-response-ordering",
+          "strategy": "sie-two-stage",
+          "durationMs": 909,
+          "hit": true,
+          "expectedCoverage": 0.5,
+          "contextHit": true,
+          "contextExpectedCoverage": 1,
+          "selected": [
+            {
+              "path": "adapters/aws-lambda/test/stream-backpressure.test.ts",
+              "denseScore": 0.6673899895531454,
+              "rerankScore": 0.9940880537033081,
+              "chars": 2934
+            },
+            {
+              "path": "adapters/aws-lambda/test/stream-mock.ts",
+              "denseScore": 0.4814631752393643,
+              "rerankScore": 0.9582603573799133,
+              "chars": 1298
+            },
+            {
+              "path": "src/utils/stream.test.ts",
+              "denseScore": 0.47318696340127514,
+              "rerankScore": 0.8834042549133301,
+              "chars": 7388
+            },
+            {
+              "path": "src/helper/streaming/stream.test.ts",
+              "denseScore": 0.561110717321747,
+              "rerankScore": 0.8222716450691223,
+              "chars": 4073
+            },
+            {
+              "path": "runtime-tests/deno/stream.test.ts",
+              "denseScore": 0.4860406010944223,
+              "rerankScore": 0.5627886056900024,
+              "chars": 3110
+            },
+            {
+              "path": "src/helper/streaming/text.test.ts",
+              "denseScore": 0.578748739392279,
+              "rerankScore": 0.44479745626449585,
+              "chars": 969
+            },
+            {
+              "path": "src/helper/streaming/stream.ts",
+              "denseScore": 0.5532086676090168,
+              "rerankScore": 0.38149115443229675,
+              "chars": 1471
+            }
+          ],
+          "expanded": [
+            {
+              "path": "adapters/aws-lambda/src/handler.ts",
+              "source": "adapters/aws-lambda/test/stream-backpressure.test.ts",
+              "chars": 20827
+            },
+            {
+              "path": "adapters/aws-lambda/src/types.ts",
+              "source": "adapters/aws-lambda/test/stream-backpressure.test.ts",
+              "chars": 3643
+            },
+            {
+              "path": "src/utils/stream.ts",
+              "source": "src/utils/stream.test.ts",
+              "chars": 2699
+            },
+            {
+              "path": "src/helper/streaming/index.ts",
+              "source": "src/helper/streaming/stream.test.ts",
+              "chars": 211
+            },
+            {
+              "path": "src/context.ts",
+              "source": "src/helper/streaming/stream.test.ts",
+              "chars": 22819
+            },
+            {
+              "path": "src/hono.ts",
+              "source": "runtime-tests/deno/stream.test.ts",
+              "chars": 1062
+            },
+            {
+              "path": "src/helper/streaming/utils.ts",
+              "source": "src/helper/streaming/stream.ts",
+              "chars": 422
+            }
+          ],
+          "contextChars": 55000,
+          "calls": [
+            {
+              "model": "Qwen/Qwen3-Embedding-4B",
+              "durationMs": 377,
+              "usage": {
+                "input_tokens": 23,
+                "credits_charged": 1,
+                "credits_charged_decimal": "1.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "1.000000"
+            },
+            {
+              "model": "Qwen/Qwen3-Reranker-4B",
+              "durationMs": 527,
+              "usage": {
+                "input_tokens": 18837,
+                "input_tokens_details": {
+                  "content_tokens": 17421
+                },
+                "credits_charged": 75,
+                "credits_charged_decimal": "75.000000",
+                "rate_book_version": "2026-11-29-production-bootstrap-v63"
+              },
+              "credits": "75.000000"
             }
           ]
         }
