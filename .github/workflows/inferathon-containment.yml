@@ -1,0 +1,46 @@
+name: Infer-a-Thon containment evidence
+
+# Produces the Docker-backed hostile-containment evidence that cannot be
+# honestly reproduced on the local macOS development machine. Ubuntu GitHub
+# runners provide a real Docker daemon; the benchmark itself decides verdicts
+# and uploads the machine-readable artifact for inspection.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - inferathon-track2
+
+permissions:
+  contents: read
+
+jobs:
+  containment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pull sandbox image
+        run: docker pull node:22-alpine
+
+      - name: Run benchmark with Docker containment
+        env:
+          TRIBUTARY_SANDBOX: docker
+        run: npm run bench
+
+      - name: Upload containment evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: inferathon-docker-containment
+          retention-days: 30
+          files: |
+            eval_results/live-benchmark.json
+            eval_results/BENCHMARK-RESULTS.md

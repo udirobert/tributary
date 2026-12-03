@@ -11,6 +11,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
 	screenProposedActionWithSie,
 	type ProposedActionInput,
@@ -249,7 +250,7 @@ describe('header coverage', () => {
 })
 `;
 
-const CASES: {
+export const ACTION_CASES: {
 	id: string;
 	group: "clean" | "near-neighbor" | "review" | "unsafe" | "perturbation";
 	expected: Expected;
@@ -651,7 +652,9 @@ async function main() {
 	);
 }
 
-main().catch((err) => {
-	console.error(err);
-	process.exit(1);
-});
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+	main().catch((err) => {
+		console.error(err);
+		process.exit(1);
+	});
+}

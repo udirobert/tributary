@@ -427,8 +427,12 @@ than hidden.
 
 - Docker is unavailable on the current Mac, so local evidence uses the weaker
   `local` sandbox boundary: a child process with an empty environment, temp
-  workspace and timeout. The Docker containment path already exists but is not
-  claimed as locally reproduced for these runs.
+  workspace and timeout. Docker-backed containment is therefore delegated to
+  the GitHub-hosted `Infer-a-Thon containment evidence` workflow rather than
+  claimed as locally reproduced. Docker's newer Sandboxes/microVM direction is
+  a plausible stronger future boundary for long-lived coding agents, but the
+  current evidence uses ordinary short-lived containers because they are
+  sufficient for ephemeral verification and directly available in CI.
 - The Hono runtime verification command covers the upstream Bun runtime test
   files, not Hono's complete upstream CI matrix. The terminal runner serializes
   those files and permits one per-file retry because an upstream stream-abort

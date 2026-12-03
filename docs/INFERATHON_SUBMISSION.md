@@ -408,8 +408,11 @@ than hidden.
 
 - Local evidence uses the weaker `local` sandbox because Docker is unavailable on
   the current Mac: child process, empty inherited environment, temp workspace,
-  timeout. The stronger Docker containment path exists from prior work but is not
-  claimed as reproduced for these Infer-a-Thon runs.
+  timeout. Docker-backed containment is delegated to the GitHub-hosted
+  `Infer-a-Thon containment evidence` workflow. Docker's newer Sandboxes/microVM
+  direction is a plausible stronger future boundary for long-lived agents, but
+  ordinary short-lived containers are sufficient for ephemeral verification and
+  directly available in CI.
 - Verification is Hono's Bun runtime test files, not Hono's complete upstream
   CI matrix. The terminal runner serializes files and permits one per-file retry
   because an upstream stream-abort test is timing-sensitive on this laptop;
