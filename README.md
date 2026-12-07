@@ -72,6 +72,10 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 ## Infer-a-Thon Track 2 submission layer
 
+**Judge film:** <https://tributary.persidian.com/film> (72 s, 16:9; 45 s
+vertical cut) · **deck:** <https://tributary.persidian.com/film/deck.pdf> ·
+**live:** <https://tributary.persidian.com>
+
 The Infer-a-Thon enhancement operates the control plane on a real external
 target repository — Hono commit `717dc17`, **96,329 source lines** in the
 measured snapshot — and uses four SIE capabilities in the engineering control
