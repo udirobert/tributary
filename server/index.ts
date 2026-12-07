@@ -15,6 +15,7 @@ import { registerHooks } from "node:module";
 import { Readable } from "node:stream";
 import { createGzip } from "node:zlib";
 import { runContainmentLab, sandboxProvider } from "./sandbox";
+import { filmResponse } from "./film";
 
 registerHooks({
 	resolve(specifier, context, nextResolve) {
@@ -78,6 +79,7 @@ async function main() {
 
 			const method = req.method ?? "GET";
 			const pathname = (req.url ?? "/").split("?")[0];
+			if (filmResponse(req, res, pathname)) return;
 			if (pathname === "/containment/lab") {
 				if (method === "POST") lastContainmentLab = await runContainmentLab();
 				res.writeHead(200, {
