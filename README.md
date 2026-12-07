@@ -73,7 +73,9 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 ## Infer-a-Thon Track 2 submission layer
 
 **Judge film:** <https://tributary.persidian.com/film> (72 s, 16:9; 45 s
-vertical cut) · **deck:** <https://tributary.persidian.com/film/deck.pdf> ·
+vertical cut) · **YouTube:** [16:9](https://youtu.be/ppGvpFPZWLs) /
+[vertical](https://youtube.com/shorts/CF092C6fFKk) · **deck:**
+<https://tributary.persidian.com/film/deck.pdf> ·
 **live:** <https://tributary.persidian.com>
 
 The Infer-a-Thon enhancement operates the control plane on a real external
