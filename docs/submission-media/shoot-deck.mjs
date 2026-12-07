@@ -1,5 +1,10 @@
 /* global document */
-import { chromium } from "/Users/udingethe/Dev/grunds/node_modules/playwright/index.mjs";
+// Playwright lives with the agent skills install on this machine; allow an
+// override so the deck/PDF build is not tied to one home directory.
+const { chromium } = await import(
+	process.env.PLAYWRIGHT_MODULE ??
+		`${process.env.HOME}/.agents/skills/playwright/node_modules/playwright/index.mjs`
+);
 import fs from "node:fs";
 
 const dir = "/tmp/deck";

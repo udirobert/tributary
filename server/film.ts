@@ -39,6 +39,7 @@ const FILES: Record<string, { file: string; type: string }> = {
 	},
 	"fonts/inter-400.woff2": { file: "inter-400.woff2", type: "font/woff2" },
 	"fonts/inter-700.woff2": { file: "inter-700.woff2", type: "font/woff2" },
+	"deck.pdf": { file: "tributary-deck.pdf", type: "application/pdf" },
 };
 
 const BASE_HEADERS = {
@@ -185,7 +186,7 @@ const FILM_HTML = `<!doctype html>
   </div>
   <div class="meta">
     <span>72-second film · every number read from the recorded run</span>
-    <span><a href="/film/9x16.mp4">Vertical cut (45 s)</a> · <a href="/">live dashboard</a> · <a href="https://github.com/udirobert/tributary">source</a></span>
+    <span><a href="/film/9x16.mp4">Vertical cut (45 s)</a> · <a href="/film/deck.pdf">10-sheet deck (PDF)</a> · <a href="/">live dashboard</a> · <a href="https://github.com/udirobert/tributary">source</a></span>
   </div>
 
   <div class="numbers">
