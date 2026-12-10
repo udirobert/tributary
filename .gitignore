@@ -15,6 +15,9 @@ dist/
 
 .tributary-context-cache*.json
 
+# Strategy pre-mortem stays local; it is analysis for the owner, not public docs.
+PRE-MORTEM.md
+
 # Derived external benchmark input contains synthetic credential-shaped strings.
 # Regenerate it with scripts/extract-external-user-input-cases.py.
 eval/external-user-input-cases.json
