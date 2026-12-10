@@ -108,6 +108,40 @@ top of `BENCHMARK-RESULTS.md`.
 
 ---
 
+## For the ContextMax track (SubQ Savant)
+
+The same confluence runs a **whole-repository semantic review** before the
+deterministic gate: one 1.04M-token artifact (519 files, `hono@717dc17`), a
+fixed JSON schema, exact tree-validated citations, and an executable challenge
+per finding that must pass on the pre-merge tree and fail on the merged tree.
+Model prose never stops trunk; a reproduced challenge in `enforce-validated`
+mode is the only block path.
+
+Gate criteria → measured evidence (run [`2026-12-10c`](../eval_results/contextmax/runs/2026-12-10c/)):
+
+| Criterion                                              | Measured                                                                                                                                                                                                                         | Where                                                                       |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| ≥2 true positives caught with valid citations          | cm-01 3/3, cm-02 3/3, every repeat `citationValid: true`                                                                                                                                                                         | `whole-repo-savant/cm-0*/r*.json`, `manifest.json`                          |
+| Both missed by git-only, repo suite, bounded retrieval | 0 detections in all three baselines (retrieval cm-01 1/3, cm-02 0/3)                                                                                                                                                             | `table.md`                                                                  |
+| ≥1 finding reproduced on merged tree                   | 6 of 6 TP repeats reproduced (trunk exit 0 → merged exit non-zero)                                                                                                                                                               | `replays` in each repeat JSON                                               |
+| 0 false blocks on 4 controls                           | 12/12 control repeats land                                                                                                                                                                                                       | `table.md`                                                                  |
+| Demo (<60 s)                                           | 27 s vertical capture: corpus validation with declared replays, measured arm table, one review ending `decision: trunk refuses` — [`contextmax-demo-vertical.mp4`](../eval_results/contextmax/demo/contextmax-demo-vertical.mp4) | `eval_results/contextmax/demo/`, spine `scripts/contextmax-demo-session.sh` |
+
+```sh
+npx tsx scripts/prepare-hono-target.ts
+npx tsx eval/contextmax/runner.ts --validate
+npx tsx scripts/contextmax-show.ts --file \
+  eval_results/contextmax/runs/2026-12-10c/whole-repo-savant/cm-01-literal-plus/r1.json
+npx tsx scripts/contextmax-manifest.ts --run eval_results/contextmax/runs/2026-12-10c
+```
+
+Prior runs and failed modes are kept and disclosed in each run's `params.json`:
+the pilot (`2026-12-10`, tree-first prompt), run b (`2026-12-10b`, change-first
+prompt, predecessor bounded-retrieval selector), and run c (challenge recipe +
+the product's own selector, used for the gate).
+
+---
+
 ## Reproduce it
 
 ```sh

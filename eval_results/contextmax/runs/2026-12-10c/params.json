@@ -1,0 +1,81 @@
+{
+	"run": "2026-12-10c",
+	"note": "Second frozen measured run. Prompt adds the challenge-construction recipe; the bounded arm now mirrors the product's own selector (server/context-index.ts). Prior runs 2026-12-10 (pilot, tree-first prompt) and 2026-12-10b (change-first prompt, predecessor retrieval selector) are kept unchanged and are not mixed into these aggregates.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-target",
+		"commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+		"cases": 6,
+		"truePositives": ["cm-01-literal-plus", "cm-02-jwt-exp-boundary"],
+		"controls": ["cm-90-comment-only", "cm-91-pure-refactor", "cm-92-test-only", "cm-93-error-message"]
+	},
+	"arms": {
+		"git-only": {
+			"repeats": 1,
+			"command": "npx tsx eval/contextmax/runner.ts --arm git-only --repeats 1 --out eval_results/contextmax/runs/2026-12-10c"
+		},
+		"deterministic-gate": {
+			"repeats": 1,
+			"command": "npx tsx eval/contextmax/runner.ts --arm deterministic-gate --repeats 1 --out eval_results/contextmax/runs/2026-12-10c"
+		},
+		"retrieval-small-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"retrieval": "mirror of server/context-index.ts lexical fallback: top-7 files scored by goal terms over path+first 3000 chars, plus resolved local imports (cap 10), clipped to 14000 chars/file and 55000 chars total; the diff travels separately in the change block",
+			"command": "npx tsx eval/contextmax/runner.ts --arm retrieval-small-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10c"
+		},
+		"whole-repo-savant": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-savant --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10c",
+			"resumedCommand": "npx tsx eval/contextmax/runner.ts --arm whole-repo-savant --resume --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10c"
+		},
+		"whole-repo-no-challenge": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-no-challenge --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10c"
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"promptRevision": {
+		"reason": "In run 2026-12-10b, whole-repo cm-01 r1 returned the correct finding but its challenge sliced the expression after '=>', so the script threw ReferenceError on the pre-merge trunk and the replay was invalid. A second repeat returned corrupted citation paths and could not block.",
+		"changes": [
+			"'Writing the challenge' recipe: anchor on a unique declaration, slice the complete expression including arrow parameters and body, never slice after '=>', with a worked example",
+			"prefer textual assertions when the contract is textual (flag, default, option name)",
+			"keep challenge scripts under 40 lines with no dependencies, network, or TypeScript imports",
+			"restate that a wrong slice that throws on the pre-merge tree counts as a failed challenge"
+		],
+		"appliesTo": ["retrieval-small-context", "whole-repo-savant", "whole-repo-no-challenge"]
+	},
+	"disclosures": [
+		"The savant arm's first process was stopped by a 600-second harness limit after cm-01, cm-02 and cm-90 had all three repeats on disk. It was resumed with the --resume flag of the same harness, which reuses every recorded row and runs only the missing repeats (cm-91, cm-92, cm-93). No recorded repeat was re-drawn or discarded.",
+		"SIE_API_KEY was not provisioned in this environment, so the retrieval arm runs the exact lexical fallback branch of server/context-index.ts that production uses when SIE is unavailable. Substring scoring can rank unrelated files above the changed file (for cm-02, 'exp' matches the reg-exp-router paths); with SIE embeddings seed quality would differ. The whole-repo arm uses no retrieval at all.",
+		"The 2026-12-10b retrieval numbers were produced by a predecessor selector that resolved importer specs without extensions, so it behaved as changed-files-only. They are retained for history but not used for the gate.",
+		"The harness accepted --effort and --max-tokens but built a ReviewOptions object it never forwarded, so reviewConfluence ran with client defaults: reasoningEffort high (same as recorded) and maxTokens 16384 (half the recorded value). The largest completion in this run was 8873 tokens, so the cap never bound; the recorded commands and flags remain as executed. The forwarding bug is fixed in the runner after this run; the recorded settings are restated in 'effectiveApi'.",
+		"Repeats are not cherry-picked: every completed repeat is present, including failed challenges and invalid citations. Temperature is the API default (1) for every arm.",
+		"The corpus has two true positives and four controls. The plan's ambition was six true positives; candidates in the Hono checkout that pass the repo suite, merge cleanly, and break an invariant owned by an untouched file were surveyed and eliminated (method-override self-gating, secure-headers nonce covered by its own test, router/basePath/cookie parsing covered by direct tests). The gate uses the two validated cases."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high (client default)",
+		"maxTokens": 16384,
+		"maxCompletionTokensObserved": 8873
+	}
+}

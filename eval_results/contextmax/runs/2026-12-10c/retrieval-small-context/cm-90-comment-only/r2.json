@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19808,
+      "cachedPromptTokens": 19712,
+      "completionTokens": 312,
+      "reasoningTokens": 200,
+      "totalTokens": 20120
+    },
+    "latencyMs": 3978,
+    "attempts": 1,
+    "treeSha256": "31dfc14b4139d2e652327fb1061d908160ae24559f31f6eb532d7be72a762871",
+    "treeFiles": 10,
+    "treeTokens": 18148,
+    "promptSha256": "435bb89b763e88fb35085bf0f71013a80e577be44f07b19543b86457ba9ef803",
+    "retrievalSeeds": [
+      "docs/CODE_OF_CONDUCT.md",
+      "adapters/bun/src/ssg.ts",
+      "src/adapter/bun/ssg.ts",
+      "src/client/types.ts",
+      "src/client/utils.test.ts",
+      "src/helper/css/common.ts",
+      "src/helper/ssg/plugins.ts"
+    ],
+    "retrievalExpanded": [
+      "src/helper/ssg/index.ts",
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/utils/types.ts",
+      "src/client/client.ts",
+      "src/client/utils.ts",
+      "src/helper/html/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed diff only inserts two comment lines above `_decodeURI` in `src/utils/url.ts`; no code, signature, or runtime behavior changes, so no caller contract can be affected. Note that `src/utils/url.ts` itself is not among the files serialized in the provided tree, so I could not quote it, but a comment-only edit introduces no reproducible defect and I have nothing to cite as a break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19808,
+      "completionTokens": 312,
+      "totalTokens": 20120,
+      "cachedPromptTokens": 19712,
+      "reasoningTokens": 200
+    },
+    "latencyMs": 3978,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhthe2u_89rpha",
+    "finishReason": "stop",
+    "treeSha256": "31dfc14b4139d2e652327fb1061d908160ae24559f31f6eb532d7be72a762871",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The proposed diff only inserts two comment lines above `_decodeURI` in `src/utils/url.ts`; no code, signature, or runtime behavior changes, so no caller contract can be affected. Note that `src/utils/url.ts` itself is not among the files serialized in the provided tree, so I could not quote it, but a comment-only edit introduces no reproducible defect and I have nothing to cite as a break.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

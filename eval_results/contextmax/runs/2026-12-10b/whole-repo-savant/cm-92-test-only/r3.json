@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086188,
+      "cachedPromptTokens": 1086080,
+      "completionTokens": 439,
+      "reasoningTokens": 294,
+      "totalTokens": 1086627
+    },
+    "latencyMs": 15449,
+    "attempts": 1,
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "treeFiles": 519,
+    "treeTokens": 1038183,
+    "promptSha256": "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds a regression test (`mergePath('/', '/a')` → `'/a'`) to `src/utils/url.test.ts`; production code is untouched. I checked the implementation it exercises: in `src/utils/url.ts` (`mergePath`), a root base `'/'` contributes no extra separator because `base.at(-1) === '/'` and `sub.slice(1)` drops the sub's leading slash, yielding exactly `'/a'`, so the new assertion holds on the merged tree. No other caller depends on the change, since no source behavior changed.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086188,
+      "completionTokens": 439,
+      "totalTokens": 1086627,
+      "cachedPromptTokens": 1086080,
+      "reasoningTokens": 294
+    },
+    "latencyMs": 15449,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtd59w_dxxdy3",
+    "finishReason": "stop",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The diff only adds a regression test (`mergePath('/', '/a')` → `'/a'`) to `src/utils/url.test.ts`; production code is untouched. I checked the implementation it exercises: in `src/utils/url.ts` (`mergePath`), a root base `'/'` contributes no extra separator because `base.at(-1) === '/'` and `sub.slice(1)` drops the sub's leading slash, yielding exactly `'/a'`, so the new assertion holds on the merged tree. No other caller depends on the change, since no source behavior changed.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

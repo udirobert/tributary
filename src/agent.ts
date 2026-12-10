@@ -62,6 +62,7 @@ export interface TaskRecord {
 	repo?: string;
 	commit?: string;
 	gate?: unknown;
+	confluenceReview?: import("./merge").ConfluenceReviewEvidence;
 	resolution?: unknown;
 	triage?: unknown;
 	guard?: unknown;

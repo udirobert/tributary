@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19748,
+      "cachedPromptTokens": 0,
+      "completionTokens": 393,
+      "reasoningTokens": 276,
+      "totalTokens": 20141
+    },
+    "latencyMs": 8858,
+    "attempts": 1,
+    "treeSha256": "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30",
+    "treeFiles": 9,
+    "treeTokens": 18304,
+    "promptSha256": "63b63106309856a9266fbae2f03f3f7d6dfd1c5360aaa25d3de8fdc4ce035e21",
+    "retrievalSeeds": [
+      "benchmarks/http-server/benchmark.ts",
+      "src/helper/ssg/ssg.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      "adapters/bun/src/websocket.ts",
+      "src/adapter/bun/websocket.ts",
+      "src/client/fetch-result-please.ts",
+      "src/hono.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/utils.ts",
+      "src/hono.ts",
+      "src/types.ts",
+      "src/utils/concurrent.ts",
+      "src/utils/mime.ts",
+      "src/helper/ssg/middleware.ts",
+      "src/helper/ssg/plugins.ts",
+      "src/helper/ssg/utils.ts",
+      "adapters/bun/src/server.ts",
+      "src/helper/websocket/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only enriches the error message thrown by `_serialize` when a cookie name fails `validCookieNameRegEx`. No caller of `_serialize` or consumer of that error text exists in the repository tree (there is no cookie test or other module matching on 'Invalid cookie name'), so no unedited caller can break. The template interpolation of `name` is safe: it is a string parameter, and the throw path is only reached for names already rejected by the regex.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19748,
+      "completionTokens": 393,
+      "totalTokens": 20141,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 276
+    },
+    "latencyMs": 8858,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhti4bc_5jl787",
+    "finishReason": "stop",
+    "treeSha256": "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The change only enriches the error message thrown by `_serialize` when a cookie name fails `validCookieNameRegEx`. No caller of `_serialize` or consumer of that error text exists in the repository tree (there is no cookie test or other module matching on 'Invalid cookie name'), so no unedited caller can break. The template interpolation of `name` is safe: it is a string parameter, and the throw path is only reached for names already rejected by the regex.\",\"findings\":[]}"
+  },
+  "replays": []
+}

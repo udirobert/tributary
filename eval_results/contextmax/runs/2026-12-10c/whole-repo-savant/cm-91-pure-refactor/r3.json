@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086526,
+      "cachedPromptTokens": 1086464,
+      "completionTokens": 305,
+      "reasoningTokens": 220,
+      "totalTokens": 1086831
+    },
+    "latencyMs": 11216,
+    "attempts": 1,
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "Renames the local parameter of `_decodeURI` in `src/utils/url.ts` from `value` to `input`. The function is module-private and used only by `_getQueryParam`, which passes a positional string, so the rename cannot affect any caller. No concrete defect was found.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086526,
+      "completionTokens": 305,
+      "totalTokens": 1086831,
+      "cachedPromptTokens": 1086464,
+      "reasoningTokens": 220
+    },
+    "latencyMs": 11216,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtrl12_3erag8",
+    "finishReason": "stop",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"Renames the local parameter of `_decodeURI` in `src/utils/url.ts` from `value` to `input`. The function is module-private and used only by `_getQueryParam`, which passes a positional string, so the rename cannot affect any caller. No concrete defect was found.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

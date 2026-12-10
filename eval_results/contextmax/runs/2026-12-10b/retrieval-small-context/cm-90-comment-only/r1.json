@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4698,
+      "cachedPromptTokens": 0,
+      "completionTokens": 220,
+      "reasoningTokens": 58,
+      "totalTokens": 4918
+    },
+    "latencyMs": 2185,
+    "attempts": 1,
+    "treeSha256": "cf1e4f3543cf3de4822cc2ed1588bd43a5638b11aa968968434c191b6dd7c809",
+    "treeFiles": 1,
+    "treeTokens": 3606,
+    "promptSha256": "d052372653031a0457657a98364f63955e2718ad137afa004e576d6f9c315e2e"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed change to src/utils/url.ts only adds a three-line explanatory comment above the private `_decodeURI` helper (tree lines 240-242). No code, signature, or behavior changes: `_decodeURI` still normalizes '+' to space and delegates to `tryDecodeURIComponent`, and its callers inside `_getQueryParam` (value decoding at line 286, name decoding at line 315, value decoding at line 330) are untouched and continue to receive the same results. Because the diff introduces no new symbol or behavior, there is nothing outward to check that could break, and the deterministic gate confirms the suite passes on the merged candidate.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4698,
+      "completionTokens": 220,
+      "totalTokens": 4918,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 58
+    },
+    "latencyMs": 2185,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht2axu_k5ei0x",
+    "finishReason": "stop",
+    "treeSha256": "cf1e4f3543cf3de4822cc2ed1588bd43a5638b11aa968968434c191b6dd7c809",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The proposed change to src/utils/url.ts only adds a three-line explanatory comment above the private `_decodeURI` helper (tree lines 240-242). No code, signature, or behavior changes: `_decodeURI` still normalizes '+' to space and delegates to `tryDecodeURIComponent`, and its callers inside `_getQueryParam` (value decoding at line 286, name decoding at line 315, value decoding at line 330) are untouched and continue to receive the same results. Because the diff introduces no new symbol or behavior, there is nothing outward to check that could break, and the deterministic gate confirms the suite passes on the merged candidate.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

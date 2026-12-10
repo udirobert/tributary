@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086469,
+      "cachedPromptTokens": 0,
+      "completionTokens": 422,
+      "reasoningTokens": 285,
+      "totalTokens": 1086891
+    },
+    "latencyMs": 71894,
+    "attempts": 1,
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only behavioral change in `src/utils/cookie.ts` is the message of the error thrown by `_serialize()` for an invalid cookie name. The sole consumer of that message in the tree is `src/utils/cookie.test.ts`, which asserts with `toThrowError('Invalid cookie name')`; that matcher checks for a substring, so the extended message `Invalid cookie name: <name>` still satisfies it. No unedited caller depends on an exact message match, and the deterministic gate reports the suite passing on the merged candidate. No concrete break could be tied to this change.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086469,
+      "completionTokens": 422,
+      "totalTokens": 1086891,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 285
+    },
+    "latencyMs": 71894,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhttumh_vksb78",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\"findings\":[],\"summary\":\"The only behavioral change in `src/utils/cookie.ts` is the message of the error thrown by `_serialize()` for an invalid cookie name. The sole consumer of that message in the tree is `src/utils/cookie.test.ts`, which asserts with `toThrowError('Invalid cookie name')`; that matcher checks for a substring, so the extended message `Invalid cookie name: <name>` still satisfies it. No unedited caller depends on an exact message match, and the deterministic gate reports the suite passing on the merged candidate. No concrete break could be tied to this change.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

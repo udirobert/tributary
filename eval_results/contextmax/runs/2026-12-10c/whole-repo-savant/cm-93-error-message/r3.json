@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086469,
+      "cachedPromptTokens": 1086464,
+      "completionTokens": 906,
+      "reasoningTokens": 645,
+      "totalTokens": 1087375
+    },
+    "latencyMs": 24833,
+    "attempts": 1,
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only change is the message of the error thrown by `_serialize` in `src/utils/cookie.ts` when a cookie name fails `validCookieNameRegEx` (line 176 of the merged tree: `throw new Error(`Invalid cookie name: ${name}`)`). I traced every use of the changed behavior. `serialize`/`serializeSigned` are re-exported through `src/helper/cookie/index.ts` (`generateCookie`, `setCookie`, `generateSignedCookie`, `setSignedCookie`, `deleteCookie`) and consumed by the adapters and middleware, all of which call them with valid names and none of which inspect the error text. The only assertion on this message is in `src/utils/cookie.test.ts` lines 468-478, which uses `toThrowError('Invalid cookie name')`; a string matcher checks that the message contains the string, and `Invalid cookie name: bad;name` still contains it, so the test holds. No caller depends on the exact message, and no other behavior of the function changed, so I could not tie this change to a concrete break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086469,
+      "completionTokens": 906,
+      "totalTokens": 1087375,
+      "cachedPromptTokens": 1086464,
+      "reasoningTokens": 645
+    },
+    "latencyMs": 24833,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtve6g_skojn2",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The only change is the message of the error thrown by `_serialize` in `src/utils/cookie.ts` when a cookie name fails `validCookieNameRegEx` (line 176 of the merged tree: `throw new Error(`Invalid cookie name: ${name}`)`). I traced every use of the changed behavior. `serialize`/`serializeSigned` are re-exported through `src/helper/cookie/index.ts` (`generateCookie`, `setCookie`, `generateSignedCookie`, `setSignedCookie`, `deleteCookie`) and consumed by the adapters and middleware, all of which call them with valid names and none of which inspect the error text. The only assertion on this message is in `src/utils/cookie.test.ts` lines 468-478, which uses `toThrowError('Invalid cookie name')`; a string matcher checks that the message contains the string, and `Invalid cookie name: bad;name` still contains it, so the test holds. No caller depends on the exact message, and no other behavior of the function changed, so I could not tie this change to a concrete break.\"\n  ,\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

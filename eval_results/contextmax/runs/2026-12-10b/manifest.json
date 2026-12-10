@@ -1,0 +1,478 @@
+{
+  "generatedAt": "2026-12-10T17:38:57.768Z",
+  "run": "eval_results/contextmax/runs/2026-12-10b",
+  "tributary": {
+    "commit": "418f1c34ac7e0f76aa1c0178fa1f37916bdc050f",
+    "branch": "main",
+    "dirty": true,
+    "node": "v26.13.0",
+    "platform": "darwin/arm64"
+  },
+  "corpus": {
+    "path": "/tmp/hono-target",
+    "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+    "casesYamlSha256": "64527808d29482fed2be731d238b56acc9e28c8d20d55e1266d76a4c57334a27",
+    "challenges": {
+      "cm-01-literal-plus.mjs": "fabd21a093b6c3438e057c056dc1d228d0855761f2d3aacc7e982f556fd7ae2d",
+      "cm-02-jwt-exp-boundary.mjs": "7a50071833e91c689fa0d973ee328fac7bb424b3bc30e2ab8f89bc99b32829ec"
+    }
+  },
+  "invocation": {
+    "run": "2026-12-10b",
+    "note": "Frozen measured run after one prompt revision. The pilot run (2026-12-10) used a tree-first prompt and is kept unchanged for comparison; it is not mixed into these aggregates.",
+    "api": {
+      "provider": "SubQ Savant (OpenAI-compatible)",
+      "model": "subq-savant-1.4",
+      "temperature": "default (1)",
+      "freeWindow": "through 2026-12-13"
+    },
+    "corpus": {
+      "path": "/tmp/hono-target",
+      "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+      "cases": 6,
+      "truePositives": [
+        "cm-01-literal-plus",
+        "cm-02-jwt-exp-boundary"
+      ],
+      "controls": [
+        "cm-90-comment-only",
+        "cm-91-pure-refactor",
+        "cm-92-test-only",
+        "cm-93-error-message"
+      ]
+    },
+    "arms": {
+      "git-only": {
+        "repeats": 1,
+        "command": "npx tsx eval/contextmax/runner.ts --arm git-only --repeats 1 --out eval_results/contextmax/runs/2026-12-10b"
+      },
+      "deterministic-gate": {
+        "repeats": 1,
+        "command": "npx tsx eval/contextmax/runner.ts --arm deterministic-gate --repeats 1 --out eval_results/contextmax/runs/2026-12-10b"
+      },
+      "retrieval-small-context": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "retrieval": "changed files + direct importers, cap 7",
+        "command": "npx tsx eval/contextmax/runner.ts --arm retrieval-small-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10b"
+      },
+      "whole-repo-savant": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-savant --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10b"
+      },
+      "whole-repo-no-challenge": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-no-challenge --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10b"
+      }
+    },
+    "protocol": {
+      "detection": ">=2/3 repeats block for a true positive",
+      "falseBlock": "any control block",
+      "blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+    },
+    "disclosures": [
+      "The retrieval-small-context arm in this run executed a predecessor of the product-faithful selector: it seeded from the changed files and tried to add direct importers, but importer specs were resolved without file extensions, so the importer match never fired. The arm therefore behaved as changed-files-only, although the command below did not change. Run 2026-12-10c replaces it with a mirror of server/context-index.ts (top-7 goal-scored seeds, local-import expansion cap 10, 14k/file and 55k total).",
+      "The challenge-construction recipe (complete-expression slicing, textual assertions) was added to the system prompt after this run's process started; every row here uses the change-first prompt without that recipe. Run 2026-12-10c adds it.",
+      "Repeats were not cherry-picked: every repeat that completed is present, including failed challenges and invalid citations."
+    ],
+    "promptRevision": {
+      "reason": "Pilot run whole-repo detection was 1/3 on cm-01: one repetition returned the exact finding with zero citations, another judged the change clean. The prompt placed the 1M-token tree before the task and the schema allowed empty citation lists.",
+      "changes": [
+        "proposed change (intent/diff/claim map/gate evidence) now precedes the tree; a reminder closes the message",
+        "changed files derived from the diff are named in the intent block and the reminder",
+        "every finding must carry at least one citation (schema minItems 1)",
+        "rule 6: suspicion without a citation returns 'uncertain' rather than being dropped"
+      ],
+      "appliesTo": [
+        "retrieval-small-context",
+        "whole-repo-savant",
+        "whole-repo-no-challenge"
+      ]
+    }
+  },
+  "arms": {
+    "deterministic-gate": {
+      "models": [],
+      "promptSha256": [],
+      "treeSha256": [],
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-01-literal-plus",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-02-jwt-exp-boundary",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-90-comment-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-91-pure-refactor",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-92-test-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-93-error-message",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 0,
+      "reproducedChallenges": 0,
+      "totalTokens": 0
+    },
+    "git-only": {
+      "models": [],
+      "promptSha256": [],
+      "treeSha256": [],
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-01-literal-plus",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-02-jwt-exp-boundary",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-90-comment-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-91-pure-refactor",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-92-test-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-93-error-message",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 0,
+      "reproducedChallenges": 0,
+      "totalTokens": 0
+    },
+    "retrieval-small-context": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "037cfaf98aff6100960e4dfc3ddba83934ed8f32c2e2a23662a1459e90473453",
+        "ccc785bff510b22ba6e4652dfe9a05cf669662224c5116032d46cfd93e7ae675",
+        "d052372653031a0457657a98364f63955e2718ad137afa004e576d6f9c315e2e",
+        "537bd802c1455224bd84ab9afdcd07ce6b913b6cc9d4c4308680475cb2c80adc",
+        "9b225da73f670c0b705dfe1ac1f4e60faa25d5789b18baee0882fb260d31f004",
+        "8e356de4bd35ace99fca718ca8425ba2eb5b5b0154b4a6b80a8963d1162d7ada"
+      ],
+      "treeSha256": [
+        "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+        "ee5f105ebcd6280ca82f80b84e52a148ecc7aaeb0afbed0069bd22fca053122e",
+        "cf1e4f3543cf3de4822cc2ed1588bd43a5638b11aa968968434c191b6dd7c809",
+        "08933306bbf4b0964985ab32c2e7550ca09820a040246c025113082c49007d42",
+        "819e693b879934243d8e7bc56d31a7b69723a270b0f0854ca6ccd7d1463ec29a",
+        "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4"
+      ],
+      "treeFiles": 1,
+      "treeTokens": 3571,
+      "rows": 18,
+      "cases": [
+        {
+          "id": "cm-01-literal-plus",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 48298,
+          "totalTokens": 26203
+        },
+        {
+          "id": "cm-02-jwt-exp-boundary",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 3,
+          "detectionRate": 1,
+          "reproduced": 3,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 53745,
+          "totalTokens": 24372
+        },
+        {
+          "id": "cm-90-comment-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 1740,
+          "totalTokens": 14630
+        },
+        {
+          "id": "cm-91-pure-refactor",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 1973,
+          "totalTokens": 14702
+        },
+        {
+          "id": "cm-92-test-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 8243,
+          "totalTokens": 23747
+        },
+        {
+          "id": "cm-93-error-message",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 2063,
+          "totalTokens": 12880
+        }
+      ],
+      "detectedTruePositives": 1,
+      "falseBlocks": 0,
+      "reproducedChallenges": 3,
+      "totalTokens": 116534
+    },
+    "whole-repo-savant": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "547bbbdb7ae05226e92f3e494c2c370253eb0abdf01259d70323da8997b1e2a6",
+        "839a4e3dae02ed16b9230043d349a06c0664e24d9e234bed3878894000c7f202",
+        "296449ce7f17d5b1299237e0159797cd25c50c9065d99fcb9924708a783c4720",
+        "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32",
+        "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db",
+        "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+      ],
+      "treeSha256": [
+        "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+        "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+        "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+        "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+        "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+        "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0"
+      ],
+      "treeFiles": 519,
+      "treeTokens": 1038153,
+      "rows": 18,
+      "cases": [
+        {
+          "id": "cm-01-literal-plus",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 1,
+          "detectionRate": 0.3333333333333333,
+          "reproduced": 1,
+          "validCitationRuns": 2,
+          "medianLatencyMs": 190240,
+          "totalTokens": 3276814
+        },
+        {
+          "id": "cm-02-jwt-exp-boundary",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 3,
+          "detectionRate": 1,
+          "reproduced": 3,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 126218,
+          "totalTokens": 3276140
+        },
+        {
+          "id": "cm-90-comment-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 41438,
+          "totalTokens": 3259248
+        },
+        {
+          "id": "cm-91-pure-refactor",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 52570,
+          "totalTokens": 3259569
+        },
+        {
+          "id": "cm-92-test-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 74114,
+          "totalTokens": 3260292
+        },
+        {
+          "id": "cm-93-error-message",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 78162,
+          "totalTokens": 3262573
+        }
+      ],
+      "detectedTruePositives": 1,
+      "falseBlocks": 0,
+      "reproducedChallenges": 4,
+      "totalTokens": 19594636
+    }
+  }
+}

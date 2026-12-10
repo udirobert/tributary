@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086188,
+      "cachedPromptTokens": 0,
+      "completionTokens": 471,
+      "reasoningTokens": 297,
+      "totalTokens": 1086659
+    },
+    "latencyMs": 87416,
+    "attempts": 1,
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "treeFiles": 519,
+    "treeTokens": 1038183,
+    "promptSha256": "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds a test to `src/utils/url.test.ts` (`expect(mergePath('/', '/a')).toBe('/a')`) and leaves production code untouched. Tracing the changed symbol: `mergePath` is defined in `src/utils/url.ts` (lines 187-198) and with base `'/'` and sub `'/a'` produces exactly `'/a'` (leading-slash guard keeps the single slash, trailing-slash branch is skipped because `sub !== '/'`), so the new assertion holds on the merged tree. The same behavior is already covered by the existing `mergePath('/', '/api')` case in the same file, and no caller in the tree depends on any changed behavior. Nothing to block on.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086188,
+      "completionTokens": 471,
+      "totalTokens": 1086659,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 297
+    },
+    "latencyMs": 87416,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtb9i2_qm7pdj",
+    "finishReason": "stop",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "rawContent": "{\"findings\": [], \"summary\": \"The diff only adds a test to `src/utils/url.test.ts` (`expect(mergePath('/', '/a')).toBe('/a')`) and leaves production code untouched. Tracing the changed symbol: `mergePath` is defined in `src/utils/url.ts` (lines 187-198) and with base `'/'` and sub `'/a'` produces exactly `'/a'` (leading-slash guard keeps the single slash, trailing-slash branch is skipped because `sub !== '/'`), so the new assertion holds on the merged tree. The same behavior is already covered by the existing `mergePath('/', '/api')` case in the same file, and no caller in the tree depends on any changed behavior. Nothing to block on.\", \"verdict\": \"land\" }"
+  },
+  "replays": []
+}

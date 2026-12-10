@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086526,
+      "cachedPromptTokens": 15488,
+      "completionTokens": 430,
+      "reasoningTokens": 247,
+      "totalTokens": 1086956
+    },
+    "latencyMs": 92695,
+    "attempts": 1,
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter `value` to `input` inside `_decodeURI` in `src/utils/url.ts` (tree lines 240-246), updating every reference within that function body. Searching the whole tree, `_decodeURI` is a module-private helper whose only call sites are inside `_getQueryParam` (src/utils/url.ts lines 284 and 313), and both pass a positional string argument, so the parameter name is not observable to any caller. No exported API, type, or behavior changes, and no unedited caller can break. The merged tree text at the changed lines is consistent (`input.indexOf`, `input = input.replace`, `tryDecodeURIComponent(input)`), so the rename is complete with no leftover `value` reference in that function.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086526,
+      "completionTokens": 430,
+      "totalTokens": 1086956,
+      "cachedPromptTokens": 15488,
+      "reasoningTokens": 247
+    },
+    "latencyMs": 92695,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhu6mry_fogw0s",
+    "finishReason": "stop",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "rawContent": "{\"findings\":[],\"summary\":\"The diff only renames the local parameter `value` to `input` inside `_decodeURI` in `src/utils/url.ts` (tree lines 240-246), updating every reference within that function body. Searching the whole tree, `_decodeURI` is a module-private helper whose only call sites are inside `_getQueryParam` (src/utils/url.ts lines 284 and 313), and both pass a positional string argument, so the parameter name is not observable to any caller. No exported API, type, or behavior changes, and no unedited caller can break. The merged tree text at the changed lines is consistent (`input.indexOf`, `input = input.replace`, `tryDecodeURIComponent(input)`), so the rename is complete with no leftover `value` reference in that function.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

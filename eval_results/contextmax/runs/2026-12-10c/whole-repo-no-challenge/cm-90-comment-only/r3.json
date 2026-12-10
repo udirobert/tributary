@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086524,
+      "cachedPromptTokens": 1086464,
+      "completionTokens": 299,
+      "reasoningTokens": 158,
+      "totalTokens": 1086823
+    },
+    "latencyMs": 11501,
+    "attempts": 1,
+    "treeSha256": "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+    "treeFiles": 519,
+    "treeTokens": 1038187,
+    "promptSha256": "296449ce7f17d5b1299237e0159797cd25c50c9065d99fcb9924708a783c4720"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds a two-line comment above `_decodeURI` in `src/utils/url.ts` (lines 241-242 of the serialized tree). No symbol, export, default, or behavior changed, so no caller can be affected: `_decodeURI` is a module-private helper used by `_getQueryParam`, and its body (normalize '+' to space, then `tryDecodeURIComponent`) is untouched and matches the new comment. The deterministic gate reports the suite passing on the merged candidate. Nothing in the tree ties this change to a concrete break, so it should land.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086524,
+      "completionTokens": 299,
+      "totalTokens": 1086823,
+      "cachedPromptTokens": 1086464,
+      "reasoningTokens": 158
+    },
+    "latencyMs": 11501,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhu6cyv_m1m38y",
+    "finishReason": "stop",
+    "treeSha256": "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+    "rawContent": "{\"findings\":[],\"summary\":\"The diff only adds a two-line comment above `_decodeURI` in `src/utils/url.ts` (lines 241-242 of the serialized tree). No symbol, export, default, or behavior changed, so no caller can be affected: `_decodeURI` is a module-private helper used by `_getQueryParam`, and its body (normalize '+' to space, then `tryDecodeURIComponent`) is untouched and matches the new comment. The deterministic gate reports the suite passing on the merged candidate. Nothing in the tree ties this change to a concrete break, so it should land.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

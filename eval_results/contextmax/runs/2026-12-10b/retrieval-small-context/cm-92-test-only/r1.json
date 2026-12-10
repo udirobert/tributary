@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 7241,
+      "cachedPromptTokens": 512,
+      "completionTokens": 1261,
+      "reasoningTokens": 1147,
+      "totalTokens": 8502
+    },
+    "latencyMs": 27186,
+    "attempts": 1,
+    "treeSha256": "819e693b879934243d8e7bc56d31a7b69723a270b0f0854ca6ccd7d1463ec29a",
+    "treeFiles": 1,
+    "treeTokens": 6048,
+    "promptSha256": "9b225da73f670c0b705dfe1ac1f4e60faa25d5789b18baee0882fb260d31f004"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds a regression test to src/utils/url.test.ts; production code is untouched. The new assertion (mergePath('/', '/a') === '/a') exercises the same behavior already pinned by existing tests in the same describe block (mergePath('/', 'book') === '/book' at line 285 and mergePath('/', '/book') === '/book' at line 288), so it cannot introduce a caller break. No defect found.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 7241,
+      "completionTokens": 1261,
+      "totalTokens": 8502,
+      "cachedPromptTokens": 512,
+      "reasoningTokens": 1147
+    },
+    "latencyMs": 27186,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht2k61_04ku31",
+    "finishReason": "stop",
+    "treeSha256": "819e693b879934243d8e7bc56d31a7b69723a270b0f0854ca6ccd7d1463ec29a",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The diff only adds a regression test to src/utils/url.test.ts; production code is untouched. The new assertion (mergePath('/', '/a') === '/a') exercises the same behavior already pinned by existing tests in the same describe block (mergePath('/', 'book') === '/book' at line 285 and mergePath('/', '/book') === '/book' at line 288), so it cannot introduce a caller break. No defect found.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

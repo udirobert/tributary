@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4671,
+      "cachedPromptTokens": 0,
+      "completionTokens": 2003,
+      "reasoningTokens": 1932,
+      "totalTokens": 6674
+    },
+    "latencyMs": 35913,
+    "attempts": 1,
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "treeFiles": 1,
+    "treeTokens": 3571,
+    "promptSha256": "037cfaf98aff6100960e4dfc3ddba83934ed8f32c2e2a23662a1459e90473453"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only in-tree use of `tryDecodeURIComponent` is `_decodeURI`, which already replaces `+` with a space before calling it. The change therefore does not alter query-param decoding behavior in this repository, and no unedited caller is broken.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4671,
+      "completionTokens": 2003,
+      "totalTokens": 6674,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 1932
+    },
+    "latencyMs": 35913,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsyezx_lvxao8",
+    "finishReason": "stop",
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The only in-tree use of `tryDecodeURIComponent` is `_decodeURI`, which already replaces `+` with a space before calling it. The change therefore does not alter query-param decoding behavior in this repository, and no unedited caller is broken.\",\"findings\":[]}"
+  },
+  "replays": []
+}

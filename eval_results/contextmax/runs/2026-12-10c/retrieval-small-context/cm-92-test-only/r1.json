@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 21046,
+      "cachedPromptTokens": 0,
+      "completionTokens": 3440,
+      "reasoningTokens": 3318,
+      "totalTokens": 24486
+    },
+    "latencyMs": 19685,
+    "attempts": 1,
+    "treeSha256": "a6dc09d2bde583d0aa23a8c2a269b198bafe85d16f566236a22ee66f9f471a3c",
+    "treeFiles": 9,
+    "treeTokens": 18419,
+    "promptSha256": "b6f856de3633351af6cae9bfa8cab0c7dc4f8b1056c5689669883582c19eaaba",
+    "retrievalSeeds": [
+      "src/utils/ipaddr.test.ts",
+      "runtime-tests/deno/.vscode/settings.json",
+      "src/utils/encode.test.ts",
+      "src/types.test.ts",
+      "src/utils/ipaddr.ts",
+      "adapters/aws-lambda/src/conninfo.test.ts",
+      "adapters/aws-lambda/src/handler.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/encode.ts",
+      "src/client/index.ts",
+      "src/context.ts",
+      "src/helper/factory/index.ts",
+      "src/helper/testing/index.ts",
+      "src/hono.ts",
+      "src/middleware/powered-by/index.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/utils/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "Test-only change: it adds one regression test for mergePath and does not touch any production module, so no unedited caller can break. The deterministic gate reports the suite passes on the merged candidate, which covers the new assertion. Note: src/utils/url.test.ts (and src/utils/url.ts) is not present in the serialized tree I was given, so I could not read the exact test body or the mergePath implementation; I found no concrete defect I could tie to the change and cite from the tree.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 21046,
+      "completionTokens": 3440,
+      "totalTokens": 24486,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 3318
+    },
+    "latencyMs": 19685,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhthoza_r5oinf",
+    "finishReason": "stop",
+    "treeSha256": "a6dc09d2bde583d0aa23a8c2a269b198bafe85d16f566236a22ee66f9f471a3c",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"Test-only change: it adds one regression test for mergePath and does not touch any production module, so no unedited caller can break. The deterministic gate reports the suite passes on the merged candidate, which covers the new assertion. Note: src/utils/url.test.ts (and src/utils/url.ts) is not present in the serialized tree I was given, so I could not read the exact test body or the mergePath implementation; I found no concrete defect I could tie to the change and cite from the tree.\",\"findings\":[]}"
+  },
+  "replays": []
+}

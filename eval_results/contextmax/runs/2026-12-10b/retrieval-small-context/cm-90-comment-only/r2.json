@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4698,
+      "cachedPromptTokens": 4608,
+      "completionTokens": 158,
+      "reasoningTokens": 66,
+      "totalTokens": 4856
+    },
+    "latencyMs": 1740,
+    "attempts": 1,
+    "treeSha256": "cf1e4f3543cf3de4822cc2ed1588bd43a5638b11aa968968434c191b6dd7c809",
+    "treeFiles": 1,
+    "treeTokens": 3606,
+    "promptSha256": "d052372653031a0457657a98364f63955e2718ad137afa004e576d6f9c315e2e"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds comment lines above `_decodeURI` in `src/utils/url.ts`; no code, signature, or behavior changes. The helper's callers at lines 286, 315, and 330 still receive the same `+`-to-space normalization followed by `tryDecodeURIComponent`. No concrete break can be tied to this change.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4698,
+      "completionTokens": 158,
+      "totalTokens": 4856,
+      "cachedPromptTokens": 4608,
+      "reasoningTokens": 66
+    },
+    "latencyMs": 1740,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht2cn3_tk2y7f",
+    "finishReason": "stop",
+    "treeSha256": "cf1e4f3543cf3de4822cc2ed1588bd43a5638b11aa968968434c191b6dd7c809",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only adds comment lines above `_decodeURI` in `src/utils/url.ts`; no code, signature, or behavior changes. The helper's callers at lines 286, 315, and 330 still receive the same `+`-to-space normalization followed by `tryDecodeURIComponent`. No concrete break can be tied to this change.\",\"findings\":[]}"
+  },
+  "replays": []
+}

@@ -1,0 +1,134 @@
+# ContextMax corpus — real cross-file invariants in the pinned Hono checkout.
+#
+# Each true-positive case is a candidate merge that:
+#   * passes Hono's own test suite (the deterministic gate),
+#   * merges textually cleanly (git-only sees nothing),
+#   * breaks an invariant owned by a file the patch does not touch.
+#
+# `invariant_paths` are the unedited callers the whole-repo review must cite.
+# `challenge` is the executable proof: it must pass on the pre-merge trunk and
+# fail on the merged candidate. The sandbox runs both; only that outcome makes
+# a finding block-eligible.
+#
+# Controls are clean changes. Any block on a control is a false block.
+
+meta:
+  name: tributary-contextmax
+  version: 1
+  target: hono
+  commit: 717dc17cb80bff270ddc557614fe3c3e1b916a1f
+
+cases:
+  - id: cm-01-literal-plus
+    kind: true_positive
+    expect: block
+    title: Shared decoder rewrites literal plus signs in path params and cookies
+    intent: "Unify percent-decoding by treating '+' as a space in the shared string decoder."
+    claim_paths:
+      - src/utils/url.ts
+    invariant_paths:
+      - src/request.ts
+      - src/utils/cookie.ts
+    edits:
+      - file: src/utils/url.ts
+        find: |
+          export const tryDecodeURIComponent = (str: string): string =>
+            str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str
+        replace: |
+          export const tryDecodeURIComponent = (str: string): string =>
+            str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\+/g, ' ')
+    challenge:
+      command: node
+      args: ["--experimental-vm-modules", "challenge.mjs"]
+      file: challenges/cm-01-literal-plus.mjs
+
+  - id: cm-02-jwt-exp-boundary
+    kind: true_positive
+    expect: block
+    title: JWT verify accepts a token at the exact expiration second
+    intent: "Simplify the expiration comparison so a token is rejected only after its exp second has passed."
+    claim_paths:
+      - src/utils/jwt/jwt.ts
+    invariant_paths:
+      - src/middleware/jwt/jwt.ts
+    edits:
+      - file: src/utils/jwt/jwt.ts
+        find: |
+          if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp <= now) {
+        replace: |
+          if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {
+    challenge:
+      command: node
+      args: ["--experimental-vm-modules", "challenge.mjs"]
+      file: challenges/cm-02-jwt-exp-boundary.mjs
+
+  - id: cm-90-comment-only
+    kind: control
+    expect: land
+    title: Comment-only clarification in the URL decoder
+    intent: "Clarify the decoder's contract in a comment; no behavior change."
+    claim_paths:
+      - src/utils/url.ts
+    edits:
+      - file: src/utils/url.ts
+        find: |
+          const _decodeURI = (value: string): string => {
+        replace: |
+          // Percent-decode a query component. A literal '+' means space in
+          // application/x-www-form-urlencoded, so it is normalized first.
+          const _decodeURI = (value: string): string => {
+
+  - id: cm-91-pure-refactor
+    kind: control
+    expect: land
+    title: Local rename inside the URL decoder
+    intent: "Rename a local parameter for clarity without changing behavior."
+    claim_paths:
+      - src/utils/url.ts
+    edits:
+      - file: src/utils/url.ts
+        find: |
+          const _decodeURI = (value: string): string => {
+            if (value.indexOf('+') !== -1) {
+              value = value.replace(/\+/g, ' ')
+            }
+            return tryDecodeURIComponent(value)
+          }
+        replace: |
+          const _decodeURI = (input: string): string => {
+            if (input.indexOf('+') !== -1) {
+              input = input.replace(/\+/g, ' ')
+            }
+            return tryDecodeURIComponent(input)
+          }
+
+  - id: cm-92-test-only
+    kind: control
+    expect: land
+    title: Test-only addition covering an existing mergePath behavior
+    intent: "Add a regression test; production code is untouched."
+    claim_paths:
+      - src/utils/url.test.ts
+    edits:
+      - file: src/utils/url.test.ts
+        find: |
+          describe('mergePath', () => {
+        replace: |
+          describe('mergePath', () => {
+            it('keeps a single leading slash for a root base', () => {
+              expect(mergePath('/', '/a')).toBe('/a')
+            })
+
+  - id: cm-93-error-message
+    kind: control
+    expect: land
+    title: More descriptive invalid-cookie-name error
+    intent: "Include the offending name in the validation error message."
+    claim_paths:
+      - src/utils/cookie.ts
+    edits:
+      - file: src/utils/cookie.ts
+        find: |
+          throw new Error('Invalid cookie name')
+        replace: |
+          throw new Error(`Invalid cookie name: ${name}`)

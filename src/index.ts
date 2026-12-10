@@ -52,6 +52,12 @@ export interface Env {
 	 * wrangler, where the in-process gates run as before.
 	 */
 	SANDBOX_GATE?: import("./merge").SandboxGate;
+	/**
+	 * Whole-repository review (Node runtime, server/confluence-gate.ts).
+	 * Advisory evidence attached to the task; blocks only a reproduced
+	 * challenge under enforce-validated mode.
+	 */
+	CONFLUENCE_REVIEW?: import("./merge").MergeReview;
 	/** Optional large-repository planner context selector (Node runtime). */
 	CONTEXT_RETRIEVER?: {
 		select(
@@ -104,6 +110,7 @@ export interface Env {
 			rerankModel?: string;
 		};
 		approval?: { required: boolean };
+		review?: { mode: string; model?: string };
 		triage?: { strategy: string; model?: string };
 		guard?: { strategy: string; model?: string };
 		actionGuard?: { strategy: string; model?: string };
@@ -370,6 +377,7 @@ export class ClaimRegistry extends DurableObject {
 			"triage",
 			"guard",
 			"action_guard",
+			"confluence_review",
 		]) {
 			try {
 				this.sql.exec(`ALTER TABLE tasks ADD COLUMN ${col} TEXT`);
@@ -800,6 +808,7 @@ export class ClaimRegistry extends DurableObject {
 			triage: json(row.triage),
 			guard: json(row.guard),
 			actionGuard: json(row.action_guard),
+			confluenceReview: json(row.confluence_review),
 			reason: (row.reason as string) ?? undefined,
 			history: json(row.history),
 			createdAt: row.created_at as number,
@@ -850,7 +859,7 @@ export class ClaimRegistry extends DurableObject {
 			];
 		}
 		this.sql.exec(
-			"UPDATE tasks SET status = ?, footprint = ?, plan = ?, edits = ?, before = ?, repo = ?, commit_hash = ?, gate = ?, resolution = ?, approval = ?, triage = ?, guard = ?, action_guard = ?, reason = ?, history = ?, updated_at = ? WHERE id = ?",
+			"UPDATE tasks SET status = ?, footprint = ?, plan = ?, edits = ?, before = ?, repo = ?, commit_hash = ?, gate = ?, resolution = ?, approval = ?, triage = ?, guard = ?, action_guard = ?, confluence_review = ?, reason = ?, history = ?, updated_at = ? WHERE id = ?",
 			next.status,
 			JSON.stringify(next.footprint),
 			next.plan ? JSON.stringify(next.plan) : null,
@@ -864,6 +873,7 @@ export class ClaimRegistry extends DurableObject {
 			next.triage ? JSON.stringify(next.triage) : null,
 			next.guard ? JSON.stringify(next.guard) : null,
 			next.actionGuard ? JSON.stringify(next.actionGuard) : null,
+			next.confluenceReview ? JSON.stringify(next.confluenceReview) : null,
 			next.reason ?? null,
 			next.history ? JSON.stringify(next.history) : null,
 			next.updatedAt,
@@ -1443,6 +1453,12 @@ export default {
 					: ["spike.txt"];
 			const violations = outOfFootprint(changed, declared);
 
+			// The task's goal is the stated intent the whole-repo review sees.
+			const record = task.taskId
+				? ((await stub.getTask(task.taskId).catch(() => null)) as
+						import("./agent").TaskRecord | null)
+				: null;
+
 			if (violations.length > 0) {
 				console.log(
 					`[Confluence] ❌ Footprint violation from ${task.agentId}: ` +
@@ -1486,6 +1502,12 @@ export default {
 						},
 						resolutions: task.resolutions,
 						gate: env.SANDBOX_GATE,
+						review: env.CONFLUENCE_REVIEW,
+						reviewInput: {
+							intent: record?.goal ?? "",
+							claimMap: declared.join(", "),
+							label: task.agentId,
+						},
 						context: {
 							agentId: task.agentId,
 							footprint: task.files,
@@ -1508,6 +1530,12 @@ export default {
 						task: task.taskRepo,
 						resolutions: task.resolutions,
 						gate: env.SANDBOX_GATE,
+						review: env.CONFLUENCE_REVIEW,
+						reviewInput: {
+							intent: record?.goal ?? "",
+							claimMap: declared.join(", "),
+							label: task.agentId,
+						},
 						context: {
 							agentId: task.agentId,
 							footprint: task.files,
@@ -1543,6 +1571,7 @@ export default {
 						repo: task.taskRepo,
 						commit: outcome.status === "merged" ? outcome.commit : undefined,
 						gate: outcome.gate,
+						confluenceReview: outcome.review,
 					});
 				}
 			} else {
@@ -1565,6 +1594,7 @@ export default {
 						status: "resolving",
 						reason,
 						gate: "gate" in outcome ? outcome.gate : undefined,
+						confluenceReview: "review" in outcome ? outcome.review : undefined,
 					});
 				}
 				const resolution = await resolveConflict(

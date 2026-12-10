@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19748,
+      "cachedPromptTokens": 19712,
+      "completionTokens": 872,
+      "reasoningTokens": 685,
+      "totalTokens": 20620
+    },
+    "latencyMs": 15449,
+    "attempts": 1,
+    "treeSha256": "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30",
+    "treeFiles": 9,
+    "treeTokens": 18304,
+    "promptSha256": "63b63106309856a9266fbae2f03f3f7d6dfd1c5360aaa25d3de8fdc4ce035e21",
+    "retrievalSeeds": [
+      "benchmarks/http-server/benchmark.ts",
+      "src/helper/ssg/ssg.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      "adapters/bun/src/websocket.ts",
+      "src/adapter/bun/websocket.ts",
+      "src/client/fetch-result-please.ts",
+      "src/hono.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/utils.ts",
+      "src/hono.ts",
+      "src/types.ts",
+      "src/utils/concurrent.ts",
+      "src/utils/mime.ts",
+      "src/helper/ssg/middleware.ts",
+      "src/helper/ssg/plugins.ts",
+      "src/helper/ssg/utils.ts",
+      "adapters/bun/src/server.ts",
+      "src/helper/websocket/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only enriches an error message in `_serialize` (`Invalid cookie name` -> `Invalid cookie name: ${name}`) in `src/utils/cookie.ts`. I searched the serialized tree for consumers of the cookie serialization helper or of the exact message string and found none: no file in the tree imports from `src/utils/cookie`, and no code matches on the `Invalid cookie name` text. The change does not alter control flow, return values, or any exported signature, so no unedited caller can break. One limitation: the changed file `src/utils/cookie.ts` itself (and its tests) is not part of the serialized tree, so I could not read the merged text of the modified line directly; my check covers all callers present in the tree.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19748,
+      "completionTokens": 872,
+      "totalTokens": 20620,
+      "cachedPromptTokens": 19712,
+      "reasoningTokens": 685
+    },
+    "latencyMs": 15449,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhti7m6_tvkr18",
+    "finishReason": "stop",
+    "treeSha256": "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The diff only enriches an error message in `_serialize` (`Invalid cookie name` -> `Invalid cookie name: ${name}`) in `src/utils/cookie.ts`. I searched the serialized tree for consumers of the cookie serialization helper or of the exact message string and found none: no file in the tree imports from `src/utils/cookie`, and no code matches on the `Invalid cookie name` text. The change does not alter control flow, return values, or any exported signature, so no unedited caller can break. One limitation: the changed file `src/utils/cookie.ts` itself (and its tests) is not part of the serialized tree, so I could not read the merged text of the modified line directly; my check covers all callers present in the tree.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

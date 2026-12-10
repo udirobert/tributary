@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 21046,
+      "cachedPromptTokens": 20992,
+      "completionTokens": 1844,
+      "reasoningTokens": 1676,
+      "totalTokens": 22890
+    },
+    "latencyMs": 11034,
+    "attempts": 1,
+    "treeSha256": "a6dc09d2bde583d0aa23a8c2a269b198bafe85d16f566236a22ee66f9f471a3c",
+    "treeFiles": 9,
+    "treeTokens": 18419,
+    "promptSha256": "b6f856de3633351af6cae9bfa8cab0c7dc4f8b1056c5689669883582c19eaaba",
+    "retrievalSeeds": [
+      "src/utils/ipaddr.test.ts",
+      "runtime-tests/deno/.vscode/settings.json",
+      "src/utils/encode.test.ts",
+      "src/types.test.ts",
+      "src/utils/ipaddr.ts",
+      "adapters/aws-lambda/src/conninfo.test.ts",
+      "adapters/aws-lambda/src/handler.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/encode.ts",
+      "src/client/index.ts",
+      "src/context.ts",
+      "src/helper/factory/index.ts",
+      "src/helper/testing/index.ts",
+      "src/hono.ts",
+      "src/middleware/powered-by/index.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/utils/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed change only adds a regression test to src/utils/url.test.ts; it does not modify production code or any exported symbol, so no caller in the tree can be broken by it. I checked the serialized tree for uses of mergePath and found none outside the test file (the only files present are unrelated modules and tests). I could not read src/utils/url.ts or src/utils/url.test.ts themselves because neither appears in the serialized tree, so I could not independently confirm the new assertion mergePath('/', '/a') === '/a' against the implementation; however, the deterministic gate reports the suite passes on the merged candidate and there is no concrete, reproducible break I can tie to this diff.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 21046,
+      "completionTokens": 1844,
+      "totalTokens": 22890,
+      "cachedPromptTokens": 20992,
+      "reasoningTokens": 1676
+    },
+    "latencyMs": 11034,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhthz39_f1dg9j",
+    "finishReason": "stop",
+    "treeSha256": "a6dc09d2bde583d0aa23a8c2a269b198bafe85d16f566236a22ee66f9f471a3c",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The proposed change only adds a regression test to src/utils/url.test.ts; it does not modify production code or any exported symbol, so no caller in the tree can be broken by it. I checked the serialized tree for uses of mergePath and found none outside the test file (the only files present are unrelated modules and tests). I could not read src/utils/url.ts or src/utils/url.test.ts themselves because neither appears in the serialized tree, so I could not independently confirm the new assertion mergePath('/', '/a') === '/a' against the implementation; however, the deterministic gate reports the suite passes on the merged candidate and there is no concrete, reproducible break I can tie to this diff.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

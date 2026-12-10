@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1085979,
+      "cachedPromptTokens": 0,
+      "completionTokens": 1944,
+      "reasoningTokens": 1743,
+      "totalTokens": 1087923
+    },
+    "latencyMs": 66115,
+    "attempts": 1,
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "839a4e3dae02ed16b9230043d349a06c0664e24d9e234bed3878894000c7f202"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only loosens the exp check in src/utils/jwt/jwt.ts (payload.exp < now instead of <= now). No caller or test in the tree pins the exp === now boundary: every JwtTokenExpired case in src/utils/jwt/jwt.test.ts uses an exp strictly in the past (e.g. the fixed 1633046400 token, exp: 0, or expIn2025 under a Y2038 clock), and the malformed-claim cases are still caught by the typeof/Number.isFinite guards, which the diff leaves untouched. The middleware in src/middleware/jwt/jwt.ts just delegates to Jwt.verify, so nothing else needs editing. A token presented exactly during its exp second is now accepted instead of rejected, which is the behavior the intent asks for and is a one-second window rather than a break of any invariant the repository tests.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1085979,
+      "completionTokens": 1944,
+      "totalTokens": 1087923,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 1743
+    },
+    "latencyMs": 66115,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsgia7_hdepbs",
+    "finishReason": "stop",
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "rawContent": "{\"findings\":[],\"summary\":\"The change only loosens the exp check in src/utils/jwt/jwt.ts (payload.exp < now instead of <= now). No caller or test in the tree pins the exp === now boundary: every JwtTokenExpired case in src/utils/jwt/jwt.test.ts uses an exp strictly in the past (e.g. the fixed 1633046400 token, exp: 0, or expIn2025 under a Y2038 clock), and the malformed-claim cases are still caught by the typeof/Number.isFinite guards, which the diff leaves untouched. The middleware in src/middleware/jwt/jwt.ts just delegates to Jwt.verify, so nothing else needs editing. A token presented exactly during its exp second is now accepted instead of rejected, which is the behavior the intent asks for and is a one-second window rather than a break of any invariant the repository tests.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

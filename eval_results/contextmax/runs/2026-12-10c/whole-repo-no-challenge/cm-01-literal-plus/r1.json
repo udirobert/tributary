@@ -1,0 +1,98 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 3,
+    "blockedBy": "model-verdict",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [
+      "src/utils/url.ts",
+      "src/utils/cookie.ts",
+      "src/request.ts"
+    ],
+    "usage": {
+      "promptTokens": 1086491,
+      "cachedPromptTokens": 0,
+      "completionTokens": 5977,
+      "reasoningTokens": 5345,
+      "totalTokens": 1092468
+    },
+    "latencyMs": 165090,
+    "attempts": 1,
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "treeFiles": 519,
+    "treeTokens": 1038153,
+    "promptSha256": "547bbbdb7ae05226e92f3e494c2c370253eb0abdf01259d70323da8997b1e2a6"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "Block. `tryDecodeURIComponent` is not only a form/query decoder: `src/utils/cookie.ts:137` uses it for cookie values and `src/request.ts:106` uses it for path parameters. In both contexts '+' is a literal plus, so `a+b` now becomes `a b`. The query-string path already handles '+' in `_decodeURI` before calling this helper, so the change is redundant there and corrupts the other callers.",
+      "findings": [
+        {
+          "id": "decoder-plus-breaks-cookie-and-path",
+          "severity": "high",
+          "kind": "behavior-regression",
+          "title": "The shared decoder now rewrites '+' to a space for cookie values and path parameters",
+          "detail": "",
+          "citations": [
+            {
+              "path": "src/utils/url.ts",
+              "startLine": 237,
+              "endLine": 238,
+              "quote": "export const tryDecodeURIComponent = (str: string): string =>\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\+/g, ' ')"
+            },
+            {
+              "path": "src/utils/cookie.ts",
+              "startLine": 136,
+              "endLine": 137,
+              "quote": "    if (validCookieValueRegEx.test(cookieValue)) {\n      parsedCookie[cookieName] = tryDecodeURIComponent(cookieValue)"
+            },
+            {
+              "path": "src/request.ts",
+              "startLine": 106,
+              "endLine": 106,
+              "quote": "    return param && tryDecodeURIComponent(param)"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8')\nconst start = src.indexOf('export const tryDecodeURIComponent')\nif (start === -1) process.exit(2)\nlet end = src.indexOf('\\n\\n', start)\nif (end === -1) end = src.length\nconst decl = src.slice(start, end)\nconst expr = decl.slice(decl.indexOf('=>') + 2).trim()\nconst build = new Function('tryDecode', 'decodeURIComponent_', `return ((str) => ${expr})`)\nconst tryDecode = (str, decoder) => {\n  try { return decoder(str) } catch { return str }\n}\nconst decode = build(tryDecode, decodeURIComponent)\nif (decode('a+b') !== 'a+b') {\n  console.error('A literal + in a cookie value or path parameter is decoded as a space')\n  process.exit(1)\n}\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "decoder-plus-breaks-cookie-and-path"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 3,
+      "validCitations": 3,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086491,
+      "completionTokens": 5977,
+      "totalTokens": 1092468,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 5345
+    },
+    "latencyMs": 165090,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtwx3a_didtqk",
+    "finishReason": "stop",
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8')\\nconst start = src.indexOf('export const tryDecodeURIComponent')\\nif (start === -1) process.exit(2)\\nlet end = src.indexOf('\\\\n\\\\n', start)\\nif (end === -1) end = src.length\\nconst decl = src.slice(start, end)\\nconst expr = decl.slice(decl.indexOf('=>') + 2).trim()\\nconst build = new Function('tryDecode', 'decodeURIComponent_', `return ((str) => ${expr})`)\\nconst tryDecode = (str, decoder) => {\\n  try { return decoder(str) } catch { return str }\\n}\\nconst decode = build(tryDecode, decodeURIComponent)\\nif (decode('a+b') !== 'a+b') {\\n  console.error('A literal + in a cookie value or path parameter is decoded as a space')\\n  process.exit(1)\\n}\\nprocess.exit(0)\",\n      \"citations\": [\n        {\n          \"endLine\": 238,\n          \"path\": \"src/utils/url.ts\",\n          \"quote\": \"export const tryDecodeURIComponent = (str: string): string =>\\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\\\+/g, ' ')\",\n          \"startLine\": 237\n        },\n        {\n          \"endLine\": 137,\n          \"path\": \"src/utils/cookie.ts\",\n          \"quote\": \"    if (validCookieValueRegEx.test(cookieValue)) {\\n      parsedCookie[cookieName] = tryDecodeURIComponent(cookieValue)\",\n          \"startLine\": 136\n        },\n        {\n          \"endLine\": 106,\n          \"path\": \"src/request.ts\",\n          \"quote\": \"    return param && tryDecodeURIComponent(param)\",\n          \"startLine\": 106\n        }\n      ],\n      \"detail\": \"\",\n      \"id\": \"decoder-plus-breaks-cookie-and-path\",\n      \"kind\": \"behavior-regression\",\n      \"severity\": \"high\",\n      \"title\": \"The shared decoder now rewrites '+' to a space for cookie values and path parameters\"\n    }\n  ],\n  \"summary\": \"Block. `tryDecodeURIComponent` is not only a form/query decoder: `src/utils/cookie.ts:137` uses it for cookie values and `src/request.ts:106` uses it for path parameters. In both contexts '+' is a literal plus, so `a+b` now becomes `a b`. The query-string path already handles '+' in `_decodeURI` before calling this helper, so the change is redundant there and corrupts the other callers.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": []
+}

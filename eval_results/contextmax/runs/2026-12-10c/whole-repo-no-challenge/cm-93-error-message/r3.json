@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086469,
+      "cachedPromptTokens": 1086464,
+      "completionTokens": 521,
+      "reasoningTokens": 364,
+      "totalTokens": 1086990
+    },
+    "latencyMs": 19093,
+    "attempts": 1,
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only changes the text of the Error thrown by `_serialize` in `src/utils/cookie.ts` when a cookie name fails `validCookieNameRegEx`. The only consumers of that message in the tree are the assertions in `src/utils/cookie.test.ts` (`toThrowError('Invalid cookie name')` for `legit\\r\\nX-Injected: evil`, `bad;name`, `bad=name`), which match on a substring of the message and therefore still pass with the appended `: ${name}`. No code parses the message, and the throw happens before any header is written, so no caller behavior changes. No concrete break found.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086469,
+      "completionTokens": 521,
+      "totalTokens": 1086990,
+      "cachedPromptTokens": 1086464,
+      "reasoningTokens": 364
+    },
+    "latencyMs": 19093,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhubyfk_1hff6i",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\"findings\":[],\"summary\":\"The diff only changes the text of the Error thrown by `_serialize` in `src/utils/cookie.ts` when a cookie name fails `validCookieNameRegEx`. The only consumers of that message in the tree are the assertions in `src/utils/cookie.test.ts` (`toThrowError('Invalid cookie name')` for `legit\\\\r\\\\nX-Injected: evil`, `bad;name`, `bad=name`), which match on a substring of the message and therefore still pass with the appended `: ${name}`. No code parses the message, and the throw happens before any header is written, so no caller behavior changes. No concrete break found.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

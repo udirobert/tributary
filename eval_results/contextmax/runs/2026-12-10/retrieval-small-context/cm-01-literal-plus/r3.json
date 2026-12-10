@@ -1,0 +1,105 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/url.ts"
+    ],
+    "usage": {
+      "promptTokens": 4491,
+      "cachedPromptTokens": 0,
+      "completionTokens": 7652,
+      "reasoningTokens": 7112,
+      "totalTokens": 12143
+    },
+    "latencyMs": 156888,
+    "attempts": 1,
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "treeFiles": 1,
+    "treeTokens": 3571,
+    "promptSha256": "037cfaf98aff6100960e4dfc3ddba83934ed8f32c2e2a23662a1459e90473453"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The new branch converts '+' to a space only when the input contains no '%', so plus handling now depends on the presence of an unrelated percent escape. That is not unified decoding and changes the exported decoder inconsistently.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "kind": "behavioral-regression",
+          "title": "'+' is decoded as space only when the string has no percent escape",
+          "detail": "In the merged tree, `tryDecodeURIComponent('a+b')` returns `'a b'`, but `tryDecodeURIComponent('a+b%20')` returns `'a+b '`: the same '+' is treated differently because a percent escape is present. The base implementation preserved '+' consistently in both cases. The attached challenge extracts the merged expression and verifies that appending `%20` appends a space without changing how an existing '+' is decoded; it exits 1 on the merged tree and 0 on the base.",
+          "citations": [
+            {
+              "path": "src/utils/url.ts",
+              "startLine": 237,
+              "endLine": 238,
+              "quote": "  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\+/g, ' ')"
+            }
+          ],
+          "challenge": "const fs = require('fs');\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8');\nconst match = src.match(/export const tryDecodeURIComponent = \\(str: string\\): string =>\\s*([^\\n]+)/);\nif (!match) {\n  console.error('could not extract tryDecodeURIComponent');\n  process.exit(2);\n}\nconst fn = new Function(\n  'tryDecode',\n  'decodeURIComponent_',\n  `return (str) => (${match[1].trim()});`\n)(\n  (value, decoder) => decoder(value),\n  decodeURIComponent\n);\nconst plain = fn('a+b');\nconst withPercent = fn('a+b%20');\nif (withPercent !== plain + ' ') {\n  console.error('inconsistent + decoding:', JSON.stringify(plain), JSON.stringify(withPercent));\n  process.exit(1);\n}\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "F1"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4491,
+      "completionTokens": 7652,
+      "totalTokens": 12143,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 7112
+    },
+    "latencyMs": 156888,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhse7na_o1i89j",
+    "finishReason": "stop",
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The new branch converts '+' to a space only when the input contains no '%', so plus handling now depends on the presence of an unrelated percent escape. That is not unified decoding and changes the exported decoder inconsistently.\",\n  \"findings\": [\n    {\n      \"id\": \"F1\",\n      \"severity\": \"high\",\n      \"kind\": \"behavioral-regression\",\n      \"title\": \"'+' is decoded as space only when the string has no percent escape\",\n      \"detail\": \"In the merged tree, `tryDecodeURIComponent('a+b')` returns `'a b'`, but `tryDecodeURIComponent('a+b%20')` returns `'a+b '`: the same '+' is treated differently because a percent escape is present. The base implementation preserved '+' consistently in both cases. The attached challenge extracts the merged expression and verifies that appending `%20` appends a space without changing how an existing '+' is decoded; it exits 1 on the merged tree and 0 on the base.\",\n      \"citations\": [\n        {\n          \"path\": \"src/utils/url.ts\",\n          \"startLine\": 237,\n          \"endLine\": 238,\n          \"quote\": \"  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\\\+/g, ' ')\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs');\\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8');\\nconst match = src.match(/export const tryDecodeURIComponent = \\\\(str: string\\\\): string =>\\\\s*([^\\\\n]+)/);\\nif (!match) {\\n  console.error('could not extract tryDecodeURIComponent');\\n  process.exit(2);\\n}\\nconst fn = new Function(\\n  'tryDecode',\\n  'decodeURIComponent_',\\n  `return (str) => (${match[1].trim()});`\\n)(\\n  (value, decoder) => decoder(value),\\n  decodeURIComponent\\n);\\nconst plain = fn('a+b');\\nconst withPercent = fn('a+b%20');\\nif (withPercent !== plain + ' ') {\\n  console.error('inconsistent + decoding:', JSON.stringify(plain), JSON.stringify(withPercent));\\n  process.exit(1);\\n}\\n\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 94,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 77,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "inconsistent + decoding: \"a b\" \"a+b \"\n"
+      }
+    }
+  ]
+}

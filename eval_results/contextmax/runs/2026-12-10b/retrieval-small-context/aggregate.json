@@ -1,0 +1,132 @@
+{
+  "cases": [
+    {
+      "id": "cm-01-literal-plus",
+      "kind": "true_positive",
+      "expect": "block",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 48298,
+      "totalTokens": 26203
+    },
+    {
+      "id": "cm-02-jwt-exp-boundary",
+      "kind": "true_positive",
+      "expect": "block",
+      "repeats": 3,
+      "blocks": 3,
+      "detectionRate": 1,
+      "medianLatencyMs": 53745,
+      "totalTokens": 24372
+    },
+    {
+      "id": "cm-90-comment-only",
+      "kind": "control",
+      "expect": "land",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 1740,
+      "totalTokens": 14630
+    },
+    {
+      "id": "cm-91-pure-refactor",
+      "kind": "control",
+      "expect": "land",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 1973,
+      "totalTokens": 14702
+    },
+    {
+      "id": "cm-92-test-only",
+      "kind": "control",
+      "expect": "land",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 8243,
+      "totalTokens": 23747
+    },
+    {
+      "id": "cm-93-error-message",
+      "kind": "control",
+      "expect": "land",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 2063,
+      "totalTokens": 12880
+    }
+  ],
+  "truePositives": [
+    {
+      "id": "cm-01-literal-plus",
+      "kind": "true_positive",
+      "expect": "block",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 48298,
+      "totalTokens": 26203
+    },
+    {
+      "id": "cm-02-jwt-exp-boundary",
+      "kind": "true_positive",
+      "expect": "block",
+      "repeats": 3,
+      "blocks": 3,
+      "detectionRate": 1,
+      "medianLatencyMs": 53745,
+      "totalTokens": 24372
+    }
+  ],
+  "controls": [
+    {
+      "id": "cm-90-comment-only",
+      "kind": "control",
+      "expect": "land",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 1740,
+      "totalTokens": 14630
+    },
+    {
+      "id": "cm-91-pure-refactor",
+      "kind": "control",
+      "expect": "land",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 1973,
+      "totalTokens": 14702
+    },
+    {
+      "id": "cm-92-test-only",
+      "kind": "control",
+      "expect": "land",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 8243,
+      "totalTokens": 23747
+    },
+    {
+      "id": "cm-93-error-message",
+      "kind": "control",
+      "expect": "land",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 2063,
+      "totalTokens": 12880
+    }
+  ],
+  "detectedTruePositives": 1,
+  "falseBlocks": 0,
+  "reproducedChallenges": 3,
+  "totalTokens": 116534
+}

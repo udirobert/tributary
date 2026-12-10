@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086469,
+      "cachedPromptTokens": 491520,
+      "completionTokens": 3192,
+      "reasoningTokens": 3041,
+      "totalTokens": 1089661
+    },
+    "latencyMs": 110392,
+    "attempts": 1,
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only change is the message of the Error thrown by _serialize() in src/utils/cookie.ts when a cookie name fails validCookieNameRegEx. Its callers (serialize/serializeSigned, and through them setCookie/generateCookie in src/helper/cookie/index.ts and the client cookie serializer in src/client/client.ts) never inspect the message; the only assertions on it are the substring checks `toThrowError('Invalid cookie name')` in src/utils/cookie.test.ts, which still match the new `Invalid cookie name: ${name}` text. No unedited caller in the tree depends on the exact message, so the change is safe.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086469,
+      "completionTokens": 3192,
+      "totalTokens": 1089661,
+      "cachedPromptTokens": 491520,
+      "reasoningTokens": 3041
+    },
+    "latencyMs": 110392,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtuail_zle7pg",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\"findings\":[],\"summary\":\"The only change is the message of the Error thrown by _serialize() in src/utils/cookie.ts when a cookie name fails validCookieNameRegEx. Its callers (serialize/serializeSigned, and through them setCookie/generateCookie in src/helper/cookie/index.ts and the client cookie serializer in src/client/client.ts) never inspect the message; the only assertions on it are the substring checks `toThrowError('Invalid cookie name')` in src/utils/cookie.test.ts, which still match the new `Invalid cookie name: ${name}` text. No unedited caller in the tree depends on the exact message, so the change is safe.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

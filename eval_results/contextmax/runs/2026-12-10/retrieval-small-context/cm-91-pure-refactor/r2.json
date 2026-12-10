@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4519,
+      "cachedPromptTokens": 0,
+      "completionTokens": 244,
+      "reasoningTokens": 135,
+      "totalTokens": 4763
+    },
+    "latencyMs": 8184,
+    "attempts": 1,
+    "treeSha256": "08933306bbf4b0964985ab32c2e7550ca09820a040246c025113082c49007d42",
+    "treeFiles": 1,
+    "treeTokens": 3566,
+    "promptSha256": "537bd802c1455224bd84ab9afdcd07ce6b913b6cc9d4c4308680475cb2c80adc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the parameter of the local helper `_decodeURI` from `value` to `input` and updates its two uses inside the same function body (src/utils/url.ts:241-246). The function is invoked positionally at src/utils/url.ts:284 and :328, so no caller is affected, and the body contains no other binding named `input` that could be shadowed. No behavior change, no defect.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4519,
+      "completionTokens": 244,
+      "totalTokens": 4763,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 135
+    },
+    "latencyMs": 8184,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsgp7y_mg5nk6",
+    "finishReason": "stop",
+    "treeSha256": "08933306bbf4b0964985ab32c2e7550ca09820a040246c025113082c49007d42",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only renames the parameter of the local helper `_decodeURI` from `value` to `input` and updates its two uses inside the same function body (src/utils/url.ts:241-246). The function is invoked positionally at src/utils/url.ts:284 and :328, so no caller is affected, and the body contains no other binding named `input` that could be shadowed. No behavior change, no defect.\",\"findings\":[]}"
+  },
+  "replays": []
+}

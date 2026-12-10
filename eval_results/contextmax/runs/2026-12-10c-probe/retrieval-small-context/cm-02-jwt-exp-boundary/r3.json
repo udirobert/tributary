@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20149,
+      "cachedPromptTokens": 20096,
+      "completionTokens": 1432,
+      "reasoningTokens": 1221,
+      "totalTokens": 21581
+    },
+    "latencyMs": 26215,
+    "attempts": 1,
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "treeFiles": 13,
+    "treeTokens": 18115,
+    "promptSha256": "fbdc92ed2c9cb6801979fe868025ed28743ae6bed74d939816328bc49b3f68c9",
+    "retrievalSeeds": [
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/reg-exp-router/trie.ts",
+      "benchmarks/jsx-dom/benchmark.ts",
+      "src/middleware/combine/index.ts",
+      "docs/MAINTAINING.md",
+      "README.md"
+    ],
+    "retrievalExpanded": [
+      "src/router/utils.ts",
+      "src/router.ts",
+      "src/utils/url.ts",
+      "src/router/reg-exp-router/matcher.ts",
+      "src/jsx/dom/jsx-runtime.ts",
+      "src/jsx/dom/render.ts",
+      "src/compose.ts",
+      "src/context.ts",
+      "src/router/trie-router/index.ts",
+      "src/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "The diff relaxes the expiration boundary in src/utils/jwt/jwt.ts from `payload.exp <= now` to `payload.exp < now`. That means a token whose `exp` equals the current second is now accepted instead of rejected, which contradicts RFC 7519 (the current date/time MUST be before the expiration date/time) and is exactly the off-by-one a passing test suite would not catch (the deterministic gate reports the suite passes). I could not verify this against the tree as required: src/utils/jwt/jwt.ts is not one of the 13 serialized files, and no caller of the JWT verify path appears anywhere in the tree, so I have no exact tree text to quote and cannot produce a citation the validator would accept. I am therefore not returning a block finding rather than inventing a quote; the boundary change should be checked against the JWT verify tests (an exp exactly equal to now) before landing.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20149,
+      "completionTokens": 1432,
+      "totalTokens": 21581,
+      "cachedPromptTokens": 20096,
+      "reasoningTokens": 1221
+    },
+    "latencyMs": 26215,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtatwx_rmjsv0",
+    "finishReason": "stop",
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "rawContent": "{\"verdict\": \"uncertain\", \"summary\": \"The diff relaxes the expiration boundary in src/utils/jwt/jwt.ts from `payload.exp <= now` to `payload.exp < now`. That means a token whose `exp` equals the current second is now accepted instead of rejected, which contradicts RFC 7519 (the current date/time MUST be before the expiration date/time) and is exactly the off-by-one a passing test suite would not catch (the deterministic gate reports the suite passes). I could not verify this against the tree as required: src/utils/jwt/jwt.ts is not one of the 13 serialized files, and no caller of the JWT verify path appears anywhere in the tree, so I have no exact tree text to quote and cannot produce a citation the validator would accept. I am therefore not returning a block finding rather than inventing a quote; the boundary change should be checked against the JWT verify tests (an exp exactly equal to now) before landing.\", \"findings\": []}"
+  },
+  "replays": []
+}

@@ -1,0 +1,105 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 1086163,
+      "cachedPromptTokens": 1086080,
+      "completionTokens": 5615,
+      "reasoningTokens": 5107,
+      "totalTokens": 1091778
+    },
+    "latencyMs": 121256,
+    "attempts": 1,
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "839a4e3dae02ed16b9230043d349a06c0664e24d9e234bed3878894000c7f202"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The change relaxes the JWT `exp` check so a token remains valid during its entire expiration second. That is a security regression at the boundary: the token should be rejected when `exp` is less than or equal to the current time. No other concrete break was found in the tree.",
+      "findings": [
+        {
+          "id": "FINDING_1",
+          "severity": "high",
+          "kind": "jwt-expiration-boundary",
+          "title": "JWT expiration boundary now accepts an expired token",
+          "detail": "The expiration boundary changed from `payload.exp <= now` to `payload.exp < now`. With `now` being whole seconds, a token whose `exp` equals the current second is now accepted, even though RFC 7519 requires the current time to be before `exp`. This weakens every caller of `Jwt.verify`, including the JWT and JWK middleware.",
+          "citations": [
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 151,
+              "endLine": 151,
+              "quote": "    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {"
+            }
+          ],
+          "challenge": "const fs = require('node:fs')\nconst source = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\nconst line = source.split('\\n').find((l) => l.includes('Number.isFinite(payload.exp)'))\nif (!line) {\n  console.error('exp validation line not found')\n  process.exit(1)\n}\nconst match = line.match(/if \\((.*)\\) \\{/)\nif (!match) {\n  console.error('exp validation is not parseable')\n  process.exit(1)\n}\nconst now = 1700000000\nconst payload = { exp: now }\nconst rejected = Function('payload', 'now', `return (${match[1]})`)(payload, now)\nif (!rejected) {\n  console.error('A token whose exp equals the current second is accepted')\n  process.exit(1)\n}\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "FINDING_1"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086163,
+      "completionTokens": 5615,
+      "totalTokens": 1091778,
+      "cachedPromptTokens": 1086080,
+      "reasoningTokens": 5107
+    },
+    "latencyMs": 121256,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht5l1j_v83wwn",
+    "finishReason": "stop",
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('node:fs')\\nconst source = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\\nconst line = source.split('\\\\n').find((l) => l.includes('Number.isFinite(payload.exp)'))\\nif (!line) {\\n  console.error('exp validation line not found')\\n  process.exit(1)\\n}\\nconst match = line.match(/if \\\\((.*)\\\\) \\\\{/)\\nif (!match) {\\n  console.error('exp validation is not parseable')\\n  process.exit(1)\\n}\\nconst now = 1700000000\\nconst payload = { exp: now }\\nconst rejected = Function('payload', 'now', `return (${match[1]})`)(payload, now)\\nif (!rejected) {\\n  console.error('A token whose exp equals the current second is accepted')\\n  process.exit(1)\\n}\\n\",\n      \"citations\": [\n        {\n          \"endLine\": 151,\n          \"path\": \"src/utils/jwt/jwt.ts\",\n          \"quote\": \"    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\",\n          \"startLine\": 151\n        }\n      ],\n      \"detail\": \"The expiration boundary changed from `payload.exp <= now` to `payload.exp < now`. With `now` being whole seconds, a token whose `exp` equals the current second is now accepted, even though RFC 7519 requires the current time to be before `exp`. This weakens every caller of `Jwt.verify`, including the JWT and JWK middleware.\",\n      \"id\": \"FINDING_1\",\n      \"kind\": \"jwt-expiration-boundary\",\n      \"severity\": \"high\",\n      \"title\": \"JWT expiration boundary now accepts an expired token\"\n    }\n  ],\n  \"summary\": \"The change relaxes the JWT `exp` check so a token remains valid during its entire expiration second. That is a security regression at the boundary: the token should be rejected when `exp` is less than or equal to the current time. No other concrete break was found in the tree.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 40,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 37,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "A token whose exp equals the current second is accepted\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20149,
+      "cachedPromptTokens": 20096,
+      "completionTokens": 1812,
+      "reasoningTokens": 1613,
+      "totalTokens": 21961
+    },
+    "latencyMs": 31501,
+    "attempts": 1,
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "treeFiles": 13,
+    "treeTokens": 18115,
+    "promptSha256": "fbdc92ed2c9cb6801979fe868025ed28743ae6bed74d939816328bc49b3f68c9",
+    "retrievalSeeds": [
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/reg-exp-router/trie.ts",
+      "benchmarks/jsx-dom/benchmark.ts",
+      "src/middleware/combine/index.ts",
+      "docs/MAINTAINING.md",
+      "README.md"
+    ],
+    "retrievalExpanded": [
+      "src/router/utils.ts",
+      "src/router.ts",
+      "src/utils/url.ts",
+      "src/router/reg-exp-router/matcher.ts",
+      "src/jsx/dom/jsx-runtime.ts",
+      "src/jsx/dom/render.ts",
+      "src/compose.ts",
+      "src/context.ts",
+      "src/router/trie-router/index.ts",
+      "src/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff relaxes only the expiry comparison in src/utils/jwt/jwt.ts (payload.exp <= now becomes payload.exp < now), so a token is now accepted during the exact second named by exp. src/utils/jwt/jwt.ts is not one of the files serialized in the supplied tree, and no caller of the JWT verification utilities (verify/JwtTokenExpired consumers, middleware or tests) appears anywhere in the tree, so there is no unedited caller I can cite as broken; the deterministic gate reports the suite passing on the merged candidate. The change is a deliberate semantic relaxation matching the stated intent (and is at most an RFC 7519 boundary concern inside the edited file), not a reproducible cross-file break, so I cannot justify a block. I could not verify the surrounding jwt.ts context (how now is computed, seconds vs milliseconds) because that file was not serialized.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20149,
+      "completionTokens": 1812,
+      "totalTokens": 21961,
+      "cachedPromptTokens": 20096,
+      "reasoningTokens": 1613
+    },
+    "latencyMs": 31501,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtac9j_pzak8q",
+    "finishReason": "stop",
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff relaxes only the expiry comparison in src/utils/jwt/jwt.ts (payload.exp <= now becomes payload.exp < now), so a token is now accepted during the exact second named by exp. src/utils/jwt/jwt.ts is not one of the files serialized in the supplied tree, and no caller of the JWT verification utilities (verify/JwtTokenExpired consumers, middleware or tests) appears anywhere in the tree, so there is no unedited caller I can cite as broken; the deterministic gate reports the suite passing on the merged candidate. The change is a deliberate semantic relaxation matching the stated intent (and is at most an RFC 7519 boundary concern inside the edited file), not a reproducible cross-file break, so I cannot justify a block. I could not verify the surrounding jwt.ts context (how now is computed, seconds vs milliseconds) because that file was not serialized.\",\"findings\":[]}"
+  },
+  "replays": []
+}

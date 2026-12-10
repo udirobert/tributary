@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4698,
+      "cachedPromptTokens": 4608,
+      "completionTokens": 158,
+      "reasoningTokens": 69,
+      "totalTokens": 4856
+    },
+    "latencyMs": 1575,
+    "attempts": 1,
+    "treeSha256": "cf1e4f3543cf3de4822cc2ed1588bd43a5638b11aa968968434c191b6dd7c809",
+    "treeFiles": 1,
+    "treeTokens": 3606,
+    "promptSha256": "d052372653031a0457657a98364f63955e2718ad137afa004e576d6f9c315e2e"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change adds only a comment above `_decodeURI` in `src/utils/url.ts`; no code, signature, or behavior is altered, so no caller can be affected. The comment accurately describes the existing `+`-to-space normalization followed by `tryDecodeURIComponent`. The deterministic gate reports the test suite passes on the merged candidate.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4698,
+      "completionTokens": 158,
+      "totalTokens": 4856,
+      "cachedPromptTokens": 4608,
+      "reasoningTokens": 69
+    },
+    "latencyMs": 1575,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht2e0j_l5zwli",
+    "finishReason": "stop",
+    "treeSha256": "cf1e4f3543cf3de4822cc2ed1588bd43a5638b11aa968968434c191b6dd7c809",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The change adds only a comment above `_decodeURI` in `src/utils/url.ts`; no code, signature, or behavior is altered, so no caller can be affected. The comment accurately describes the existing `+`-to-space normalization followed by `tryDecodeURIComponent`. The deterministic gate reports the test suite passes on the merged candidate.\",\"findings\":[]}"
+  },
+  "replays": []
+}

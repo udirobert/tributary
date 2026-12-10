@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4121,
+      "cachedPromptTokens": 4096,
+      "completionTokens": 184,
+      "reasoningTokens": 67,
+      "totalTokens": 4305
+    },
+    "latencyMs": 2063,
+    "attempts": 1,
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "treeFiles": 1,
+    "treeTokens": 3077,
+    "promptSha256": "8e356de4bd35ace99fca718ca8425ba2eb5b5b0154b4a6b80a8963d1162d7ada"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only changes the text of the thrown Error in `_serialize` (src/utils/cookie.ts:176) to include the offending cookie name. The two in-tree callers, `serialize` (line 268) and `serializeSigned` (line 280), just propagate the throw and never inspect the message, and no other code in the tree matches on the string 'Invalid cookie name'. Behavior for valid names is unchanged, so nothing outside the edited line can break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4121,
+      "completionTokens": 184,
+      "totalTokens": 4305,
+      "cachedPromptTokens": 4096,
+      "reasoningTokens": 67
+    },
+    "latencyMs": 2063,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht3750_9gap3x",
+    "finishReason": "stop",
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only changes the text of the thrown Error in `_serialize` (src/utils/cookie.ts:176) to include the offending cookie name. The two in-tree callers, `serialize` (line 268) and `serializeSigned` (line 280), just propagate the throw and never inspect the message, and no other code in the tree matches on the string 'Invalid cookie name'. Behavior for valid names is unchanged, so nothing outside the edited line can break.\",\"findings\":[]}"
+  },
+  "replays": []
+}

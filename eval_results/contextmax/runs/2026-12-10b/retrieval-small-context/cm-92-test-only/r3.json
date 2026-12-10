@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 7241,
+      "cachedPromptTokens": 512,
+      "completionTokens": 457,
+      "reasoningTokens": 342,
+      "totalTokens": 7698
+    },
+    "latencyMs": 7081,
+    "attempts": 1,
+    "treeSha256": "819e693b879934243d8e7bc56d31a7b69723a270b0f0854ca6ccd7d1463ec29a",
+    "treeFiles": 1,
+    "treeTokens": 6048,
+    "promptSha256": "9b225da73f670c0b705dfe1ac1f4e60faa25d5789b18baee0882fb260d31f004"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds a regression test inside the existing `mergePath` describe block; no production symbol or behavior changes, so there is no unedited caller that can break. The deterministic gate reports the suite passes on the merged candidate, so the new assertion holds. The `mergePath` implementation (`src/utils/url.ts`) is not part of the serialized tree, so I could not independently verify the assertion's semantics beyond the gate evidence; nothing in the change defeats an existing test.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 7241,
+      "completionTokens": 457,
+      "totalTokens": 7698,
+      "cachedPromptTokens": 512,
+      "reasoningTokens": 342
+    },
+    "latencyMs": 7081,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht30km_cj964x",
+    "finishReason": "stop",
+    "treeSha256": "819e693b879934243d8e7bc56d31a7b69723a270b0f0854ca6ccd7d1463ec29a",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only adds a regression test inside the existing `mergePath` describe block; no production symbol or behavior changes, so there is no unedited caller that can break. The deterministic gate reports the suite passes on the merged candidate, so the new assertion holds. The `mergePath` implementation (`src/utils/url.ts`) is not part of the serialized tree, so I could not independently verify the assertion's semantics beyond the gate evidence; nothing in the change defeats an existing test.\",\"findings\":[]}"
+  },
+  "replays": []
+}

@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086139,
+      "cachedPromptTokens": 1086080,
+      "completionTokens": 1400,
+      "reasoningTokens": 1251,
+      "totalTokens": 1087539
+    },
+    "latencyMs": 37337,
+    "attempts": 1,
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only change is the thrown message in `_serialize` (src/utils/cookie.ts:176), which now interpolates the offending cookie name. Its callers (`serialize`, `serializeSigned`, then `generateCookie`/`setCookie`/`deleteCookie` in src/helper/cookie/index.ts) only propagate the error; the sole assertion on it, src/utils/cookie.test.ts:468-478, uses `toThrowError('Invalid cookie name')`, a substring match that still holds with the appended name. Deterministic gate reports the suite passing, and I found no unedited caller that depends on the exact message.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086139,
+      "completionTokens": 1400,
+      "totalTokens": 1087539,
+      "cachedPromptTokens": 1086080,
+      "reasoningTokens": 1251
+    },
+    "latencyMs": 37337,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtf5kw_3fc1po",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\"findings\":[],\"summary\":\"The only change is the thrown message in `_serialize` (src/utils/cookie.ts:176), which now interpolates the offending cookie name. Its callers (`serialize`, `serializeSigned`, then `generateCookie`/`setCookie`/`deleteCookie` in src/helper/cookie/index.ts) only propagate the error; the sole assertion on it, src/utils/cookie.test.ts:468-478, uses `toThrowError('Invalid cookie name')`, a substring match that still holds with the appended name. Deterministic gate reports the suite passing, and I found no unedited caller that depends on the exact message.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

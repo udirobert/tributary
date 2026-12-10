@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086518,
+      "cachedPromptTokens": 450560,
+      "completionTokens": 1288,
+      "reasoningTokens": 1186,
+      "totalTokens": 1087806
+    },
+    "latencyMs": 94447,
+    "attempts": 1,
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "treeFiles": 519,
+    "treeTokens": 1038183,
+    "promptSha256": "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds a test case inside `describe('mergePath')` in `src/utils/url.test.ts`; production code is untouched. The asserted behavior already holds for the `mergePath` implementation in `src/utils/url.ts`: with base `/` and sub `/a`, the trailing-slash trim yields `'/a'`. No caller or shared helper is affected, so there is nothing to block on.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086518,
+      "completionTokens": 1288,
+      "totalTokens": 1087806,
+      "cachedPromptTokens": 450560,
+      "reasoningTokens": 1186
+    },
+    "latencyMs": 94447,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtrtpf_58hxo3",
+    "finishReason": "stop",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "rawContent": "{\"findings\":[],\"summary\":\"The diff only adds a test case inside `describe('mergePath')` in `src/utils/url.test.ts`; production code is untouched. The asserted behavior already holds for the `mergePath` implementation in `src/utils/url.ts`: with base `/` and sub `/a`, the trailing-slash trim yields `'/a'`. No caller or shared helper is affected, so there is nothing to block on.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

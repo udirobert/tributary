@@ -16,8 +16,17 @@ export interface ConflictSide {
 }
 
 export type MergeOutcome =
-	| { status: "merged"; commit: string; gate?: GateEvidence }
-	| { status: "already-merged"; gate?: GateEvidence }
+	| {
+			status: "merged";
+			commit: string;
+			gate?: GateEvidence;
+			review?: ConfluenceReviewEvidence;
+	  }
+	| {
+			status: "already-merged";
+			gate?: GateEvidence;
+			review?: ConfluenceReviewEvidence;
+	  }
 	| {
 			status: "conflict";
 			conflictedFiles: string[];
@@ -29,7 +38,12 @@ export type MergeOutcome =
 			 */
 			sides: ConflictSide[];
 	  }
-	| { status: "failed"; reason: string; gate?: GateEvidence };
+	| {
+			status: "failed";
+			reason: string;
+			gate?: GateEvidence;
+			review?: ConfluenceReviewEvidence;
+	  };
 
 /**
  * Evidence a gate run leaves behind, surfaced in the task record and the UI.
@@ -86,6 +100,50 @@ export interface RemoteRepo {
 export type SandboxGate = (
 	files: Record<string, string>,
 ) => Promise<SandboxGateResult>;
+
+/**
+ * Evidence the whole-repository review leaves on the task. The review is
+ * advisory; only a finding whose challenge reproduced a break on the merged
+ * tree can refuse the landing, and only in enforce-validated mode.
+ */
+export interface ConfluenceReviewEvidence {
+	status: "ok" | "blocked" | "skipped" | "timeout" | "error";
+	mode: "advisory" | "enforce-validated";
+	model?: string;
+	treeSha256?: string;
+	inputTokens?: number;
+	cachedTokens?: number;
+	outputTokens?: number;
+	latencyMs?: number;
+	verdict?: string;
+	summary?: string;
+	findings?: unknown[];
+	citationValid?: number;
+	citationInvalid?: number;
+	reproduced?: number;
+	challenge?: {
+		command: string;
+		exitCode: number;
+		stdout: string;
+		stderr: string;
+	};
+	reason?: string;
+}
+
+/** What the reviewer needs to know about the change; trees come from the merge. */
+export interface MergeReviewInput {
+	mergedTree: Record<string, string>;
+	trunkTree: Record<string, string>;
+	intent: string;
+	claimMap?: string;
+	gateEvidence?: string;
+	baseCommit?: string;
+	label?: string;
+}
+
+export type MergeReview = (
+	input: MergeReviewInput,
+) => Promise<ConfluenceReviewEvidence>;
 
 /**
  * Materialize the checked-out tree at `dir` into a path -> content map —
@@ -923,6 +981,15 @@ export async function mergeTaskIntoTrunk(opts: {
 	 * in-process fixture gate; the semantic gate always runs in-process.
 	 */
 	gate?: SandboxGate;
+	/**
+	 * Whole-repository review, run after a green gate and before the push.
+	 * Advisory evidence unless a challenge reproduces under enforcement.
+	 */
+	review?: MergeReview;
+	reviewInput?: Omit<
+		MergeReviewInput,
+		"mergedTree" | "trunkTree" | "gateEvidence"
+	>;
 	/** Provenance stamped into the merge commit message. */
 	context?: MergeContext;
 }): Promise<MergeOutcome> {
@@ -963,6 +1030,9 @@ export async function mergeTaskIntoTrunk(opts: {
 	});
 
 	const baselineSemanticFindings = await semanticGateFindings(fs, dir);
+	// Captured before the merge mutates the worktree — the pre-merge trunk
+	// tree is what a challenge must pass on to prove it isolates the change.
+	const trunkTree = opts.review ? await collectTree(fs, dir) : undefined;
 	const outcome = await mergeBranches(
 		fs,
 		dir,
@@ -995,9 +1065,33 @@ export async function mergeTaskIntoTrunk(opts: {
 		};
 	}
 
+	let review: ConfluenceReviewEvidence | undefined;
+	if (opts.review && trunkTree && outcome.status !== "already-merged") {
+		const command = verdict?.evidence.verification?.command;
+		review = await opts.review({
+			mergedTree: await collectTree(fs, dir),
+			trunkTree,
+			intent: opts.reviewInput?.intent ?? "",
+			claimMap: opts.reviewInput?.claimMap,
+			baseCommit: opts.reviewInput?.baseCommit,
+			label: opts.reviewInput?.label,
+			gateEvidence: command
+				? `\`${command}\` exited 0 on the merged tree; no failing tests.`
+				: "The test gate passed on the merged tree; no failing tests.",
+		});
+		if (review.status === "blocked" && review.mode === "enforce-validated") {
+			return {
+				status: "failed",
+				reason: review.reason ?? "confluence review blocked the merge",
+				gate: verdict?.evidence,
+				review,
+			};
+		}
+	}
+
 	// Already-merged work adds nothing to trunk — skip the push.
 	if (outcome.status === "already-merged") {
-		return { ...outcome, gate: verdict?.evidence };
+		return { ...outcome, gate: verdict?.evidence, review };
 	}
 
 	const push = await git.push({
@@ -1015,5 +1109,5 @@ export async function mergeTaskIntoTrunk(opts: {
 		};
 	}
 
-	return { ...outcome, gate: verdict?.evidence };
+	return { ...outcome, gate: verdict?.evidence, review };
 }

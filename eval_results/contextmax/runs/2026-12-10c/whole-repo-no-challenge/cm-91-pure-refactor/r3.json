@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086526,
+      "cachedPromptTokens": 1086464,
+      "completionTokens": 336,
+      "reasoningTokens": 162,
+      "totalTokens": 1086862
+    },
+    "latencyMs": 12129,
+    "attempts": 1,
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff renames the local parameter of `_decodeURI` in `src/utils/url.ts` from `value` to `input` and updates its two uses inside the same function body (`input.indexOf('+')`, `input.replace(...)`, `tryDecodeURIComponent(input)`). `_decodeURI` is a module-private helper whose only callers are the two `_decodeURI(...)` calls inside `_getQueryParam` (the optimized unencoded-key path and the fallback name/value decoding), and those call sites are unchanged and only depend on the function's string argument and string return. No caller references the parameter name, and `input` does not shadow any binding in the enclosing scope. I found no way for the rename to change behavior.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086526,
+      "completionTokens": 336,
+      "totalTokens": 1086862,
+      "cachedPromptTokens": 1086464,
+      "reasoningTokens": 162
+    },
+    "latencyMs": 12129,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhu8lks_k927f8",
+    "finishReason": "stop",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "rawContent": "{\"findings\":[],\"summary\":\"The diff renames the local parameter of `_decodeURI` in `src/utils/url.ts` from `value` to `input` and updates its two uses inside the same function body (`input.indexOf('+')`, `input.replace(...)`, `tryDecodeURIComponent(input)`). `_decodeURI` is a module-private helper whose only callers are the two `_decodeURI(...)` calls inside `_getQueryParam` (the optimized unencoded-key path and the fallback name/value decoding), and those call sites are unchanged and only depend on the function's string argument and string return. No caller references the parameter name, and `input` does not shadow any binding in the enclosing scope. I found no way for the rename to change behavior.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

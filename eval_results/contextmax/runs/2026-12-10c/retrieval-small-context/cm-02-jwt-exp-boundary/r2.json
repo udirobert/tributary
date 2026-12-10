@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20149,
+      "cachedPromptTokens": 20096,
+      "completionTokens": 1108,
+      "reasoningTokens": 971,
+      "totalTokens": 21257
+    },
+    "latencyMs": 17548,
+    "attempts": 1,
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "treeFiles": 13,
+    "treeTokens": 18115,
+    "promptSha256": "fbdc92ed2c9cb6801979fe868025ed28743ae6bed74d939816328bc49b3f68c9",
+    "retrievalSeeds": [
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/reg-exp-router/trie.ts",
+      "benchmarks/jsx-dom/benchmark.ts",
+      "src/middleware/combine/index.ts",
+      "docs/MAINTAINING.md",
+      "README.md"
+    ],
+    "retrievalExpanded": [
+      "src/router/utils.ts",
+      "src/router.ts",
+      "src/utils/url.ts",
+      "src/router/reg-exp-router/matcher.ts",
+      "src/jsx/dom/jsx-runtime.ts",
+      "src/jsx/dom/render.ts",
+      "src/compose.ts",
+      "src/context.ts",
+      "src/router/trie-router/index.ts",
+      "src/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "The only file the diff touches, src/utils/jwt/jwt.ts, is not present in the serialized repository tree, and no serialized file imports or references the JWT verification helper, so there is no caller I can check against the changed comparison. I could not verify in context whether relaxing `payload.exp <= now` to `payload.exp < now` (token stays valid through the whole second in which exp equals now) defeats an existing test or caller expectation, and without tree text for the changed file I cannot attach a valid citation to any finding.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20149,
+      "completionTokens": 1108,
+      "totalTokens": 21257,
+      "cachedPromptTokens": 20096,
+      "reasoningTokens": 971
+    },
+    "latencyMs": 17548,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtgu7u_z9aq9p",
+    "finishReason": "stop",
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "rawContent": "{\n  \"verdict\": \"uncertain\",\n  \"summary\": \"The only file the diff touches, src/utils/jwt/jwt.ts, is not present in the serialized repository tree, and no serialized file imports or references the JWT verification helper, so there is no caller I can check against the changed comparison. I could not verify in context whether relaxing `payload.exp <= now` to `payload.exp < now` (token stays valid through the whole second in which exp equals now) defeats an existing test or caller expectation, and without tree text for the changed file I cannot attach a valid citation to any finding.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

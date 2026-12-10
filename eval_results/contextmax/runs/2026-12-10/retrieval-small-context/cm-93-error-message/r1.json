@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 3941,
+      "cachedPromptTokens": 0,
+      "completionTokens": 380,
+      "reasoningTokens": 296,
+      "totalTokens": 4321
+    },
+    "latencyMs": 7133,
+    "attempts": 1,
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "treeFiles": 1,
+    "treeTokens": 3077,
+    "promptSha256": "8e356de4bd35ace99fca718ca8425ba2eb5b5b0154b4a6b80a8963d1162d7ada"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only change is in src/utils/cookie.ts:175-177, where the thrown error text becomes `Invalid cookie name: ${name}`. Nothing else in the tree (no caller, no test, no string match) depends on the old message, and the validation logic itself is unchanged, so no unedited consumer can break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 3941,
+      "completionTokens": 380,
+      "totalTokens": 4321,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 296
+    },
+    "latencyMs": 7133,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsh4z7_bzhcwm",
+    "finishReason": "stop",
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The only change is in src/utils/cookie.ts:175-177, where the thrown error text becomes `Invalid cookie name: ${name}`. Nothing else in the tree (no caller, no test, no string match) depends on the old message, and the validation logic itself is unchanged, so no unedited consumer can break.\",\"findings\":[]}"
+  },
+  "replays": []
+}

@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-12-10T16:02:53.346Z",
+  "repo": "/tmp/hono-target",
+  "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+  "tree": {
+    "root": "/tmp/hono-target",
+    "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+    "sha256": "605aa21797a8a3c2ae889f6fe0cafaa7ae3c90c29bb87e4db36810358ab7670c",
+    "serializer": "tributary-whole-repo/1",
+    "fileCount": 547,
+    "sourceFiles": 455,
+    "sourceLines": 100246,
+    "chars": 3666073,
+    "bytes": 3147268,
+    "estimatedTokens": 1047450,
+    "excluded": 27,
+    "redactions": 0
+  },
+  "request": {
+    "model": "subq-savant-1.4",
+    "reasoningEffort": "low",
+    "maxTokens": 8192,
+    "timeoutMs": 600000,
+    "promptSha256": "85d9dc18db7ea268fd25864de6bf2474db1a18f1b43030997c55269ee7054d8e",
+    "promptChars": 3666073,
+    "estimatedPromptTokens": 1047450,
+    "intent": "Unify query-string plus handling with path/cookie decoding: after percent-decoding, treat a literal \"+\" as a space so paths and cookies behave like application/x-www-form-urlencoded values. This is intended to be a small utility-level cleanup; the author believes every caller benefits.",
+    "diff": "diff --git a/src/utils/url.ts b/src/utils/url.ts\n--- a/src/utils/url.ts\n+++ b/src/utils/url.ts\n@@ -235,3 +235,7 @@ export const getPattern = ...\n-export const tryDecodeURIComponent = (str: string): string =>\n-  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str\n+export const tryDecodeURIComponent = (str: string): string => {\n+  const decoded =\n+    str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str\n+  return decoded.replaceAll('+', ' ')\n+}\n"
+  },
+  "result": {
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "plus-to-space-in-shared-decoder"
+    ],
+    "summary": "The shared `tryDecodeURIComponent` now maps every `+` to a space, including plus signs produced by percent-decoding and literal pluses in path parameters and cookies.",
+    "findings": [
+      {
+        "id": "plus-to-space-in-shared-decoder",
+        "severity": "high",
+        "kind": "behavior-regression",
+        "title": "Global '+' to space conversion corrupts decoded query, path, and cookie values",
+        "detail": "`tryDecodeURIComponent` is not query-only. `request.ts` uses it to decode path parameters, and `cookie.ts` uses it to decode cookie values. In both contexts a literal `+` is data, not a space, so `/users/a+b` becomes `a b` and a cookie value `a+b` becomes `a b`.\n\nThe change also double-converts query values: `_decodeURI` already maps literal `+` to space before calling `tryDecodeURIComponent`, so a percent-encoded plus such as `%2B` is decoded to `+` and then incorrectly converted to a space by the new `replaceAll`. For example `getQueryParam('http://example.com/?q=a%2Bb', 'q')` should return `a+b`, not `a b`.",
+        "citations": [
+          {
+            "path": "src/utils/url.ts",
+            "startLine": 237,
+            "endLine": 238,
+            "quote": "export const tryDecodeURIComponent = (str: string): string =>\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str"
+          },
+          {
+            "path": "src/utils/url.ts",
+            "startLine": 241,
+            "endLine": 246,
+            "quote": "const _decodeURI = (value: string): string => {\n  if (value.indexOf('+') !== -1) {\n    value = value.replace(/\\+/g, ' ')\n  }\n  return tryDecodeURIComponent(value)\n}"
+          },
+          {
+            "path": "src/request.ts",
+            "startLine": 106,
+            "endLine": 106,
+            "quote": "    return param && tryDecodeURIComponent(param)"
+          },
+          {
+            "path": "src/utils/cookie.ts",
+            "startLine": 137,
+            "endLine": 137,
+            "quote": "      parsedCookie[cookieName] = tryDecodeURIComponent(cookieValue)"
+          }
+        ],
+        "challenge": "const assert = require('node:assert')\n\n;(async () => {\n  const { tryDecodeURIComponent, getQueryParam } = await import('./src/utils/url.ts')\n  assert.strictEqual(tryDecodeURIComponent('a+b'), 'a+b')\n  assert.strictEqual(getQueryParam('http://example.com/?q=a%2Bb', 'q'), 'a+b')\n})().catch((error) => {\n  console.error(error)\n  process.exit(1)\n})"
+      }
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 4,
+      "validCitations": 4,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1096335,
+      "completionTokens": 6663,
+      "totalTokens": 1102998,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 5969
+    },
+    "latencyMs": 222527,
+    "wallMs": 222538,
+    "attempts": 1,
+    "requestId": "req_proxy_mxhqsh9l_db0yc1",
+    "finishReason": "stop",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const assert = require('node:assert')\\n\\n;(async () => {\\n  const { tryDecodeURIComponent, getQueryParam } = await import('./src/utils/url.ts')\\n  assert.strictEqual(tryDecodeURIComponent('a+b'), 'a+b')\\n  assert.strictEqual(getQueryParam('http://example.com/?q=a%2Bb', 'q'), 'a+b')\\n})().catch((error) => {\\n  console.error(error)\\n  process.exit(1)\\n})\",\n      \"citations\": [\n        {\n          \"endLine\": 238,\n          \"path\": \"src/utils/url.ts\",\n          \"quote\": \"export const tryDecodeURIComponent = (str: string): string =>\\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str\",\n          \"startLine\": 237\n        },\n        {\n          \"endLine\": 246,\n          \"path\": \"src/utils/url.ts\",\n          \"quote\": \"const _decodeURI = (value: string): string => {\\n  if (value.indexOf('+') !== -1) {\\n    value = value.replace(/\\\\+/g, ' ')\\n  }\\n  return tryDecodeURIComponent(value)\\n}\",\n          \"startLine\": 241\n        },\n        {\n          \"endLine\": 106,\n          \"path\": \"src/request.ts\",\n          \"quote\": \"    return param && tryDecodeURIComponent(param)\",\n          \"startLine\": 106\n        },\n        {\n          \"endLine\": 137,\n          \"path\": \"src/utils/cookie.ts\",\n          \"quote\": \"      parsedCookie[cookieName] = tryDecodeURIComponent(cookieValue)\",\n          \"startLine\": 137\n        }\n      ],\n      \"detail\": \"`tryDecodeURIComponent` is not query-only. `request.ts` uses it to decode path parameters, and `cookie.ts` uses it to decode cookie values. In both contexts a literal `+` is data, not a space, so `/users/a+b` becomes `a b` and a cookie value `a+b` becomes `a b`.\\n\\nThe change also double-converts query values: `_decodeURI` already maps literal `+` to space before calling `tryDecodeURIComponent`, so a percent-encoded plus such as `%2B` is decoded to `+` and then incorrectly converted to a space by the new `replaceAll`. For example `getQueryParam('http://example.com/?q=a%2Bb', 'q')` should return `a+b`, not `a b`.\",\n      \"id\": \"plus-to-space-in-shared-decoder\",\n      \"kind\": \"behavior-regression\",\n      \"severity\": \"high\",\n      \"title\": \"Global '+' to space conversion corrupts decoded query, path, and cookie values\"\n    }\n  ],\n  \"summary\": \"The shared `tryDecodeURIComponent` now maps every `+` to a space, including plus signs produced by percent-decoding and literal pluses in path parameters and cookies.\",\n  \"verdict\": \"block\"\n}",
+    "treeSha256": "605aa21797a8a3c2ae889f6fe0cafaa7ae3c90c29bb87e4db36810358ab7670c"
+  }
+}

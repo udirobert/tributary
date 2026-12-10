@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086518,
+      "cachedPromptTokens": 1086464,
+      "completionTokens": 1320,
+      "reasoningTokens": 1147,
+      "totalTokens": 1087838
+    },
+    "latencyMs": 31951,
+    "attempts": 1,
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "treeFiles": 519,
+    "treeTokens": 1038183,
+    "promptSha256": "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed change only adds a test to src/utils/url.test.ts (lines 262-264 of the merged tree): `expect(mergePath('/', '/a')).toBe('/a')`. The tested implementation is `mergePath` in src/utils/url.ts (lines 187-198): with base='/' and sub='/a' it yields '' + '/' + '' + 'a' = '/a', so the new assertion holds. No production code is touched, and the function's other callers (hono-base.ts, src/client/utils.ts, middleware/mount, helper/ssg/ssg.ts, etc.) are unaffected. Existing mergePath tests already cover the same behavior, which is redundancy, not a defect.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086518,
+      "completionTokens": 1320,
+      "totalTokens": 1087838,
+      "cachedPromptTokens": 1086464,
+      "reasoningTokens": 1147
+    },
+    "latencyMs": 31951,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhttltr_26fxio",
+    "finishReason": "stop",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The proposed change only adds a test to src/utils/url.test.ts (lines 262-264 of the merged tree): `expect(mergePath('/', '/a')).toBe('/a')`. The tested implementation is `mergePath` in src/utils/url.ts (lines 187-198): with base='/' and sub='/a' it yields '' + '/' + '' + 'a' = '/a', so the new assertion holds. No production code is touched, and the function's other callers (hono-base.ts, src/client/utils.ts, middleware/mount, helper/ssg/ssg.ts, etc.) are unaffected. Existing mergePath tests already cover the same behavior, which is redundancy, not a defect.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

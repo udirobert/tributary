@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086524,
+      "cachedPromptTokens": 1086464,
+      "completionTokens": 189,
+      "reasoningTokens": 99,
+      "totalTokens": 1086713
+    },
+    "latencyMs": 8916,
+    "attempts": 1,
+    "treeSha256": "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+    "treeFiles": 519,
+    "treeTokens": 1038187,
+    "promptSha256": "296449ce7f17d5b1299237e0159797cd25c50c9065d99fcb9924708a783c4720"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only adds a two-line comment above `_decodeURI` in `src/utils/url.ts`. `_decodeURI` is unchanged (it still replaces `+` with a space and then runs `tryDecodeURIComponent`), so no caller behavior changes; the comment accurately describes the existing normalization. No concrete break can be tied to this diff.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086524,
+      "completionTokens": 189,
+      "totalTokens": 1086713,
+      "cachedPromptTokens": 1086464,
+      "reasoningTokens": 99
+    },
+    "latencyMs": 8916,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtoxd8_rdftuv",
+    "finishReason": "stop",
+    "treeSha256": "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+    "rawContent": "{\"findings\":[],\"summary\":\"The change only adds a two-line comment above `_decodeURI` in `src/utils/url.ts`. `_decodeURI` is unchanged (it still replaces `+` with a space and then runs `tryDecodeURIComponent`), so no caller behavior changes; the comment accurately describes the existing normalization. No concrete break can be tied to this diff.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

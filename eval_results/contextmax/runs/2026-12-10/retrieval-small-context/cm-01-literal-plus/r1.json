@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4491,
+      "cachedPromptTokens": 0,
+      "completionTokens": 6229,
+      "reasoningTokens": 6069,
+      "totalTokens": 10720
+    },
+    "latencyMs": 113724,
+    "attempts": 1,
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "treeFiles": 1,
+    "treeTokens": 3571,
+    "promptSha256": "037cfaf98aff6100960e4dfc3ddba83934ed8f32c2e2a23662a1459e90473453"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only behavior change is in the exported tryDecodeURIComponent (src/utils/url.ts:237-238): the no-'%' branch now maps '+' to ' '. The sole in-tree caller is _decodeURI (src/utils/url.ts:241-246), which already replaces '+' with ' ' before calling it (line 245: `return tryDecodeURIComponent(value)`), so every query-param path that uses it (src/utils/url.ts:284, 313, 328) produces identical results before and after. Strings containing '%' still go through tryDecode unchanged. No unedited caller in the tree is broken by this change.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4491,
+      "completionTokens": 6229,
+      "totalTokens": 10720,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 6069
+    },
+    "latencyMs": 113724,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsbrzh_p06y7h",
+    "finishReason": "stop",
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The only behavior change is in the exported tryDecodeURIComponent (src/utils/url.ts:237-238): the no-'%' branch now maps '+' to ' '. The sole in-tree caller is _decodeURI (src/utils/url.ts:241-246), which already replaces '+' with ' ' before calling it (line 245: `return tryDecodeURIComponent(value)`), so every query-param path that uses it (src/utils/url.ts:284, 313, 328) produces identical results before and after. Strings containing '%' still go through tryDecode unchanged. No unedited caller in the tree is broken by this change.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

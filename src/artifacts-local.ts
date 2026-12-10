@@ -302,6 +302,11 @@ export class LocalArtifacts extends DurableObject {
 		resolutions?: Record<string, string>;
 		/** Sandboxed gate runner (Node/Vultr mode) — see merge.SandboxGate. */
 		gate?: SandboxGate;
+		review?: import("./merge").MergeReview;
+		reviewInput?: Omit<
+			import("./merge").MergeReviewInput,
+			"mergedTree" | "trunkTree" | "gateEvidence"
+		>;
 		context?: import("./merge").MergeContext;
 	}): Promise<MergeOutcome> {
 		return this.run(async () => {
@@ -323,6 +328,10 @@ export class LocalArtifacts extends DurableObject {
 				force: true,
 			});
 			const baselineSemanticFindings = await semanticGateFindings(this.fs, DIR);
+			// Pre-merge trunk tree: the challenge baseline for any review finding.
+			const trunkTree = args.review
+				? await collectTree(this.fs, DIR)
+				: undefined;
 			const outcome = await mergeBranches(
 				this.fs,
 				DIR,
@@ -348,7 +357,30 @@ export class LocalArtifacts extends DurableObject {
 						: (verdict.reason ?? "sandbox gate failed")
 					: await runTestGate(this.fs, DIR)) ?? introducedFindings[0]?.detail;
 
-			if (gateFailure || outcome.status === "failed") {
+			let review: import("./merge").ConfluenceReviewEvidence | undefined;
+			if (
+				!gateFailure &&
+				args.review &&
+				trunkTree &&
+				outcome.status !== "already-merged"
+			) {
+				const command = verdict?.evidence.verification?.command;
+				review = await args.review({
+					mergedTree: await collectTree(this.fs, DIR),
+					trunkTree,
+					intent: args.reviewInput?.intent ?? "",
+					claimMap: args.reviewInput?.claimMap,
+					baseCommit: args.reviewInput?.baseCommit,
+					label: args.reviewInput?.label,
+					gateEvidence: command
+						? `\`${command}\` exited 0 on the merged tree; no failing tests.`
+						: "The test gate passed on the merged tree; no failing tests.",
+				});
+			}
+			const blocked =
+				review?.status === "blocked" && review.mode === "enforce-validated";
+
+			if (gateFailure || outcome.status === "failed" || blocked) {
 				// Rewind the trunk ref — locally the merge advanced the branch in
 				// place before the gate ran, so a failed merge would otherwise
 				// leave a red commit sitting on trunk.
@@ -369,14 +401,17 @@ export class LocalArtifacts extends DurableObject {
 					status: "failed",
 					reason:
 						gateFailure ??
-						(outcome.status === "failed" ? outcome.reason : "unknown"),
+						(outcome.status === "failed" ? outcome.reason : null) ??
+						review?.reason ??
+						"confluence review blocked the merge",
 					gate: verdict?.evidence,
+					review,
 				};
 			}
 
 			// `merged` already advanced the trunk branch in place;
 			// `already-merged` adds nothing. Both are green.
-			return { ...outcome, gate: verdict?.evidence };
+			return { ...outcome, gate: verdict?.evidence, review };
 		});
 	}
 

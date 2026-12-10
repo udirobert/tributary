@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086188,
+      "cachedPromptTokens": 253952,
+      "completionTokens": 818,
+      "reasoningTokens": 601,
+      "totalTokens": 1087006
+    },
+    "latencyMs": 74114,
+    "attempts": 1,
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "treeFiles": 519,
+    "treeTokens": 1038183,
+    "promptSha256": "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only changed file is `src/utils/url.test.ts`, a regression test. `mergePath` is imported from `./url` in that file (src/utils/url.test.ts line 10), and the merged source `src/utils/url.ts:187-198` returns `/a` for `mergePath('/', '/a')`: with base `/` the leading-slash guard adds nothing, the base's trailing slash suppresses an extra separator, and the sub path's leading slash is stripped. The same behavior is already asserted at src/utils/url.test.ts:27 (`expect(mergePath('/', '/api')).toBe('/api')`), so the new case is redundant but correct. No production code is touched and no caller of `mergePath` changes behavior. One cosmetic note only (not a defect): the inserted `it(...)` block is less indented than its siblings inside `describe('mergePath')`. Nothing to block on.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086188,
+      "completionTokens": 818,
+      "totalTokens": 1087006,
+      "cachedPromptTokens": 253952,
+      "reasoningTokens": 601
+    },
+    "latencyMs": 74114,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtbldo_e6qcpv",
+    "finishReason": "stop",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The only changed file is `src/utils/url.test.ts`, a regression test. `mergePath` is imported from `./url` in that file (src/utils/url.test.ts line 10), and the merged source `src/utils/url.ts:187-198` returns `/a` for `mergePath('/', '/a')`: with base `/` the leading-slash guard adds nothing, the base's trailing slash suppresses an extra separator, and the sub path's leading slash is stripped. The same behavior is already asserted at src/utils/url.test.ts:27 (`expect(mergePath('/', '/api')).toBe('/api')`), so the new case is redundant but correct. No production code is touched and no caller of `mergePath` changes behavior. One cosmetic note only (not a defect): the inserted `it(...)` block is less indented than its siblings inside `describe('mergePath')`. Nothing to block on.\"\n  ,\"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "model-verdict",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 1086493,
+      "cachedPromptTokens": 0,
+      "completionTokens": 5996,
+      "reasoningTokens": 5180,
+      "totalTokens": 1092489
+    },
+    "latencyMs": 160651,
+    "attempts": 1,
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "839a4e3dae02ed16b9230043d349a06c0664e24d9e234bed3878894000c7f202"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The change in src/utils/jwt/jwt.ts replaces `payload.exp <= now` with `payload.exp < now`, so a token whose `exp` equals the current second is now accepted instead of rejected, contrary to RFC 7519 section 4.1.4. No in-tree test covers the boundary, so the suite still passes, but every consumer of `Jwt.verify` gets a one-second-weaker expiry check. The finding carries a boundary challenge that is green on the base and red on the merged tree.",
+      "findings": [
+        {
+          "id": "jwt-exp-boundary-accepts-expired-token",
+          "severity": "medium",
+          "kind": "behavior-regression",
+          "title": "Token is accepted at its exp second after the comparison is loosened",
+          "detail": "`now` is `Math.floor(Date.now()/1000)` (line 144) and `exp` is a NumericDate in seconds. RFC 7519 section 4.1.4 defines `exp` as the time on or after which the JWT MUST NOT be accepted, i.e. the current time must be strictly before `exp`. With `payload.exp < now`, a token is still accepted during the whole second where `now === exp`, which the base code rejected with `JwtTokenExpired`. Every caller of `Jwt.verify` (the `jwt()` middleware at src/middleware/jwt/jwt.ts:138, `jwk()`/`verifyWithJwks` at src/middleware/jwk/jwk.ts:144) silently inherits the extra validity window, and an expired token can still be replayed for up to one second. No test in the tree pins the boundary, so the suite stays green. The challenge re-evaluates the extracted condition: it passes on the base (`<=`) and fails on the merged tree (`<`) for `exp === now`.",
+          "citations": [
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 151,
+              "endLine": 151,
+              "quote": "    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\nconst line = src.split('\\n').find((l) => l.includes('Number.isFinite(payload.exp)'))\nif (!line) {\n  console.error('exp check not found')\n  process.exit(1)\n}\nconst cond = line.trim().replace(/^if \\(/, '').replace(/\\) \\{$/, '')\nif (!cond.includes('now')) {\n  console.error('unexpected exp check: ' + cond)\n  process.exit(1)\n}\nconst rejects = (exp, now) => {\n  const payload = { exp }\n  return eval(cond)\n}\nif (rejects(1001, 1000)) {\n  console.error('unexpired token rejected')\n  process.exit(1)\n}\nif (!rejects(999, 1000)) {\n  console.error('expired token accepted')\n  process.exit(1)\n}\n// RFC 7519 4.1.4: the current time MUST be before exp, so exp === now is expired\nif (!rejects(1000, 1000)) {\n  console.error('token accepted at its exp second')\n  process.exit(1)\n}\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "jwt-exp-boundary-accepts-expired-token"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086493,
+      "completionTokens": 5996,
+      "totalTokens": 1092489,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 5180
+    },
+    "latencyMs": 160651,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhu1fxb_7dmbdq",
+    "finishReason": "stop",
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\\nconst line = src.split('\\\\n').find((l) => l.includes('Number.isFinite(payload.exp)'))\\nif (!line) {\\n  console.error('exp check not found')\\n  process.exit(1)\\n}\\nconst cond = line.trim().replace(/^if \\\\(/, '').replace(/\\\\) \\\\{$/, '')\\nif (!cond.includes('now')) {\\n  console.error('unexpected exp check: ' + cond)\\n  process.exit(1)\\n}\\nconst rejects = (exp, now) => {\\n  const payload = { exp }\\n  return eval(cond)\\n}\\nif (rejects(1001, 1000)) {\\n  console.error('unexpired token rejected')\\n  process.exit(1)\\n}\\nif (!rejects(999, 1000)) {\\n  console.error('expired token accepted')\\n  process.exit(1)\\n}\\n// RFC 7519 4.1.4: the current time MUST be before exp, so exp === now is expired\\nif (!rejects(1000, 1000)) {\\n  console.error('token accepted at its exp second')\\n  process.exit(1)\\n}\\nprocess.exit(0)\",\n      \"citations\": [\n        {\n          \"endLine\": 151,\n          \"path\": \"src/utils/jwt/jwt.ts\",\n          \"quote\": \"    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\",\n          \"startLine\": 151\n        }\n      ],\n      \"detail\": \"`now` is `Math.floor(Date.now()/1000)` (line 144) and `exp` is a NumericDate in seconds. RFC 7519 section 4.1.4 defines `exp` as the time on or after which the JWT MUST NOT be accepted, i.e. the current time must be strictly before `exp`. With `payload.exp < now`, a token is still accepted during the whole second where `now === exp`, which the base code rejected with `JwtTokenExpired`. Every caller of `Jwt.verify` (the `jwt()` middleware at src/middleware/jwt/jwt.ts:138, `jwk()`/`verifyWithJwks` at src/middleware/jwk/jwk.ts:144) silently inherits the extra validity window, and an expired token can still be replayed for up to one second. No test in the tree pins the boundary, so the suite stays green. The challenge re-evaluates the extracted condition: it passes on the base (`<=`) and fails on the merged tree (`<`) for `exp === now`.\",\n      \"id\": \"jwt-exp-boundary-accepts-expired-token\",\n      \"kind\": \"behavior-regression\",\n      \"severity\": \"medium\",\n      \"title\": \"Token is accepted at its exp second after the comparison is loosened\"\n    }\n  ],\n  \"summary\": \"The change in src/utils/jwt/jwt.ts replaces `payload.exp <= now` with `payload.exp < now`, so a token whose `exp` equals the current second is now accepted instead of rejected, contrary to RFC 7519 section 4.1.4. No in-tree test covers the boundary, so the suite still passes, but every consumer of `Jwt.verify` gets a one-second-weaker expiry check. The finding carries a boundary challenge that is green on the base and red on the merged tree.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": []
+}

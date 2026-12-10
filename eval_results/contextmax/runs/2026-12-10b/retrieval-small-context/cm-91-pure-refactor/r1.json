@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4699,
+      "cachedPromptTokens": 0,
+      "completionTokens": 176,
+      "reasoningTokens": 48,
+      "totalTokens": 4875
+    },
+    "latencyMs": 1973,
+    "attempts": 1,
+    "treeSha256": "08933306bbf4b0964985ab32c2e7550ca09820a040246c025113082c49007d42",
+    "treeFiles": 1,
+    "treeTokens": 3566,
+    "promptSha256": "537bd802c1455224bd84ab9afdcd07ce6b913b6cc9d4c4308680475cb2c80adc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter of `_decodeURI` from `value` to `input` in `src/utils/url.ts` (lines 241-246); the body still tests for '+', replaces it with a space, and delegates to `tryDecodeURIComponent`. Its only callers are inside `_getQueryParam` (lines 284, 313, 328), which pass positional arguments and are unaffected by a parameter name change. No caller in the tree depends on the parameter name, and no behavior changes.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4699,
+      "completionTokens": 176,
+      "totalTokens": 4875,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 48
+    },
+    "latencyMs": 1973,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht2fbh_ujpjvr",
+    "finishReason": "stop",
+    "treeSha256": "08933306bbf4b0964985ab32c2e7550ca09820a040246c025113082c49007d42",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only renames the local parameter of `_decodeURI` from `value` to `input` in `src/utils/url.ts` (lines 241-246); the body still tests for '+', replaces it with a space, and delegates to `tryDecodeURIComponent`. Its only callers are inside `_getQueryParam` (lines 284, 313, 328), which pass positional arguments and are unaffected by a parameter name change. No caller in the tree depends on the parameter name, and no behavior changes.\",\"findings\":[]}"
+  },
+  "replays": []
+}

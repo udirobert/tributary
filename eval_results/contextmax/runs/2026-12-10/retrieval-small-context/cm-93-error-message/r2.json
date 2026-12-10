@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 3941,
+      "cachedPromptTokens": 0,
+      "completionTokens": 215,
+      "reasoningTokens": 114,
+      "totalTokens": 4156
+    },
+    "latencyMs": 5515,
+    "attempts": 1,
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "treeFiles": 1,
+    "treeTokens": 3077,
+    "promptSha256": "8e356de4bd35ace99fca718ca8425ba2eb5b5b0154b4a6b80a8963d1162d7ada"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only enriches the invalid-cookie-name error with the offending name. The whole tree contains a single file, src/utils/cookie.ts, and nothing in it inspects or matches that message text (the only throw at lines 175-177 is not caught or string-matched anywhere), so no caller can break. The name is interpolated into an Error message only, with no parsing or security-relevant sink.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 3941,
+      "completionTokens": 215,
+      "totalTokens": 4156,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 114
+    },
+    "latencyMs": 5515,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhshaij_rictgg",
+    "finishReason": "stop",
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only enriches the invalid-cookie-name error with the offending name. The whole tree contains a single file, src/utils/cookie.ts, and nothing in it inspects or matches that message text (the only throw at lines 175-177 is not caught or string-matched anywhere), so no caller can break. The name is interpolated into an Error message only, with no parsing or security-relevant sink.\",\"findings\":[]}"
+  },
+  "replays": []
+}

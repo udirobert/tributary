@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086196,
+      "cachedPromptTokens": 1086080,
+      "completionTokens": 435,
+      "reasoningTokens": 287,
+      "totalTokens": 1086631
+    },
+    "latencyMs": 16405,
+    "attempts": 1,
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter of the non-exported `_decodeURI` helper in `src/utils/url.ts` (tree lines 241-246) from `value` to `input`, consistently across all three references inside the function. `_decodeURI` is private to the module; every caller (the `_getQueryParam` paths that decode names/values) passes positional arguments, so no caller in the tree depends on the parameter name and behavior is unchanged. I could not tie the change to any concrete break, and the deterministic gate reports the merged candidate passes the test suite.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086196,
+      "completionTokens": 435,
+      "totalTokens": 1086631,
+      "cachedPromptTokens": 1086080,
+      "reasoningTokens": 287
+    },
+    "latencyMs": 16405,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtb8od_xkkrh7",
+    "finishReason": "stop",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The diff only renames the local parameter of the non-exported `_decodeURI` helper in `src/utils/url.ts` (tree lines 241-246) from `value` to `input`, consistently across all three references inside the function. `_decodeURI` is private to the module; every caller (the `_getQueryParam` paths that decode names/values) passes positional arguments, so no caller in the tree depends on the parameter name and behavior is unchanged. I could not tie the change to any concrete break, and the deterministic gate reports the merged candidate passes the test suite.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

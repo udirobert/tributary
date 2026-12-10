@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 7059,
+      "cachedPromptTokens": 7040,
+      "completionTokens": 359,
+      "reasoningTokens": 156,
+      "totalTokens": 7418
+    },
+    "latencyMs": 1613,
+    "attempts": 1,
+    "treeSha256": "819e693b879934243d8e7bc56d31a7b69723a270b0f0854ca6ccd7d1463ec29a",
+    "treeFiles": 1,
+    "treeTokens": 6048,
+    "promptSha256": "9b225da73f670c0b705dfe1ac1f4e60faa25d5789b18baee0882fb260d31f004"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff adds a single test case inside the existing `mergePath` describe block in src/utils/url.test.ts. The assertion `mergePath('/', '/a')` === `'/a'` is consistent with behavior already pinned by neighbouring tests in the same file (line 276 `expect(mergePath('/', '/book', '/hey', '/say', '/')).toBe('/book/hey/say')`, line 285 `expect(mergePath('/', 'book')).toBe('/book')`, line 288 `expect(mergePath('/', '/book')).toBe('/book')`), so it encodes the existing root-base invariant rather than a new one. No production code is touched, no exported symbol or caller contract changes, and the added block imports nothing new (`mergePath` is already imported at line 10). The only nit is the under-indented `it(...)` block, which is style and not a defect.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 7059,
+      "completionTokens": 359,
+      "totalTokens": 7418,
+      "cachedPromptTokens": 7040,
+      "reasoningTokens": 156
+    },
+    "latencyMs": 1613,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsh3pe_hxl0qj",
+    "finishReason": "stop",
+    "treeSha256": "819e693b879934243d8e7bc56d31a7b69723a270b0f0854ca6ccd7d1463ec29a",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff adds a single test case inside the existing `mergePath` describe block in src/utils/url.test.ts. The assertion `mergePath('/', '/a')` === `'/a'` is consistent with behavior already pinned by neighbouring tests in the same file (line 276 `expect(mergePath('/', '/book', '/hey', '/say', '/')).toBe('/book/hey/say')`, line 285 `expect(mergePath('/', 'book')).toBe('/book')`, line 288 `expect(mergePath('/', '/book')).toBe('/book')`), so it encodes the existing root-base invariant rather than a new one. No production code is touched, no exported symbol or caller contract changes, and the added block imports nothing new (`mergePath` is already imported at line 10). The only nit is the under-indented `it(...)` block, which is style and not a defect.\",\"findings\":[]}"
+  },
+  "replays": []
+}

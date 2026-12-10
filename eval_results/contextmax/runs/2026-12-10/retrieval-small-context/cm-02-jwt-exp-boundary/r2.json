@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4036,
+      "cachedPromptTokens": 3968,
+      "completionTokens": 498,
+      "reasoningTokens": 390,
+      "totalTokens": 4534
+    },
+    "latencyMs": 3208,
+    "attempts": 1,
+    "treeSha256": "ee5f105ebcd6280ca82f80b84e52a148ecc7aaeb0afbed0069bd22fca053122e",
+    "treeFiles": 1,
+    "treeTokens": 3216,
+    "promptSha256": "ccc785bff510b22ba6e4652dfe9a05cf669662224c5116032d46cfd93e7ae675"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only change is the expiration boundary in src/utils/jwt/jwt.ts:151, from `payload.exp <= now` to `payload.exp < now`, which matches the stated intent that a token be rejected only once its `exp` second has passed. The tree contains no other caller or test that depends on the old inclusive boundary, and the signature/API surface is unchanged, so no unedited caller can break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4036,
+      "completionTokens": 498,
+      "totalTokens": 4534,
+      "cachedPromptTokens": 3968,
+      "reasoningTokens": 390
+    },
+    "latencyMs": 3208,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsfar5_jkaj15",
+    "finishReason": "stop",
+    "treeSha256": "ee5f105ebcd6280ca82f80b84e52a148ecc7aaeb0afbed0069bd22fca053122e",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The only change is the expiration boundary in src/utils/jwt/jwt.ts:151, from `payload.exp <= now` to `payload.exp < now`, which matches the stated intent that a token be rejected only once its `exp` second has passed. The tree contains no other caller or test that depends on the old inclusive boundary, and the signature/API surface is unchanged, so no unedited caller can break.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

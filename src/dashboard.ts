@@ -780,6 +780,12 @@ export const DASHBOARD_HTML = `<!doctype html>
         var gok = t.gate.exitCode === 0;
         gateMark = '<span class="gate-mark ' + (gok ? 'ok' : 'bad') + '">' + (gok ? 'gate ✓' : 'gate ✗') + '</span>';
       }
+      if (t.confluenceReview && t.confluenceReview.status !== 'skipped') {
+        var cr = t.confluenceReview;
+        var crOk = cr.status === 'ok' && cr.verdict !== 'block';
+        gateMark += '<span class="gate-mark ' + (crOk ? 'ok' : 'bad') + '">' +
+          (cr.status === 'blocked' ? 'review ✗' : cr.status === 'ok' ? 'review ✓' : 'review ?') + '</span>';
+      }
       return '<div class="spec-row" data-task="' + esc(t.id) + '" data-status="' + esc(t.status) + '" data-idx="' + idx + '">' +
         '<div class="spec-top"><span class="st ' + esc(t.status) + '">' + esc(t.status) + '</span>' +
         '<span class="agent">' + esc(t.agentId) + '</span>' + gateMark + '</div>' +
@@ -881,6 +887,31 @@ export const DASHBOARD_HTML = `<!doctype html>
         (g.exitCode === 0 ? '✓ passed' : '✗ rejected') + '</span>' +
         '<span class="muted" style="font-size:11px">' + esc(g.provider) + ' · exit ' + esc(String(g.exitCode)) + ' · ' + esc(String(g.durationMs)) + 'ms</span></div>' +
         spec + verifyHtml + (g.output ? '<pre>' + esc(g.output) + '</pre>' : '') + '</div>');
+    }
+
+    if (t.confluenceReview) {
+      var cr = t.confluenceReview;
+      var crState = cr.status === 'blocked' ? '✗ challenge reproduced' : cr.status === 'ok' ? '✓ reviewed' : '⊘ ' + esc(cr.status);
+      var crCounts = [];
+      if (typeof cr.citationValid === 'number') crCounts.push('citations ' + esc(String(cr.citationValid)) + '/' + esc(String(cr.citationValid + (cr.citationInvalid || 0))));
+      if (typeof cr.reproduced === 'number') crCounts.push('reproduced ' + esc(String(cr.reproduced)));
+      if (cr.model) crCounts.push(esc(cr.model));
+      if (typeof cr.latencyMs === 'number') crCounts.push((Math.round(cr.latencyMs / 100) / 10) + 's');
+      if (typeof cr.inputTokens === 'number') crCounts.push((cr.inputTokens / 1e6).toFixed(2) + 'M in');
+      var crFindings = (cr.findings && cr.findings.length) ? cr.findings.map(function (f) {
+        var cits = (f.citations || []).map(function (c) {
+          return '<code>' + esc(c.path) + ':' + esc(String(c.startLine)) + '-' + esc(String(c.endLine)) + '</code>';
+        }).join(' ');
+        return '<details><summary><b>' + esc(f.severity || 'info') + '</b> ' + esc(f.title || f.id || '') + '</summary>' +
+          '<p>' + esc(f.detail || '') + '</p>' + (cits ? '<p class="muted" style="font-size:11px">' + cits + '</p>' : '') + '</details>';
+      }).join('') : '<p class="muted">No findings.</p>';
+      parts.push('<div class="dsec"><h4>Confluence review — whole repository</h4>' +
+        '<div class="gate-head"><span class="verdict ' + (cr.status === 'blocked' ? 'bad' : cr.status === 'ok' ? 'ok' : '') + '">' + crState + '</span>' +
+        '<span class="muted" style="font-size:11px">' + esc(cr.mode) + ' · ' + crCounts.join(' · ') + '</span></div>' +
+        (cr.summary ? '<p>' + esc(cr.summary) + '</p>' : '') +
+        (cr.reason ? '<p class="muted" style="font-size:11.5px">' + esc(cr.reason) + '</p>' : '') +
+        (cr.challenge ? '<pre>' + esc(cr.challenge.command) + ' → exit ' + esc(String(cr.challenge.exitCode)) + '\n' + esc(cr.challenge.stderr || cr.challenge.stdout || '') + '</pre>' : '') +
+        crFindings + '</div>');
     }
 
     if (t.resolution) {

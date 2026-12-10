@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4519,
+      "cachedPromptTokens": 0,
+      "completionTokens": 297,
+      "reasoningTokens": 179,
+      "totalTokens": 4816
+    },
+    "latencyMs": 7284,
+    "attempts": 1,
+    "treeSha256": "08933306bbf4b0964985ab32c2e7550ca09820a040246c025113082c49007d42",
+    "treeFiles": 1,
+    "treeTokens": 3566,
+    "promptSha256": "537bd802c1455224bd84ab9afdcd07ce6b913b6cc9d4c4308680475cb2c80adc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter `value` to `input` inside `_decodeURI` (src/utils/url.ts, merged lines 241-246) and updates its two uses. The function body references nothing but that parameter, so there is no shadowing or capture change, and all callers (`_decodeURI` is invoked at lines 284, 313, 328) pass positional arguments, which are unaffected by a parameter rename. No behavior change, no caller impact.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4519,
+      "completionTokens": 297,
+      "totalTokens": 4816,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 179
+    },
+    "latencyMs": 7284,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsgvrg_q7mmtg",
+    "finishReason": "stop",
+    "treeSha256": "08933306bbf4b0964985ab32c2e7550ca09820a040246c025113082c49007d42",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only renames the local parameter `value` to `input` inside `_decodeURI` (src/utils/url.ts, merged lines 241-246) and updates its two uses. The function body references nothing but that parameter, so there is no shadowing or capture change, and all callers (`_decodeURI` is invoked at lines 284, 313, 328) pass positional arguments, which are unaffected by a parameter rename. No behavior change, no caller impact.\",\"findings\":[]}"
+  },
+  "replays": []
+}

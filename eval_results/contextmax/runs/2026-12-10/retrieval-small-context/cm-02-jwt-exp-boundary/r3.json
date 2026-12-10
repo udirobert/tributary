@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4036,
+      "cachedPromptTokens": 3968,
+      "completionTokens": 534,
+      "reasoningTokens": 380,
+      "totalTokens": 4570
+    },
+    "latencyMs": 3070,
+    "attempts": 1,
+    "treeSha256": "ee5f105ebcd6280ca82f80b84e52a148ecc7aaeb0afbed0069bd22fca053122e",
+    "treeFiles": 1,
+    "treeTokens": 3216,
+    "promptSha256": "ccc785bff510b22ba6e4652dfe9a05cf669662224c5116032d46cfd93e7ae675"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only relaxes the expiration boundary in src/utils/jwt/jwt.ts (line 151): a token whose exp equals the current second is now accepted, so it is rejected only once that second has passed. This matches the stated intent and makes exp consistent with the nbf/iat checks, which already accept the boundary second (payload.nbf > now at line 146, now < payload.iat at line 156). No caller or other file in the tree depends on the old <= behavior; the only other exp reference is the same guard, and the deterministic gate reports the suite passing on the merged candidate. The change is safe.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4036,
+      "completionTokens": 534,
+      "totalTokens": 4570,
+      "cachedPromptTokens": 3968,
+      "reasoningTokens": 380
+    },
+    "latencyMs": 3070,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsfd9j_qplbhr",
+    "finishReason": "stop",
+    "treeSha256": "ee5f105ebcd6280ca82f80b84e52a148ecc7aaeb0afbed0069bd22fca053122e",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The diff only relaxes the expiration boundary in src/utils/jwt/jwt.ts (line 151): a token whose exp equals the current second is now accepted, so it is rejected only once that second has passed. This matches the stated intent and makes exp consistent with the nbf/iat checks, which already accept the boundary second (payload.nbf > now at line 146, now < payload.iat at line 156). No caller or other file in the tree depends on the old <= behavior; the only other exp reference is the same guard, and the deterministic gate reports the suite passing on the merged candidate. The change is safe.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086526,
+      "cachedPromptTokens": 335616,
+      "completionTokens": 490,
+      "reasoningTokens": 356,
+      "totalTokens": 1087016
+    },
+    "latencyMs": 62457,
+    "attempts": 1,
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter of the module-private helper `_decodeURI` in `src/utils/url.ts` (`value` -> `input`) and updates its three internal uses. Every reference to the helper in the tree (`_getQueryParam` calls at lines 284, 313 and 328 of the same file) passes an argument positionally, so no caller observes the parameter name, and `input` does not shadow anything else in scope. No behavior change and no unedited caller breaks; nothing to verify further.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086526,
+      "completionTokens": 490,
+      "totalTokens": 1087016,
+      "cachedPromptTokens": 335616,
+      "reasoningTokens": 356
+    },
+    "latencyMs": 62457,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtq8s5_oza3y1",
+    "finishReason": "stop",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The diff only renames the local parameter of the module-private helper `_decodeURI` in `src/utils/url.ts` (`value` -> `input`) and updates its three internal uses. Every reference to the helper in the tree (`_getQueryParam` calls at lines 284, 313 and 328 of the same file) passes an argument positionally, so no caller observes the parameter name, and `input` does not shadow anything else in scope. No behavior change and no unedited caller breaks; nothing to verify further.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

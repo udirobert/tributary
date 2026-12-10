@@ -155,6 +155,11 @@ the SIE integration, real-target operation, approval/intake boundary,
 baseline-aware semantic gating, measurement harness, and Infer-a-Thon evidence
 are new in the hackathon window.
 
+**Additive long-context opportunity:** [`docs/CONTEXTMAX.md`](docs/CONTEXTMAX.md)
+evaluates SubQ Savant as a whole-repository confluence reviewer. The plan keeps
+the control-plane boundary unchanged: Savant may surface and localize semantic
+risk, while deterministic verification remains the landing authority.
+
 ### The differentiator: conflicts git cannot see
 
 **7 of 7** semantic-conflict cases were merged _cleanly by git_ and then refused
@@ -169,6 +174,87 @@ works.
 
 **Reviewer's entry point: [`docs/JUDGES.md`](docs/JUDGES.md)** — criteria →
 evidence → the command that reproduces it.
+
+### Measured: whole-repo review with SubQ Savant (ContextMax)
+
+A second semantic gate sits in front of the deterministic one. For a merge
+candidate, Tributary serializes the **complete merged repository as one text
+artifact** — 519 files, about 1.04M tokens on the pinned Hono checkout — and asks
+SubQ Savant (`subq-savant-1.4`, 4M context, OpenAI-compatible API) whether the
+integrated tree still means what the repository means. The prompt carries the
+intent, the unified diff, the claim map and the gate evidence first, then the
+whole tree.
+
+Savant must answer in a fixed schema. Every finding needs an **exact citation**
+(`path:start-end` plus a verbatim quote, validated against the serialized tree
+character for character) and a **challenge script** that isolates the claimed
+break. The challenge is then replayed by the sandbox on the pre-merge tree and
+on the merged tree; only a finding whose script exits 0 on trunk and non-zero on
+the merged candidate is block-eligible. **Model prose alone can never stop
+trunk.** `TRIBUTARY_REVIEW_MODE=advisory` (default) annotates;
+`enforce-validated` lets reproduced findings block; `TRIBUTARY_CONFLUENCE_REVIEW=off`
+disables the review.
+
+Measured on six candidate merges against `hono@717dc17` — two true positives
+that pass Hono's own suite, merge textually, and break an invariant owned by a
+file the patch does not touch, plus four clean controls:
+
+| case                                               | expect | git-only | repo test suite | bounded retrieval | Savant, verdict only | Savant, validated |
+| -------------------------------------------------- | ------ | -------- | --------------- | ----------------- | -------------------- | ----------------- |
+| cm-01 literal `+` rewritten in path params/cookies | block  | 0/1      | 0/1             | 1/3               | 3/3                  | **3/3**           |
+| cm-02 JWT accepted at the exp second               | block  | 0/1      | 0/1             | 0/3               | 3/3                  | **3/3**           |
+| cm-90 comment-only                                 | land   | 0/1      | 0/1             | 0/3               | 0/3                  | 0/3               |
+| cm-91 local rename                                 | land   | 0/1      | 0/1             | 0/3               | 0/3                  | 0/3               |
+| cm-92 test-only                                    | land   | 0/1      | 0/1             | 0/3               | 0/3                  | 0/3               |
+| cm-93 error-message text                           | land   | 0/1      | 0/1             | 0/3               | 0/3                  | 0/3               |
+
+Blocks out of repeats; a true positive counts only when at least 2 of 3 repeats
+block, and any control block is a false block. Whole-repo Savant caught both
+true positives 3/3 with valid citations and **six reproduced challenges**, and
+blocked none of the four controls. The repo's own suite missed both (they pass
+it by construction); bounded retrieval missed both at the threshold, and
+git-only has nothing to see. The verdict-only ablation also caught both true
+positives and blocked no control — the value of the challenge step there is not
+extra discrimination but **authority**: the product path cannot stop trunk on
+prose, only on a finding whose script passes on trunk and fails on the merged
+tree. Cold reviews take about two minutes; repeats on an unchanged tree reuse
+the API's prompt cache and finish in 10–90 s.
+
+Demo (27 s, 1080×1920, silent terminal capture):
+[`eval_results/contextmax/demo/contextmax-demo-vertical.mp4`](eval_results/contextmax/demo/contextmax-demo-vertical.mp4)
+— corpus validation with both challenges replayed, the measured arm table, and
+one full review ending in `decision: trunk refuses`. The spine is
+`scripts/contextmax-demo-session.sh`; every command in it is executed live on
+the pinned checkout (the review step reads the frozen run's recorded repeat).
+
+Evidence: [`eval_results/contextmax/runs/2026-12-10c/`](eval_results/contextmax/runs/2026-12-10c/)
+— `params.json` (frozen commands), `manifest.json` (Tributary commit, corpus
+commit, cases/challenge hashes, per-arm model and prompt/tree hashes),
+`table.md`, and one JSON per repeat including the review, citations and both
+challenge replays. Reproduce:
+
+```sh
+npx tsx scripts/prepare-hono-target.ts          # pins hono@717dc17 at /tmp/hono-target
+npx tsx eval/contextmax/runner.ts --validate    # every challenge passes on trunk, fails merged
+npx tsx eval/contextmax/runner.ts --arm whole-repo-savant \
+  --repeats 3 --concurrency 2 --effort high --max-tokens 32768 \
+  --out eval_results/contextmax/runs/<id>
+npx tsx scripts/contextmax-show.ts --file eval_results/contextmax/runs/<id>/whole-repo-savant/cm-01-literal-plus/r1.json
+npx tsx scripts/contextmax-manifest.ts --run eval_results/contextmax/runs/<id>
+```
+
+Honest limits. The corpus has two true positives and four controls; the plan's
+ambition was six, and candidates that survive the suite, merge cleanly and break
+an untouched caller were surveyed and most eliminated because Hono's suite
+already pins them. The bounded-retrieval arm runs the **lexical fallback branch
+of `server/context-index.ts`** because no SIE embedding key was provisioned in
+the measurement environment; with SIE the seed quality would improve, and that
+is disclosed in the run's `params.json`. An earlier run (2026-12-10b) used a
+predecessor selector that resolved importer specs without extensions and is
+kept, disclosed, but not used for the gate. Prompts were frozen per run: the
+pilot run (2026-12-10) used a tree-first prompt; run c adds an
+executable-proof recipe after run b showed one correct finding whose challenge
+sliced after `=>` and failed on trunk.
 
 ## Architecture
 

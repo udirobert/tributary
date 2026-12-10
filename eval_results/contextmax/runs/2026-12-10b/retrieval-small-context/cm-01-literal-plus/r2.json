@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4671,
+      "cachedPromptTokens": 0,
+      "completionTokens": 2996,
+      "reasoningTokens": 2833,
+      "totalTokens": 7667
+    },
+    "latencyMs": 48298,
+    "attempts": 1,
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "treeFiles": 1,
+    "treeTokens": 3571,
+    "promptSha256": "037cfaf98aff6100960e4dfc3ddba83934ed8f32c2e2a23662a1459e90473453"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only in-tree consumer of tryDecodeURIComponent is _decodeURI (src/utils/url.ts:241-246), which already normalizes '+' to space before calling it, so the added str.replace(/\\+/g, ' ') in the non-percent branch is a no-op for every reachable call site. getPath uses tryDecode with decodeURIWithPreservedPercent rather than tryDecodeURIComponent, so it is unaffected. The change is asymmetric for direct callers of the exported helper (a '+' is converted only when no '%' is present), but I could not tie that to a concrete in-tree break, and external consumers are not part of this tree.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4671,
+      "completionTokens": 2996,
+      "totalTokens": 7667,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 2833
+    },
+    "latencyMs": 48298,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsyf03_qy6l39",
+    "finishReason": "stop",
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The only in-tree consumer of tryDecodeURIComponent is _decodeURI (src/utils/url.ts:241-246), which already normalizes '+' to space before calling it, so the added str.replace(/\\\\+/g, ' ') in the non-percent branch is a no-op for every reachable call site. getPath uses tryDecode with decodeURIWithPreservedPercent rather than tryDecodeURIComponent, so it is unaffected. The change is asymmetric for direct callers of the exported helper (a '+' is converted only when no '%' is present), but I could not tie that to a concrete in-tree break, and external consumers are not part of this tree.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

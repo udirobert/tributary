@@ -17,6 +17,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import {
 	chmodSync,
+	existsSync,
 	mkdtempSync,
 	mkdirSync,
 	rmSync,
@@ -287,7 +288,13 @@ async function runGate(
 			writeFileSync(full, content);
 		}
 		writeFileSync(join(dir, GATE_FILENAME), GATE_SOURCE);
-		if (process.env.TRIBUTARY_VERIFY_COMMAND) {
+		// A caller-supplied verification command wins only when the tree does not
+		// already carry one. Challenge replay writes its own command into the tree;
+		// letting the ambient env overwrite it would run the wrong check.
+		if (
+			process.env.TRIBUTARY_VERIFY_COMMAND &&
+			!existsSync(join(dir, ".tributary-verify.json"))
+		) {
 			writeFileSync(
 				join(dir, ".tributary-verify.json"),
 				process.env.TRIBUTARY_VERIFY_COMMAND,

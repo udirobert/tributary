@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086139,
+      "cachedPromptTokens": 278528,
+      "completionTokens": 762,
+      "reasoningTokens": 650,
+      "totalTokens": 1086901
+    },
+    "latencyMs": 78162,
+    "attempts": 1,
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only interpolates the offending cookie name into the existing error message in src/utils/cookie.ts#_serialize. The sole callers that assert on this message are in src/utils/cookie.test.ts, and they use toThrowError('Invalid cookie name'), which is a substring match and still holds for 'Invalid cookie name: <name>'. No other caller in the tree depends on the exact message text, so nothing breaks.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086139,
+      "completionTokens": 762,
+      "totalTokens": 1086901,
+      "cachedPromptTokens": 278528,
+      "reasoningTokens": 650
+    },
+    "latencyMs": 78162,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtdh11_hzzjri",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The change only interpolates the offending cookie name into the existing error message in src/utils/cookie.ts#_serialize. The sole callers that assert on this message are in src/utils/cookie.test.ts, and they use toThrowError('Invalid cookie name'), which is a substring match and still holds for 'Invalid cookie name: <name>'. No other caller in the tree depends on the exact message text, so nothing breaks.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

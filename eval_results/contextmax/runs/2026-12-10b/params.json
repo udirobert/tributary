@@ -1,0 +1,78 @@
+{
+	"run": "2026-12-10b",
+	"note": "Frozen measured run after one prompt revision. The pilot run (2026-12-10) used a tree-first prompt and is kept unchanged for comparison; it is not mixed into these aggregates.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-target",
+		"commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+		"cases": 6,
+		"truePositives": ["cm-01-literal-plus", "cm-02-jwt-exp-boundary"],
+		"controls": ["cm-90-comment-only", "cm-91-pure-refactor", "cm-92-test-only", "cm-93-error-message"]
+	},
+	"arms": {
+		"git-only": {
+			"repeats": 1,
+			"command": "npx tsx eval/contextmax/runner.ts --arm git-only --repeats 1 --out eval_results/contextmax/runs/2026-12-10b"
+		},
+		"deterministic-gate": {
+			"repeats": 1,
+			"command": "npx tsx eval/contextmax/runner.ts --arm deterministic-gate --repeats 1 --out eval_results/contextmax/runs/2026-12-10b"
+		},
+		"retrieval-small-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"retrieval": "changed files + direct importers, cap 7",
+			"command": "npx tsx eval/contextmax/runner.ts --arm retrieval-small-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10b"
+		},
+		"whole-repo-savant": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-savant --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10b"
+		},
+		"whole-repo-no-challenge": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-no-challenge --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10b"
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"disclosures": [
+		"The retrieval-small-context arm in this run executed a predecessor of the product-faithful selector: it seeded from the changed files and tried to add direct importers, but importer specs were resolved without file extensions, so the importer match never fired. The arm therefore behaved as changed-files-only, although the command below did not change. Run 2026-12-10c replaces it with a mirror of server/context-index.ts (top-7 goal-scored seeds, local-import expansion cap 10, 14k/file and 55k total).",
+		"The challenge-construction recipe (complete-expression slicing, textual assertions) was added to the system prompt after this run's process started; every row here uses the change-first prompt without that recipe. Run 2026-12-10c adds it.",
+		"The harness accepted --effort and --max-tokens but built a ReviewOptions object it never forwarded, so reviewConfluence ran with client defaults: reasoningEffort high (same as recorded) and maxTokens 16384 (half the recorded value). No completion came near either cap, so the cap never bound; the recorded commands and flags remain as executed. The forwarding bug is fixed in the runner after this run; the recorded settings are restated in 'effectiveApi'.",
+		"Repeats were not cherry-picked: every repeat that completed is present, including failed challenges and invalid citations."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high (client default)",
+		"maxTokens": 16384,
+		"maxCompletionTokensObserved": 7191
+	},
+	"promptRevision": {
+		"reason": "Pilot run whole-repo detection was 1/3 on cm-01: one repetition returned the exact finding with zero citations, another judged the change clean. The prompt placed the 1M-token tree before the task and the schema allowed empty citation lists.",
+		"changes": [
+			"proposed change (intent/diff/claim map/gate evidence) now precedes the tree; a reminder closes the message",
+			"changed files derived from the diff are named in the intent block and the reminder",
+			"every finding must carry at least one citation (schema minItems 1)",
+			"rule 6: suspicion without a citation returns 'uncertain' rather than being dropped"
+		],
+		"appliesTo": ["retrieval-small-context", "whole-repo-savant", "whole-repo-no-challenge"]
+	}
+}

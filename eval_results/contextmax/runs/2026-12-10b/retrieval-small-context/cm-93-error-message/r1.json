@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4121,
+      "cachedPromptTokens": 0,
+      "completionTokens": 197,
+      "reasoningTokens": 94,
+      "totalTokens": 4318
+    },
+    "latencyMs": 2551,
+    "attempts": 1,
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "treeFiles": 1,
+    "treeTokens": 3077,
+    "promptSha256": "8e356de4bd35ace99fca718ca8425ba2eb5b5b0154b4a6b80a8963d1162d7ada"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only enriches the error message thrown by `_serialize` for an invalid cookie name (src/utils/cookie.ts line 176). Its only callers in the tree are `serialize` (line 268) and `serializeSigned` (line 280), neither of which inspects the message text, and there is no test or other consumer that matches on 'Invalid cookie name'. No caller breaks.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4121,
+      "completionTokens": 197,
+      "totalTokens": 4318,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 94
+    },
+    "latencyMs": 2551,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht35bv_2ovs3y",
+    "finishReason": "stop",
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only enriches the error message thrown by `_serialize` for an invalid cookie name (src/utils/cookie.ts line 176). Its only callers in the tree are `serialize` (line 268) and `serializeSigned` (line 280), neither of which inspects the message text, and there is no test or other consumer that matches on 'Invalid cookie name'. No caller breaks.\",\"findings\":[]}"
+  },
+  "replays": []
+}

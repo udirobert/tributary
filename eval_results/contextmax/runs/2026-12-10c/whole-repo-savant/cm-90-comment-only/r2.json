@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086524,
+      "cachedPromptTokens": 1086464,
+      "completionTokens": 206,
+      "reasoningTokens": 100,
+      "totalTokens": 1086730
+    },
+    "latencyMs": 16372,
+    "attempts": 1,
+    "treeSha256": "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+    "treeFiles": 519,
+    "treeTokens": 1038187,
+    "promptSha256": "296449ce7f17d5b1299237e0159797cd25c50c9065d99fcb9924708a783c4720"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed change adds only a two-line comment above `_decodeURI` in `src/utils/url.ts`; no code, signature, or behavior changes. The merged tree shows the same `_decodeURI` implementation (`value.replace(/\\+/g, ' ')` before `tryDecodeURIComponent`), and all callers (`_getQueryParam`) are unaffected. No concrete break can be tied to this change.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086524,
+      "completionTokens": 206,
+      "totalTokens": 1086730,
+      "cachedPromptTokens": 1086464,
+      "reasoningTokens": 100
+    },
+    "latencyMs": 16372,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtokmk_zy06vr",
+    "finishReason": "stop",
+    "treeSha256": "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+    "rawContent": "{\"findings\": [], \"summary\": \"The proposed change adds only a two-line comment above `_decodeURI` in `src/utils/url.ts`; no code, signature, or behavior changes. The merged tree shows the same `_decodeURI` implementation (`value.replace(/\\\\+/g, ' ')` before `tryDecodeURIComponent`), and all callers (`_getQueryParam`) are unaffected. No concrete break can be tied to this change.\", \"verdict\": \"land\"}"
+  },
+  "replays": []
+}

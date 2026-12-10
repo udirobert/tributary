@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20149,
+      "cachedPromptTokens": 512,
+      "completionTokens": 1303,
+      "reasoningTokens": 1064,
+      "totalTokens": 21452
+    },
+    "latencyMs": 22457,
+    "attempts": 1,
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "treeFiles": 13,
+    "treeTokens": 18115,
+    "promptSha256": "fbdc92ed2c9cb6801979fe868025ed28743ae6bed74d939816328bc49b3f68c9",
+    "retrievalSeeds": [
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/reg-exp-router/trie.ts",
+      "benchmarks/jsx-dom/benchmark.ts",
+      "src/middleware/combine/index.ts",
+      "docs/MAINTAINING.md",
+      "README.md"
+    ],
+    "retrievalExpanded": [
+      "src/router/utils.ts",
+      "src/router.ts",
+      "src/utils/url.ts",
+      "src/router/reg-exp-router/matcher.ts",
+      "src/jsx/dom/jsx-runtime.ts",
+      "src/jsx/dom/render.ts",
+      "src/compose.ts",
+      "src/context.ts",
+      "src/router/trie-router/index.ts",
+      "src/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "I could not verify this change. The changed file `src/utils/jwt/jwt.ts` is not among the 13 files serialized in the repository tree (the tree contains jsx/dom, combine middleware, router files and utilities, but no jwt module), so I have no merged text to read at the changed lines and no exact quote I could cite. No other file in the tree imports or references JWT verification, so there is no caller I can show breaking. The one behavior worth checking is the boundary itself: moving from `payload.exp <= now` to `payload.exp < now` makes a token acceptable at the exact second of its `exp`, which is the opposite of RFC 7519's 'current date/time MUST be before the expiration date/time' rule and would flip any test asserting that `exp === now` is rejected. That is a suspicion I cannot support with a citation because neither the source nor its tests are in front of me, so I am not blocking; I am flagging that the merged file and its tests need to be reviewed directly before landing.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20149,
+      "completionTokens": 1303,
+      "totalTokens": 21452,
+      "cachedPromptTokens": 512,
+      "reasoningTokens": 1064
+    },
+    "latencyMs": 22457,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtaca1_bflq4k",
+    "finishReason": "stop",
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "rawContent": "{\"verdict\":\"uncertain\",\"summary\":\"I could not verify this change. The changed file `src/utils/jwt/jwt.ts` is not among the 13 files serialized in the repository tree (the tree contains jsx/dom, combine middleware, router files and utilities, but no jwt module), so I have no merged text to read at the changed lines and no exact quote I could cite. No other file in the tree imports or references JWT verification, so there is no caller I can show breaking. The one behavior worth checking is the boundary itself: moving from `payload.exp <= now` to `payload.exp < now` makes a token acceptable at the exact second of its `exp`, which is the opposite of RFC 7519's 'current date/time MUST be before the expiration date/time' rule and would flip any test asserting that `exp === now` is rejected. That is a suspicion I cannot support with a citation because neither the source nor its tests are in front of me, so I am not blocking; I am flagging that the merged file and its tests need to be reviewed directly before landing.\" ,\"findings\":[]}"
+  },
+  "replays": []
+}

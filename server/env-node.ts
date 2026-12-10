@@ -16,6 +16,7 @@
  */
 import { DatabaseSync } from "node:sqlite";
 import { makeSandboxGate, sandboxProvider } from "./sandbox";
+import { makeConfluenceReviewer } from "./confluence-gate";
 import { vultrInference } from "./vultr-ai";
 import { openAiInference } from "./openai-ai";
 import { readRepoSnapshot } from "./repo-snapshot";
@@ -136,6 +137,19 @@ export function buildEnv(
 	const gate = makeSandboxGate();
 	if (gate) env.SANDBOX_GATE = gate;
 
+	// ── CONFLUENCE_REVIEW: whole-repo Savant review after a green gate ───
+	// Advisory by default; TRIBUTARY_REVIEW_MODE=enforce-validated is the only
+	// setting that lets a reproduced challenge refuse a landing.
+	const reviewMode =
+		process.env.TRIBUTARY_REVIEW_MODE === "enforce-validated"
+			? ("enforce-validated" as const)
+			: ("advisory" as const);
+	const reviewer =
+		process.env.TRIBUTARY_CONFLUENCE_REVIEW === "off"
+			? undefined
+			: makeConfluenceReviewer({ gate, mode: reviewMode });
+	if (reviewer) env.CONFLUENCE_REVIEW = reviewer;
+
 	// ── RUNTIME_INFO: provider self-description for GET /config ─────────
 	env.RUNTIME_INFO = {
 		mode: "node/vultr",
@@ -162,6 +176,9 @@ export function buildEnv(
 						rerankModel: process.env.SIE_RERANK_MODEL,
 					},
 		approval: { required: process.env.TRIBUTARY_REQUIRE_APPROVAL === "1" },
+		review: reviewer
+			? { mode: reviewMode, model: process.env.SUBQ_MODEL ?? "subq-savant-1.4" }
+			: { mode: "off" },
 		triage:
 			process.env.TRIBUTARY_TRIAGE === "off"
 				? { strategy: "off" }

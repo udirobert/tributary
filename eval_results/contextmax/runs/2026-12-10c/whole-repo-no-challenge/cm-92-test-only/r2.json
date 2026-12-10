@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086518,
+      "cachedPromptTokens": 221184,
+      "completionTokens": 762,
+      "reasoningTokens": 559,
+      "totalTokens": 1087280
+    },
+    "latencyMs": 76622,
+    "attempts": 1,
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "treeFiles": 519,
+    "treeTokens": 1038183,
+    "promptSha256": "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "Test-only change in `src/utils/url.test.ts`: it adds `expect(mergePath('/', '/a')).toBe('/a')` inside `describe('mergePath')` (tree lines 262-264). The only production symbol involved is `mergePath` (`src/utils/url.ts` lines 187-198). For base `/` and sub `/a` it returns `/a`: the base already starts with a slash (no prefix added), the base ends with `/` (no separator added), and the sub's leading slash is stripped. That is also already asserted by the existing case `mergePath('/', '/api')` at line 27 of the same test file, and all callers of `mergePath` (hono-base, client, mount, request paths) are untouched. No caller can break from adding a test, and the assertion holds on the merged tree, so this lands.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086518,
+      "completionTokens": 762,
+      "totalTokens": 1087280,
+      "cachedPromptTokens": 221184,
+      "reasoningTokens": 559
+    },
+    "latencyMs": 76622,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhu8uyd_2z80hz",
+    "finishReason": "stop",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "rawContent": "{\"findings\":[],\"summary\":\"Test-only change in `src/utils/url.test.ts`: it adds `expect(mergePath('/', '/a')).toBe('/a')` inside `describe('mergePath')` (tree lines 262-264). The only production symbol involved is `mergePath` (`src/utils/url.ts` lines 187-198). For base `/` and sub `/a` it returns `/a`: the base already starts with a slash (no prefix added), the base ends with `/` (no separator added), and the sub's leading slash is stripped. That is also already asserted by the existing case `mergePath('/', '/api')` at line 27 of the same test file, and all callers of `mergePath` (hono-base, client, mount, request paths) are untouched. No caller can break from adding a test, and the assertion holds on the merged tree, so this lands.\" ,\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4121,
+      "cachedPromptTokens": 4096,
+      "completionTokens": 136,
+      "reasoningTokens": 31,
+      "totalTokens": 4257
+    },
+    "latencyMs": 1761,
+    "attempts": 1,
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "treeFiles": 1,
+    "treeTokens": 3077,
+    "promptSha256": "8e356de4bd35ace99fca718ca8425ba2eb5b5b0154b4a6b80a8963d1162d7ada"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only interpolates the offending cookie name into the existing 'Invalid cookie name' error thrown by _serialize. The complete tree contains the single changed file (src/utils/cookie.ts); its two callers, serialize (line 268) and serializeSigned (line 280), only propagate the thrown error and do not depend on the message text, and nothing in the tree matches on the old string. No concrete break is introduced.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4121,
+      "completionTokens": 136,
+      "totalTokens": 4257,
+      "cachedPromptTokens": 4096,
+      "reasoningTokens": 31
+    },
+    "latencyMs": 1761,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht362t_f0j2ng",
+    "finishReason": "stop",
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only interpolates the offending cookie name into the existing 'Invalid cookie name' error thrown by _serialize. The complete tree contains the single changed file (src/utils/cookie.ts); its two callers, serialize (line 268) and serializeSigned (line 280), only propagate the thrown error and do not depend on the message text, and nothing in the tree matches on the old string. No concrete break is introduced.\",\"findings\":[]}"
+  },
+  "replays": []
+}

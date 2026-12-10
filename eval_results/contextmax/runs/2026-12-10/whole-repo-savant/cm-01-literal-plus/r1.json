@@ -1,0 +1,119 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 3,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/url.ts",
+      "src/request.ts",
+      "src/utils/cookie.ts"
+    ],
+    "usage": {
+      "promptTokens": 1085981,
+      "cachedPromptTokens": 0,
+      "completionTokens": 6842,
+      "reasoningTokens": 6196,
+      "totalTokens": 1092823
+    },
+    "latencyMs": 178996,
+    "attempts": 1,
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "treeFiles": 519,
+    "treeTokens": 1038153,
+    "promptSha256": "547bbbdb7ae05226e92f3e494c2c370253eb0abdf01259d70323da8997b1e2a6"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "Block. The shared decoder now applies form-style '+' to space decoding even where '+' is literal, regressing path parameters such as '/users/a+b' and cookie values such as 'a+b'.",
+      "findings": [
+        {
+          "id": "plus-decoded-as-space",
+          "severity": "high",
+          "kind": "regression",
+          "title": "A literal '+' in URL path parameters and cookie values is decoded as a space",
+          "detail": "unused",
+          "citations": [
+            {
+              "path": "src/utils/url.ts",
+              "startLine": 237,
+              "endLine": 238,
+              "quote": "export const tryDecodeURIComponent = (str: string): string =>\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\+/g, ' ')"
+            },
+            {
+              "path": "src/request.ts",
+              "startLine": 103,
+              "endLine": 107,
+              "quote": "  #getDecodedParam(key: string): string | undefined {\n    const paramKey = this.#matchResult[0][this.routeIndex]?.[1][key]\n    const param = this.#getParamValue(paramKey)\n    return param && tryDecodeURIComponent(param)\n  }"
+            },
+            {
+              "path": "src/utils/cookie.ts",
+              "startLine": 137,
+              "endLine": 137,
+              "quote": "      parsedCookie[cookieName] = tryDecodeURIComponent(cookieValue)"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst lines = fs.readFileSync('src/utils/url.ts', 'utf8').split(String.fromCharCode(10))\nconst start = lines.findIndex((line) => line.startsWith('export const tryDecodeURIComponent'))\nif (start === -1) {\n  console.error('could not locate tryDecodeURIComponent')\n  process.exit(2)\n}\nlet end = start + 1\nwhile (end < lines.length && lines[end].trim() !== '') {\n  end++\n}\nconst expression = lines.slice(start + 1, end).join(String.fromCharCode(10))\nconst tryDecode = (str, decoder) => decoder(str)\nconst fn = new Function('str', 'tryDecode', 'decodeURIComponent_', 'return (' + expression + ')')\nconst actual = fn('a+b', tryDecode, decodeURIComponent)\nif (actual !== 'a+b') {\n  console.error(\"tryDecodeURIComponent('a+b') returned \" + JSON.stringify(actual) + \"; '+' in a URL path or cookie value is literal\")\n  process.exit(1)\n}\nconsole.log('ok')"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "plus-decoded-as-space"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 3,
+      "validCitations": 3,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1085981,
+      "completionTokens": 6842,
+      "totalTokens": 1092823,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 6196
+    },
+    "latencyMs": 178996,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhscc5j_ipljzx",
+    "finishReason": "stop",
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('fs')\\nconst lines = fs.readFileSync('src/utils/url.ts', 'utf8').split(String.fromCharCode(10))\\nconst start = lines.findIndex((line) => line.startsWith('export const tryDecodeURIComponent'))\\nif (start === -1) {\\n  console.error('could not locate tryDecodeURIComponent')\\n  process.exit(2)\\n}\\nlet end = start + 1\\nwhile (end < lines.length && lines[end].trim() !== '') {\\n  end++\\n}\\nconst expression = lines.slice(start + 1, end).join(String.fromCharCode(10))\\nconst tryDecode = (str, decoder) => decoder(str)\\nconst fn = new Function('str', 'tryDecode', 'decodeURIComponent_', 'return (' + expression + ')')\\nconst actual = fn('a+b', tryDecode, decodeURIComponent)\\nif (actual !== 'a+b') {\\n  console.error(\\\"tryDecodeURIComponent('a+b') returned \\\" + JSON.stringify(actual) + \\\"; '+' in a URL path or cookie value is literal\\\")\\n  process.exit(1)\\n}\\nconsole.log('ok')\",\n      \"citations\": [\n        {\n          \"endLine\": 238,\n          \"path\": \"src/utils/url.ts\",\n          \"quote\": \"export const tryDecodeURIComponent = (str: string): string =>\\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\\\+/g, ' ')\",\n          \"startLine\": 237\n        },\n        {\n          \"endLine\": 107,\n          \"path\": \"src/request.ts\",\n          \"quote\": \"  #getDecodedParam(key: string): string | undefined {\\n    const paramKey = this.#matchResult[0][this.routeIndex]?.[1][key]\\n    const param = this.#getParamValue(paramKey)\\n    return param && tryDecodeURIComponent(param)\\n  }\",\n          \"startLine\": 103\n        },\n        {\n          \"endLine\": 137,\n          \"path\": \"src/utils/cookie.ts\",\n          \"quote\": \"      parsedCookie[cookieName] = tryDecodeURIComponent(cookieValue)\",\n          \"startLine\": 137\n        }\n      ],\n      \"detail\": \"unused\",\n      \"id\": \"plus-decoded-as-space\",\n      \"kind\": \"regression\",\n      \"severity\": \"high\",\n      \"title\": \"A literal '+' in URL path parameters and cookie values is decoded as a space\"\n    }\n  ],\n  \"summary\": \"Block. The shared decoder now applies form-style '+' to space decoding even where '+' is literal, regressing path parameters such as '/users/a+b' and cookie values such as 'a+b'.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 301,
+        "timedOut": false,
+        "stdout": "ok\n",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 156,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "tryDecodeURIComponent('a+b') returned \"a b\"; '+' in a URL path or cookie value is literal\n"
+      }
+    }
+  ]
+}

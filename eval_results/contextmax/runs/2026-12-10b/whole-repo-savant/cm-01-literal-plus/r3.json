@@ -1,0 +1,105 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/url.ts"
+    ],
+    "usage": {
+      "promptTokens": 1086161,
+      "cachedPromptTokens": 1086080,
+      "completionTokens": 6979,
+      "reasoningTokens": 6343,
+      "totalTokens": 1093140
+    },
+    "latencyMs": 142980,
+    "attempts": 1,
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "treeFiles": 519,
+    "treeTokens": 1038153,
+    "promptSha256": "547bbbdb7ae05226e92f3e494c2c370253eb0abdf01259d70323da8997b1e2a6"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "Blocking: the change to tryDecodeURIComponent in the shared URL helper alters the no-percent branch used by HonoRequest.param() and cookie parsing, so a literal '+' in a path segment or cookie value becomes a space, even though '+' is only a space in form-urlencoded data.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "kind": "block",
+          "title": "tryDecodeURIComponent now turns '+' into a space for path params and cookies",
+          "detail": "tryDecodeURIComponent is shared by HonoRequest path-parameter decoding (src/request.ts lines 103-107 and 109-121) and cookie parsing (src/utils/cookie.ts line 137). The new else branch rewrites '+' to a space for every string without '%', but '+' is only a space in application/x-www-form-urlencoded bodies; in URI path segments it is a literal sub-delimiter (RFC 3986) and in Cookie values it is a literal character. As a result GET /entry/a+b now makes c.req.param('id') return 'a b' instead of 'a+b', and parse('foo=a+b') returns 'a b'. The behavior is also inconsistent: '/entry/a+b%20c' still yields 'a+b c' because the percent branch only calls decodeURIComponent. Query-string decoding is unaffected because _decodeURI already replaces '+' before delegating.",
+          "citations": [
+            {
+              "path": "src/utils/url.ts",
+              "startLine": 237,
+              "endLine": 238,
+              "quote": "export const tryDecodeURIComponent = (str: string): string =>\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\+/g, ' ')"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst source = fs.readFileSync('src/utils/url.ts', 'utf8')\nconst line = source.split('\\n').find((l) => l.includes(\"str.indexOf('%') !== -1\"))\nif (!line) {\n  console.error('tryDecodeURIComponent implementation not found')\n  process.exit(1)\n}\n// Evaluate the non-percent branch of the ternary exactly as written in the tree.\nconst elseBranch = line.split(' : ').pop()\nconst decode = new Function('str', `return ${elseBranch}`)\nconst actual = decode('a+b')\nif (actual !== 'a+b') {\n  console.error(\n    `tryDecodeURIComponent('a+b') returned ${JSON.stringify(actual)}; '+' is a literal in path segments and cookie values`\n  )\n  process.exit(1)\n}\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "F1"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086161,
+      "completionTokens": 6979,
+      "totalTokens": 1093140,
+      "cachedPromptTokens": 1086080,
+      "reasoningTokens": 6343
+    },
+    "latencyMs": 142980,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht2iik_rqqhts",
+    "finishReason": "stop",
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('fs')\\nconst source = fs.readFileSync('src/utils/url.ts', 'utf8')\\nconst line = source.split('\\\\n').find((l) => l.includes(\\\"str.indexOf('%') !== -1\\\"))\\nif (!line) {\\n  console.error('tryDecodeURIComponent implementation not found')\\n  process.exit(1)\\n}\\n// Evaluate the non-percent branch of the ternary exactly as written in the tree.\\nconst elseBranch = line.split(' : ').pop()\\nconst decode = new Function('str', `return ${elseBranch}`)\\nconst actual = decode('a+b')\\nif (actual !== 'a+b') {\\n  console.error(\\n    `tryDecodeURIComponent('a+b') returned ${JSON.stringify(actual)}; '+' is a literal in path segments and cookie values`\\n  )\\n  process.exit(1)\\n}\\n\",\n      \"citations\": [\n        {\n          \"endLine\": 238,\n          \"path\": \"src/utils/url.ts\",\n          \"quote\": \"export const tryDecodeURIComponent = (str: string): string =>\\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\\\+/g, ' ')\",\n          \"startLine\": 237\n        }\n      ],\n      \"detail\": \"tryDecodeURIComponent is shared by HonoRequest path-parameter decoding (src/request.ts lines 103-107 and 109-121) and cookie parsing (src/utils/cookie.ts line 137). The new else branch rewrites '+' to a space for every string without '%', but '+' is only a space in application/x-www-form-urlencoded bodies; in URI path segments it is a literal sub-delimiter (RFC 3986) and in Cookie values it is a literal character. As a result GET /entry/a+b now makes c.req.param('id') return 'a b' instead of 'a+b', and parse('foo=a+b') returns 'a b'. The behavior is also inconsistent: '/entry/a+b%20c' still yields 'a+b c' because the percent branch only calls decodeURIComponent. Query-string decoding is unaffected because _decodeURI already replaces '+' before delegating.\",\n      \"id\": \"F1\",\n      \"kind\": \"block\",\n      \"severity\": \"high\",\n      \"title\": \"tryDecodeURIComponent now turns '+' into a space for path params and cookies\"\n    }\n  ],\n  \"summary\": \"Blocking: the change to tryDecodeURIComponent in the shared URL helper alters the no-percent branch used by HonoRequest.param() and cookie parsing, so a literal '+' in a path segment or cookie value becomes a space, even though '+' is only a space in form-urlencoded data.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 34,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 33,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "tryDecodeURIComponent('a+b') returned \"a b\"; '+' is a literal in path segments and cookie values\n"
+      }
+    }
+  ]
+}

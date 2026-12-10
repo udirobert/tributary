@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4671,
+      "cachedPromptTokens": 0,
+      "completionTokens": 7191,
+      "reasoningTokens": 7063,
+      "totalTokens": 11862
+    },
+    "latencyMs": 116736,
+    "attempts": 1,
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "treeFiles": 1,
+    "treeTokens": 3571,
+    "promptSha256": "037cfaf98aff6100960e4dfc3ddba83934ed8f32c2e2a23662a1459e90473453"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only in-tree use of tryDecodeURIComponent is in _decodeURI (src/utils/url.ts:245), which already normalizes '+' to a space before the call, so the added replacement is idempotent and no caller changes behavior. No other file or caller exists in the tree. Note: the added '+' replacement applies only to the non-'%' branch, so direct consumers of the exported helper see asymmetric handling for inputs containing '%', but there is no such caller in this repository to break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4671,
+      "completionTokens": 7191,
+      "totalTokens": 11862,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 7063
+    },
+    "latencyMs": 116736,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsz5x9_eqtcib",
+    "finishReason": "stop",
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The only in-tree use of tryDecodeURIComponent is in _decodeURI (src/utils/url.ts:245), which already normalizes '+' to a space before the call, so the added replacement is idempotent and no caller changes behavior. No other file or caller exists in the tree. Note: the added '+' replacement applies only to the non-'%' branch, so direct consumers of the exported helper see asymmetric handling for inputs containing '%', but there is no such caller in this repository to break.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

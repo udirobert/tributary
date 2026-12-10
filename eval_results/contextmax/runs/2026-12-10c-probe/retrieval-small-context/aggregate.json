@@ -1,0 +1,31 @@
+{
+  "cases": [
+    {
+      "id": "cm-02-jwt-exp-boundary",
+      "kind": "true_positive",
+      "expect": "block",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 26215,
+      "totalTokens": 64994
+    }
+  ],
+  "truePositives": [
+    {
+      "id": "cm-02-jwt-exp-boundary",
+      "kind": "true_positive",
+      "expect": "block",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 26215,
+      "totalTokens": 64994
+    }
+  ],
+  "controls": [],
+  "detectedTruePositives": 0,
+  "falseBlocks": 0,
+  "reproducedChallenges": 0,
+  "totalTokens": 64994
+}

@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086524,
+      "cachedPromptTokens": 0,
+      "completionTokens": 215,
+      "reasoningTokens": 97,
+      "totalTokens": 1086739
+    },
+    "latencyMs": 40519,
+    "attempts": 1,
+    "treeSha256": "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+    "treeFiles": 519,
+    "treeTokens": 1038187,
+    "promptSha256": "296449ce7f17d5b1299237e0159797cd25c50c9065d99fcb9924708a783c4720"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed change to src/utils/url.ts only adds a two-line comment above the existing `_decodeURI` helper (tree lines 241-242); the function body is unchanged, so no caller (`_getQueryParam` and, through it, `getQueryParam`/`getQueryParams`) changes behavior. The comment's description matches the code: `_decodeURI` normalizes a literal '+' to space and then applies `tryDecodeURIComponent`. No unedited caller breaks.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086524,
+      "completionTokens": 215,
+      "totalTokens": 1086739,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 97
+    },
+    "latencyMs": 40519,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhu56v1_3dofwj",
+    "finishReason": "stop",
+    "treeSha256": "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+    "rawContent": "{\"findings\":[],\"summary\":\"The proposed change to src/utils/url.ts only adds a two-line comment above the existing `_decodeURI` helper (tree lines 241-242); the function body is unchanged, so no caller (`_getQueryParam` and, through it, `getQueryParam`/`getQueryParams`) changes behavior. The comment's description matches the code: `_decodeURI` normalizes a literal '+' to space and then applies `tryDecodeURIComponent`. No unedited caller breaks.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

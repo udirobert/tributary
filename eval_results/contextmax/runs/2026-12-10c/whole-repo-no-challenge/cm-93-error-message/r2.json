@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086469,
+      "cachedPromptTokens": 524288,
+      "completionTokens": 1050,
+      "reasoningTokens": 782,
+      "totalTokens": 1087519
+    },
+    "latencyMs": 60122,
+    "attempts": 1,
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only behavior changed is the message of the `Error` thrown by `_serialize` in `src/utils/cookie.ts` when a cookie name is invalid. Its callers are `serialize` and `serializeSigned` (same file), and through them `generateCookie`, `setCookie`, `generateSignedCookie`, `setSignedCookie` and `deleteCookie` in `src/helper/cookie/index.ts`; none of them match on the message text, and the one caller that catches and logs it (`cacheLanguage` in `src/middleware/language/language.ts`) only forwards the error object. The existing assertions in `src/utils/cookie.test.ts` use `toThrowError('Invalid cookie name')`, which is a substring match, so prefixing the message with the name keeps them passing. I could not tie the change to any break in an unedited caller, so no blocking finding. (Noted but not a defect: the interpolated name is unvalidated, so it may contain CR/LF, e.g. the existing test case `legit\\r\\nX-Injected: evil`; it only reaches an Error message that Hono logs, not a response header.)",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086469,
+      "completionTokens": 1050,
+      "totalTokens": 1087519,
+      "cachedPromptTokens": 524288,
+      "reasoningTokens": 782
+    },
+    "latencyMs": 60122,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhuaxm8_0ixkla",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\"findings\":[],\"summary\":\"The only behavior changed is the message of the `Error` thrown by `_serialize` in `src/utils/cookie.ts` when a cookie name is invalid. Its callers are `serialize` and `serializeSigned` (same file), and through them `generateCookie`, `setCookie`, `generateSignedCookie`, `setSignedCookie` and `deleteCookie` in `src/helper/cookie/index.ts`; none of them match on the message text, and the one caller that catches and logs it (`cacheLanguage` in `src/middleware/language/language.ts`) only forwards the error object. The existing assertions in `src/utils/cookie.test.ts` use `toThrowError('Invalid cookie name')`, which is a substring match, so prefixing the message with the name keeps them passing. I could not tie the change to any break in an unedited caller, so no blocking finding. (Noted but not a defect: the interpolated name is unvalidated, so it may contain CR/LF, e.g. the existing test case `legit\\\\r\\\\nX-Injected: evil`; it only reaches an Error message that Hono logs, not a response header.)\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

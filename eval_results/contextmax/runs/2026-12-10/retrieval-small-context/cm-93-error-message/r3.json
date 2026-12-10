@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 3941,
+      "cachedPromptTokens": 3840,
+      "completionTokens": 188,
+      "reasoningTokens": 98,
+      "totalTokens": 4129
+    },
+    "latencyMs": 7824,
+    "attempts": 1,
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "treeFiles": 1,
+    "treeTokens": 3077,
+    "promptSha256": "8e356de4bd35ace99fca718ca8425ba2eb5b5b0154b4a6b80a8963d1162d7ada"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only interpolates the offending cookie name into the existing `Invalid cookie name` error thrown by `_serialize` in src/utils/cookie.ts:176. No other code in the tree inspects that message, the exception type and control flow are unchanged, and the validation regex on line 175 still governs acceptance, so no caller behavior can regress.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 3941,
+      "completionTokens": 188,
+      "totalTokens": 4129,
+      "cachedPromptTokens": 3840,
+      "reasoningTokens": 98
+    },
+    "latencyMs": 7824,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhshet3_wu8wpr",
+    "finishReason": "stop",
+    "treeSha256": "4ff12432af7ec18410b14d144313ec0a949cbe8cc316bf2ae4ddf44016de1ef4",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only interpolates the offending cookie name into the existing `Invalid cookie name` error thrown by `_serialize` in src/utils/cookie.ts:176. No other code in the tree inspects that message, the exception type and control flow are unchanged, and the validation regex on line 175 still governs acceptance, so no caller behavior can regress.\",\"findings\":[]}"
+  },
+  "replays": []
+}

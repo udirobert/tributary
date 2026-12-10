@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 7241,
+      "cachedPromptTokens": 7168,
+      "completionTokens": 306,
+      "reasoningTokens": 192,
+      "totalTokens": 7547
+    },
+    "latencyMs": 8243,
+    "attempts": 1,
+    "treeSha256": "819e693b879934243d8e7bc56d31a7b69723a270b0f0854ca6ccd7d1463ec29a",
+    "treeFiles": 1,
+    "treeTokens": 6048,
+    "promptSha256": "9b225da73f670c0b705dfe1ac1f4e60faa25d5789b18baee0882fb260d31f004"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only adds a regression test to src/utils/url.test.ts; no production code or exported behavior is modified, and no other file in the tree consumes the changed symbols (the tree contains only the test file). The new assertion mergePath('/', '/a') === '/a' is consistent with the pre-existing mergePath expectations in the same describe block, and the deterministic gate reports the suite passing on the merged candidate. I found no concrete break introduced by the change.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 7241,
+      "completionTokens": 306,
+      "totalTokens": 7547,
+      "cachedPromptTokens": 7168,
+      "reasoningTokens": 192
+    },
+    "latencyMs": 8243,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht2u9t_ekn2qs",
+    "finishReason": "stop",
+    "treeSha256": "819e693b879934243d8e7bc56d31a7b69723a270b0f0854ca6ccd7d1463ec29a",
+    "rawContent": "{\"verdict\": \"land\", \"summary\": \"The change only adds a regression test to src/utils/url.test.ts; no production code or exported behavior is modified, and no other file in the tree consumes the changed symbols (the tree contains only the test file). The new assertion mergePath('/', '/a') === '/a' is consistent with the pre-existing mergePath expectations in the same describe block, and the deterministic gate reports the suite passing on the merged candidate. I found no concrete break introduced by the change.\", \"findings\": []}"
+  },
+  "replays": []
+}

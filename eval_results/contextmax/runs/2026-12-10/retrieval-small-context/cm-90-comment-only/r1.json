@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 4518,
+      "cachedPromptTokens": 0,
+      "completionTokens": 179,
+      "reasoningTokens": 106,
+      "totalTokens": 4697
+    },
+    "latencyMs": 17804,
+    "attempts": 1,
+    "treeSha256": "cf1e4f3543cf3de4822cc2ed1588bd43a5638b11aa968968434c191b6dd7c809",
+    "treeFiles": 1,
+    "treeTokens": 3606,
+    "promptSha256": "d052372653031a0457657a98364f63955e2718ad137afa004e576d6f9c315e2e"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed diff only adds two explanatory comment lines above `_decodeURI` in src/utils/url.ts (lines 240-242 of the merged tree). It changes no code path, no exported symbol, and no caller contract, so nothing in the repository can break from it.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4518,
+      "completionTokens": 179,
+      "totalTokens": 4697,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 106
+    },
+    "latencyMs": 17804,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsffpx_ntuq9g",
+    "finishReason": "stop",
+    "treeSha256": "cf1e4f3543cf3de4822cc2ed1588bd43a5638b11aa968968434c191b6dd7c809",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The proposed diff only adds two explanatory comment lines above `_decodeURI` in src/utils/url.ts (lines 240-242 of the merged tree). It changes no code path, no exported symbol, and no caller contract, so nothing in the repository can break from it.\",\"findings\":[]}"
+  },
+  "replays": []
+}

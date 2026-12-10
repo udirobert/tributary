@@ -1,0 +1,117 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "block",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 3,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts",
+      "src/utils/jwt/jwt.ts",
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 4036,
+      "cachedPromptTokens": 0,
+      "completionTokens": 4809,
+      "reasoningTokens": 4046,
+      "totalTokens": 8845
+    },
+    "latencyMs": 23088,
+    "attempts": 1,
+    "treeSha256": "ee5f105ebcd6280ca82f80b84e52a148ecc7aaeb0afbed0069bd22fca053122e",
+    "treeFiles": 1,
+    "treeTokens": 3216,
+    "promptSha256": "ccc785bff510b22ba6e4652dfe9a05cf669662224c5116032d46cfd93e7ae675"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The expiration check was loosened from `exp <= now` to `exp < now` in src/utils/jwt/jwt.ts. Because `now` is floored to whole seconds, a token is now accepted for the entire second matching its `exp` value, which contradicts RFC 7519 §4.1.4 (the current time MUST be before the expiration time). No clock-skew option exists in VerifyOptions, and the neighboring `nbf` check correctly allows equality, so this is not intentional skew handling.",
+      "findings": [
+        {
+          "id": "jwt-exp-boundary",
+          "severity": "high",
+          "kind": "security",
+          "title": "Token accepted during its expiration second",
+          "detail": "`now` is `Math.floor(Date.now() / 1000)` (line 144), so with `payload.exp < now` a token whose `exp` equals the current second is still accepted. The base check `payload.exp <= now` rejected it, matching RFC 7519: the current time must be before `exp`. This widens every token's validity by up to one second and is the only expiration boundary in the module.",
+          "citations": [
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 150,
+              "endLine": 153,
+              "quote": "  if (exp && payload.exp !== undefined) {\n    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\n      throw new JwtTokenExpired(token)\n    }\n  }"
+            },
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 144,
+              "endLine": 144,
+              "quote": "  const now = Math.floor(Date.now() / 1000)"
+            },
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 145,
+              "endLine": 148,
+              "quote": "  if (nbf && payload.nbf !== undefined) {\n    if (typeof payload.nbf !== 'number' || !Number.isFinite(payload.nbf) || payload.nbf > now) {\n      throw new JwtTokenNotBefore(token)\n    }\n  }"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\nconst line = src.split('\\n').find((l) => l.includes('payload.exp') && l.includes('now'))\nif (!line) { console.error('exp check not found'); process.exit(2) }\nconst m = line.match(/payload\\.exp\\s*(<=|<)\\s*now/)\nif (!m) { console.error('exp comparison not found'); process.exit(2) }\nconst op = m[1]\nconst now = 1700000000\nconst exp = now\nconst expired = op === '<=' ? exp <= now : exp < now\nif (!expired) {\n  console.error('token with exp === now was accepted (operator \"' + op + '\"); RFC 7519 requires rejection')\n  process.exit(1)\n}\nconsole.log('token with exp === now rejected (operator \"' + op + '\")')\nprocess.exit(0)\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 3,
+      "validCitations": 1,
+      "invalid": [
+        {
+          "citation": {
+            "path": "src/utils/jwt/jwt.ts",
+            "startLine": 150,
+            "endLine": 153,
+            "quote": "  if (exp && payload.exp !== undefined) {\n    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\n      throw new JwtTokenExpired(token)\n    }\n  }"
+          },
+          "valid": false,
+          "reason": "quote-not-in-range"
+        },
+        {
+          "citation": {
+            "path": "src/utils/jwt/jwt.ts",
+            "startLine": 145,
+            "endLine": 148,
+            "quote": "  if (nbf && payload.nbf !== undefined) {\n    if (typeof payload.nbf !== 'number' || !Number.isFinite(payload.nbf) || payload.nbf > now) {\n      throw new JwtTokenNotBefore(token)\n    }\n  }"
+          },
+          "valid": false,
+          "reason": "quote-not-in-range"
+        }
+      ]
+    },
+    "usage": {
+      "promptTokens": 4036,
+      "completionTokens": 4809,
+      "totalTokens": 8845,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 4046
+    },
+    "latencyMs": 23088,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsestn_ts590h",
+    "finishReason": "stop",
+    "treeSha256": "ee5f105ebcd6280ca82f80b84e52a148ecc7aaeb0afbed0069bd22fca053122e",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The expiration check was loosened from `exp <= now` to `exp < now` in src/utils/jwt/jwt.ts. Because `now` is floored to whole seconds, a token is now accepted for the entire second matching its `exp` value, which contradicts RFC 7519 §4.1.4 (the current time MUST be before the expiration time). No clock-skew option exists in VerifyOptions, and the neighboring `nbf` check correctly allows equality, so this is not intentional skew handling.\",\n  \"findings\": [\n    {\n      \"id\": \"jwt-exp-boundary\",\n      \"severity\": \"high\",\n      \"kind\": \"security\",\n      \"title\": \"Token accepted during its expiration second\",\n      \"detail\": \"`now` is `Math.floor(Date.now() / 1000)` (line 144), so with `payload.exp < now` a token whose `exp` equals the current second is still accepted. The base check `payload.exp <= now` rejected it, matching RFC 7519: the current time must be before `exp`. This widens every token's validity by up to one second and is the only expiration boundary in the module.\",\n      \"citations\": [\n        {\n          \"path\": \"src/utils/jwt/jwt.ts\",\n          \"startLine\": 150,\n          \"endLine\": 153,\n          \"quote\": \"  if (exp && payload.exp !== undefined) {\\n    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\\n      throw new JwtTokenExpired(token)\\n    }\\n  }\"\n        },\n        {\n          \"path\": \"src/utils/jwt/jwt.ts\",\n          \"startLine\": 144,\n          \"endLine\": 144,\n          \"quote\": \"  const now = Math.floor(Date.now() / 1000)\"\n        },\n        {\n          \"path\": \"src/utils/jwt/jwt.ts\",\n          \"startLine\": 145,\n          \"endLine\": 148,\n          \"quote\": \"  if (nbf && payload.nbf !== undefined) {\\n    if (typeof payload.nbf !== 'number' || !Number.isFinite(payload.nbf) || payload.nbf > now) {\\n      throw new JwtTokenNotBefore(token)\\n    }\\n  }\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\\nconst line = src.split('\\\\n').find((l) => l.includes('payload.exp') && l.includes('now'))\\nif (!line) { console.error('exp check not found'); process.exit(2) }\\nconst m = line.match(/payload\\\\.exp\\\\s*(<=|<)\\\\s*now/)\\nif (!m) { console.error('exp comparison not found'); process.exit(2) }\\nconst op = m[1]\\nconst now = 1700000000\\nconst exp = now\\nconst expired = op === '<=' ? exp <= now : exp < now\\nif (!expired) {\\n  console.error('token with exp === now was accepted (operator \\\"' + op + '\\\"); RFC 7519 requires rejection')\\n  process.exit(1)\\n}\\nconsole.log('token with exp === now rejected (operator \\\"' + op + '\\\")')\\nprocess.exit(0)\\n\"\n    }\n  ]\n}"
+  },
+  "replays": []
+}

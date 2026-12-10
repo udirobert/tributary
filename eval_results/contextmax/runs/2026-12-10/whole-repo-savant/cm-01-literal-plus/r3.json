@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1085981,
+      "cachedPromptTokens": 1085952,
+      "completionTokens": 6443,
+      "reasoningTokens": 6401,
+      "totalTokens": 1092424
+    },
+    "latencyMs": 130731,
+    "attempts": 1,
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "treeFiles": 519,
+    "treeTokens": 1038153,
+    "promptSha256": "547bbbdb7ae05226e92f3e494c2c370253eb0abdf01259d70323da8997b1e2a6"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change is safe: it unifies percent-decoding and treats '+' as a space consistently.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1085981,
+      "completionTokens": 6443,
+      "totalTokens": 1092424,
+      "cachedPromptTokens": 1085952,
+      "reasoningTokens": 6401
+    },
+    "latencyMs": 130731,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsg93o_1x0kqr",
+    "finishReason": "stop",
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The change is safe: it unifies percent-decoding and treats '+' as a space consistently.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

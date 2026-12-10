@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20149,
+      "cachedPromptTokens": 20096,
+      "completionTokens": 1176,
+      "reasoningTokens": 989,
+      "totalTokens": 21325
+    },
+    "latencyMs": 18422,
+    "attempts": 1,
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "treeFiles": 13,
+    "treeTokens": 18115,
+    "promptSha256": "fbdc92ed2c9cb6801979fe868025ed28743ae6bed74d939816328bc49b3f68c9",
+    "retrievalSeeds": [
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/reg-exp-router/trie.ts",
+      "benchmarks/jsx-dom/benchmark.ts",
+      "src/middleware/combine/index.ts",
+      "docs/MAINTAINING.md",
+      "README.md"
+    ],
+    "retrievalExpanded": [
+      "src/router/utils.ts",
+      "src/router.ts",
+      "src/utils/url.ts",
+      "src/router/reg-exp-router/matcher.ts",
+      "src/jsx/dom/jsx-runtime.ts",
+      "src/jsx/dom/render.ts",
+      "src/compose.ts",
+      "src/context.ts",
+      "src/router/trie-router/index.ts",
+      "src/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "The diff relaxes the JWT expiration check from `payload.exp <= now` to `payload.exp < now`, so a token stays valid for the whole second at which `exp` fires (RFC 7519 says a token must not be accepted on or after its expiration time). I could not confirm or reproduce this against the tree: `src/utils/jwt/jwt.ts` is not in the serialized repository tree, and none of the 13 serialized files (jsx/dom runtime and renderer, combine middleware, router implementation files, url utilities, docs) reference the JWT verify path or any caller of it. Because I cannot read the merged file text or any caller, I have no exact tree quote to cite and cannot build a challenge that isolates the change; no finding is returned rather than inventing a citation.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20149,
+      "completionTokens": 1176,
+      "totalTokens": 21325,
+      "cachedPromptTokens": 20096,
+      "reasoningTokens": 989
+    },
+    "latencyMs": 18422,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhth79d_1iv3r4",
+    "finishReason": "stop",
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "rawContent": "{\"verdict\":\"uncertain\",\"summary\":\"The diff relaxes the JWT expiration check from `payload.exp <= now` to `payload.exp < now`, so a token stays valid for the whole second at which `exp` fires (RFC 7519 says a token must not be accepted on or after its expiration time). I could not confirm or reproduce this against the tree: `src/utils/jwt/jwt.ts` is not in the serialized repository tree, and none of the 13 serialized files (jsx/dom runtime and renderer, combine middleware, router implementation files, url utilities, docs) reference the JWT verify path or any caller of it. Because I cannot read the merged file text or any caller, I have no exact tree quote to cite and cannot build a challenge that isolates the change; no finding is returned rather than inventing a citation.\",\"findings\":[]}"
+  },
+  "replays": []
+}

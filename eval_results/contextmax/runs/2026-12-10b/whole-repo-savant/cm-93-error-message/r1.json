@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086139,
+      "cachedPromptTokens": 0,
+      "completionTokens": 1994,
+      "reasoningTokens": 1756,
+      "totalTokens": 1088133
+    },
+    "latencyMs": 125307,
+    "attempts": 1,
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only changes the text of the error thrown by `_serialize` in `src/utils/cookie.ts` (tree lines 174-177: `const _serialize = (name: string, value: string, opt: CookieOptions = {}): string => { if (!validCookieNameRegEx.test(name)) { throw new Error(`Invalid cookie name: ${name}`) }`). Its only in-tree consumers are `serialize` and `serializeSigned` in the same file, which do not catch or parse the message, plus the three assertions in `src/utils/cookie.test.ts` (`}).toThrowError('Invalid cookie name')`, lines 471, 474 and 477) which match the message by substring, so the appended `: ${name}` still satisfies them. No unedited caller compares the message exactly or branches on it, and no other file in the tree references this error text. I could not tie the change to a concrete break, so I did not find a defect to block on.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086139,
+      "completionTokens": 1994,
+      "totalTokens": 1088133,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 1756
+    },
+    "latencyMs": 125307,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtd6n3_abpmz3",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The diff only changes the text of the error thrown by `_serialize` in `src/utils/cookie.ts` (tree lines 174-177: `const _serialize = (name: string, value: string, opt: CookieOptions = {}): string => { if (!validCookieNameRegEx.test(name)) { throw new Error(`Invalid cookie name: ${name}`) }`). Its only in-tree consumers are `serialize` and `serializeSigned` in the same file, which do not catch or parse the message, plus the three assertions in `src/utils/cookie.test.ts` (`}).toThrowError('Invalid cookie name')`, lines 471, 474 and 477) which match the message by substring, so the appended `: ${name}` still satisfies them. No unedited caller compares the message exactly or branches on it, and no other file in the tree references this error text. I could not tie the change to a concrete break, so I did not find a defect to block on.\"\n    ,\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

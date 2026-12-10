@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086518,
+      "cachedPromptTokens": 0,
+      "completionTokens": 569,
+      "reasoningTokens": 409,
+      "totalTokens": 1087087
+    },
+    "latencyMs": 85693,
+    "attempts": 1,
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "treeFiles": 519,
+    "treeTokens": 1038183,
+    "promptSha256": "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed change only adds a regression test to src/utils/url.test.ts asserting mergePath('/', '/a') === '/a'. The production helper mergePath in src/utils/url.ts (lines 187-198) joins a root base '/' with '/a' by stripping the trailing base slash and the leading sub slash, yielding '/a', so the new assertion holds; the same behavior is already covered by the existing mergePath('/' , '/api') expectation in the same describe block. No other caller of mergePath is affected because production code is untouched, and the deterministic gate reports the test suite passing on the merged candidate. I found no concrete defect introduced by this change.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086518,
+      "completionTokens": 569,
+      "totalTokens": 1087087,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 409
+    },
+    "latencyMs": 85693,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhu8mdd_lx9vph",
+    "finishReason": "stop",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The proposed change only adds a regression test to src/utils/url.test.ts asserting mergePath('/', '/a') === '/a'. The production helper mergePath in src/utils/url.ts (lines 187-198) joins a root base '/' with '/a' by stripping the trailing base slash and the leading sub slash, yielding '/a', so the new assertion holds; the same behavior is already covered by the existing mergePath('/' , '/api') expectation in the same describe block. No other caller of mergePath is affected because production code is untouched, and the deterministic gate reports the test suite passing on the merged candidate. I found no concrete defect introduced by this change.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

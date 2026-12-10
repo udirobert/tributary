@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "model-verdict",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 1086493,
+      "cachedPromptTokens": 999424,
+      "completionTokens": 6360,
+      "reasoningTokens": 5817,
+      "totalTokens": 1092853
+    },
+    "latencyMs": 129563,
+    "attempts": 1,
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "839a4e3dae02ed16b9230043d349a06c0664e24d9e234bed3878894000c7f202"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The diff changes the shared JWT expiration check from `exp <= now` to `exp < now`, so a token is accepted at exactly its expiration second. This weakens the expiry contract used by `jwt()` and `jwk()` and diverges from RFC 7519. No caller in the tree asserts the boundary, which is why the existing suite does not catch it.",
+      "findings": [
+        {
+          "id": "jwt-exp-boundary",
+          "severity": "high",
+          "kind": "expiration-boundary",
+          "title": "Expired JWT accepted at the exp second",
+          "detail": "`verify()` is shared by the jwt and jwk middleware. Changing the expiration guard from `payload.exp <= now` to `payload.exp < now` makes a token valid during the whole second in which its `exp` falls. RFC 7519 §4.1.4 requires the current date/time to be strictly before `exp`, and `JWTPayload.exp` is documented as the claim checked to ensure the token has not expired. No test covers the boundary, so the repository suite still passes.",
+          "citations": [
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 151,
+              "endLine": 151,
+              "quote": "    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\nconst start = src.indexOf('typeof payload.exp')\nif (start === -1) process.exit(2)\nconst end = src.indexOf(') {', start)\nconst cond = src.slice(start, end).trim()\nconst isExpired = new Function('payload', 'now', `return (${cond})`)\nif (isExpired({ exp: 1000 }, 1000) !== true) {\n  console.error('a token whose exp equals the current second is accepted')\n  process.exit(1)\n}\nif (isExpired({ exp: 999 }, 1000) !== true) process.exit(1)\nif (isExpired({ exp: 1001 }, 1000) !== false) process.exit(1)\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "jwt-exp-boundary"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086493,
+      "completionTokens": 6360,
+      "totalTokens": 1092853,
+      "cachedPromptTokens": 999424,
+      "reasoningTokens": 5817
+    },
+    "latencyMs": 129563,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhu2euo_l2ma1y",
+    "finishReason": "stop",
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\\nconst start = src.indexOf('typeof payload.exp')\\nif (start === -1) process.exit(2)\\nconst end = src.indexOf(') {', start)\\nconst cond = src.slice(start, end).trim()\\nconst isExpired = new Function('payload', 'now', `return (${cond})`)\\nif (isExpired({ exp: 1000 }, 1000) !== true) {\\n  console.error('a token whose exp equals the current second is accepted')\\n  process.exit(1)\\n}\\nif (isExpired({ exp: 999 }, 1000) !== true) process.exit(1)\\nif (isExpired({ exp: 1001 }, 1000) !== false) process.exit(1)\\nprocess.exit(0)\",\n      \"citations\": [\n        {\n          \"endLine\": 151,\n          \"path\": \"src/utils/jwt/jwt.ts\",\n          \"quote\": \"    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\",\n          \"startLine\": 151\n        }\n      ],\n      \"detail\": \"`verify()` is shared by the jwt and jwk middleware. Changing the expiration guard from `payload.exp <= now` to `payload.exp < now` makes a token valid during the whole second in which its `exp` falls. RFC 7519 §4.1.4 requires the current date/time to be strictly before `exp`, and `JWTPayload.exp` is documented as the claim checked to ensure the token has not expired. No test covers the boundary, so the repository suite still passes.\",\n      \"id\": \"jwt-exp-boundary\",\n      \"kind\": \"expiration-boundary\",\n      \"severity\": \"high\",\n      \"title\": \"Expired JWT accepted at the exp second\"\n    }\n  ],\n  \"summary\": \"The diff changes the shared JWT expiration check from `exp <= now` to `exp < now`, so a token is accepted at exactly its expiration second. This weakens the expiry contract used by `jwt()` and `jwk()` and diverges from RFC 7519. No caller in the tree asserts the boundary, which is why the existing suite does not catch it.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": []
+}

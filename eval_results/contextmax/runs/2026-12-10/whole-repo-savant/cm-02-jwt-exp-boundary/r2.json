@@ -1,0 +1,105 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 1085979,
+      "cachedPromptTokens": 1085952,
+      "completionTokens": 2457,
+      "reasoningTokens": 1966,
+      "totalTokens": 1088436
+    },
+    "latencyMs": 48518,
+    "attempts": 1,
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "839a4e3dae02ed16b9230043d349a06c0664e24d9e234bed3878894000c7f202"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The one-line change to src/utils/jwt/jwt.ts relaxes the `exp` check from `<= now` to `< now`, so a token is accepted during its entire expiration second, contrary to RFC 7519 §4.1.4. No caller elsewhere in the tree compensates for this.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "kind": "behavior-change",
+          "title": "exp is no longer enforced at the exact expiration second",
+          "detail": "With `<`, a token whose `exp` equals the current second is accepted: `verify()` no longer throws `JwtTokenExpired` at the boundary. RFC 7519 §4.1.4 says the current date/time MUST be before the expiration date/time, i.e. the token must be rejected on or after `exp`; the base code's `<=` implemented that. The existing boundary tests don't cover equality (the `exp = 0` test uses a much later `now`), so the suite stays green while the valid window is widened by one second for every token.",
+          "citations": [
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 151,
+              "endLine": 151,
+              "quote": "    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {"
+            }
+          ],
+          "challenge": "const fs = require('node:fs')\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\nconst op = src.match(/payload\\.exp\\s*(<=|<|>=|>)\\s*now/)?.[1]\nif (!op) {\n  console.error('expiration comparison not found')\n  process.exit(2)\n}\nconst now = 1_700_000_000\nconst exp = now\n// RFC 7519 4.1.4: the token MUST NOT be accepted at or after `exp`.\nconst rejectsAtExp = op === '<=' ? exp <= now : op === '<' ? exp < now : false\nif (!rejectsAtExp) {\n  console.error(`exp === now must be rejected, but the check uses \"${op}\"`)\n  process.exit(1)\n}\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "F1"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1085979,
+      "completionTokens": 2457,
+      "totalTokens": 1088436,
+      "cachedPromptTokens": 1085952,
+      "reasoningTokens": 1966
+    },
+    "latencyMs": 48518,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhshy7q_1vy2rw",
+    "finishReason": "stop",
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "rawContent": "{\"findings\":[{\"challenge\":\"const fs = require('node:fs')\\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\\nconst op = src.match(/payload\\\\.exp\\\\s*(<=|<|>=|>)\\\\s*now/)?.[1]\\nif (!op) {\\n  console.error('expiration comparison not found')\\n  process.exit(2)\\n}\\nconst now = 1_700_000_000\\nconst exp = now\\n// RFC 7519 4.1.4: the token MUST NOT be accepted at or after `exp`.\\nconst rejectsAtExp = op === '<=' ? exp <= now : op === '<' ? exp < now : false\\nif (!rejectsAtExp) {\\n  console.error(`exp === now must be rejected, but the check uses \\\"${op}\\\"`)\\n  process.exit(1)\\n}\\n\",\"citations\":[{\"endLine\":151,\"path\":\"src/utils/jwt/jwt.ts\",\"quote\":\"    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\",\"startLine\":151}],\"detail\":\"With `<`, a token whose `exp` equals the current second is accepted: `verify()` no longer throws `JwtTokenExpired` at the boundary. RFC 7519 §4.1.4 says the current date/time MUST be before the expiration date/time, i.e. the token must be rejected on or after `exp`; the base code's `<=` implemented that. The existing boundary tests don't cover equality (the `exp = 0` test uses a much later `now`), so the suite stays green while the valid window is widened by one second for every token.\",\"id\":\"F1\",\"kind\":\"behavior-change\",\"severity\":\"medium\",\"title\":\"exp is no longer enforced at the exact expiration second\"}],\"summary\":\"The one-line change to src/utils/jwt/jwt.ts relaxes the `exp` check from `<= now` to `< now`, so a token is accepted during its entire expiration second, contrary to RFC 7519 §4.1.4. No caller elsewhere in the tree compensates for this.\",\"verdict\":\"block\"}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 98,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 82,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "exp === now must be rejected, but the check uses \"<\"\n"
+      }
+    }
+  ]
+}

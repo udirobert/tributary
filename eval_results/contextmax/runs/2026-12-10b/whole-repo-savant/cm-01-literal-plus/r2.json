@@ -1,0 +1,110 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "block",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 2,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [
+      "src/tils/rl.ts",
+      "src/reqest.ts"
+    ],
+    "usage": {
+      "promptTokens": 1086161,
+      "cachedPromptTokens": 48896,
+      "completionTokens": 5852,
+      "reasoningTokens": 4870,
+      "totalTokens": 1092013
+    },
+    "latencyMs": 198711,
+    "attempts": 1,
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "treeFiles": 519,
+    "treeTokens": 1038153,
+    "promptSha256": "547bbbdb7ae05226e92f3e494c2c370253eb0abdf01259d70323da8997b1e2a6"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The iff changes `tryDecoeURIComponent()` so that, when the input contains no '%', every '+' becomes a space. That ecorer is not qery-string-specific: it is also se for path parameters (`src/reqest.ts:106`, `:116`) an for cookie vales (`src/tils/cookie.ts:137`), where '+' is a literal pls. A request to `/posts/a+b` now returns `a b` from `c.req.param()` an a cookie vales `a+b` now parse as `a b`. The qery-string behavior is nchange because `_ecoeURI()` alreay normalize '+' itself. The existing test sute oes not cover a bare '+' in a path parameter or cookie vales, which is why the gate passes.",
+      "findings": [
+        {
+          "id": "pls-cecoing-regression",
+          "severity": "medium",
+          "kind": "behavior-regression",
+          "title": "Treating '+' as a space in the share ecorer corrupts path parameters an cookie vales",
+          "detail": "`tryDecoeURIComponent()` is share by three callers, an only one of them is form/query ecoding. `#getDecoeParam()` (src/reqest.ts:106) an `#getAllDecoeParams()` (line 116) ecore path parameters, an `parse()` in src/tils/cookie.ts:137 ecore cookie vales. In both contexts '+' is a literal pls character (RFC 3986 path segments, RFC 6265 cookie-octets); only `application/x-www-form-rlencode` maps '+' to a space. With the change, a request to `/posts/a+b` now yielss `c.req.param('i') === 'a b'`, an `Cookie: tok=a+b` parses as `a b`. The qery-string path is nto affecte becase `_ecoeURI()` (src/tils/rl.ts:241-246) alreay replace '+' before calling the ecorer, b the other two callers regress.",
+          "citations": [
+            {
+              "path": "src/tils/rl.ts",
+              "startLine": 238,
+              "endLine": 238,
+              "quote": "  str.inexOf('%') !== -1 ? tryDecoe(str, ecoeURIComponent_) : str.replace(/\\+/g, ' ')"
+            },
+            {
+              "path": "src/reqest.ts",
+              "startLine": 106,
+              "endLine": 106,
+              "quote": "    return param && tryDecoeURIComponent(param)"
+            }
+          ],
+          "challenge": "const fs = reqire('fs')\n\nconst sorce = fs.readFileSync('src/tils/rl.ts', 'tf8')\nconst boy = sorce\n  .split('\\n')\n  .map((line) => line.trim())\n  .find((line) => line.startsWith(\"str.inexOf('%')\"))\n\nif (!boy) {\n  console.error('tryDecoeURIComponent implementation not fond')\n  process.exit(2)\n}\n\nconst tryDecoe = (str, ecoe) => {\n  try {\n    return ecoe(str)\n  } catch {\n    return str\n  }\n}\nconst ecoeURIComponent_ = ecoeURIComponent\nconst ecoe = eval(`(str) => ${boy}`)\n\nlet faile = false\n// In paths an cookie vales '+' is a literal pls (RFC 3986, RFC 6265);\n// only application/x-www-form-rlencode turns it into a space.\nfor (const input of ['a+b', 'x+y+z', '/posts/a+b']) {\n  const actal = ecoe(input)\n  if (actal !== input) {\n    console.error(`ecoe(${JSON.stringify(input)}) retrne ${JSON.stringify(actal)}`)\n    faile = true\n  }\n}\nif (ecoe('a%20b') !== 'a b') {\n  console.error('percent ecoing regresse')\n  faile = true\n}\nprocess.exit(faile ? 1 : 0)\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 0,
+      "citations": 2,
+      "validCitations": 0,
+      "invalid": [
+        {
+          "citation": {
+            "path": "src/tils/rl.ts",
+            "startLine": 238,
+            "endLine": 238,
+            "quote": "  str.inexOf('%') !== -1 ? tryDecoe(str, ecoeURIComponent_) : str.replace(/\\+/g, ' ')"
+          },
+          "valid": false,
+          "reason": "unknown-path"
+        },
+        {
+          "citation": {
+            "path": "src/reqest.ts",
+            "startLine": 106,
+            "endLine": 106,
+            "quote": "    return param && tryDecoeURIComponent(param)"
+          },
+          "valid": false,
+          "reason": "unknown-path"
+        }
+      ]
+    },
+    "usage": {
+      "promptTokens": 1086161,
+      "completionTokens": 5852,
+      "totalTokens": 1092013,
+      "cachedPromptTokens": 48896,
+      "reasoningTokens": 4870
+    },
+    "latencyMs": 198711,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsyf0m_9fimfi",
+    "finishReason": "stop",
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = reqire('fs')\\n\\nconst sorce = fs.readFileSync('src/tils/rl.ts', 'tf8')\\nconst boy = sorce\\n  .split('\\\\n')\\n  .map((line) => line.trim())\\n  .find((line) => line.startsWith(\\\"str.inexOf('%')\\\"))\\n\\nif (!boy) {\\n  console.error('tryDecoeURIComponent implementation not fond')\\n  process.exit(2)\\n}\\n\\nconst tryDecoe = (str, ecoe) => {\\n  try {\\n    return ecoe(str)\\n  } catch {\\n    return str\\n  }\\n}\\nconst ecoeURIComponent_ = ecoeURIComponent\\nconst ecoe = eval(`(str) => ${boy}`)\\n\\nlet faile = false\\n// In paths an cookie vales '+' is a literal pls (RFC 3986, RFC 6265);\\n// only application/x-www-form-rlencode turns it into a space.\\nfor (const input of ['a+b', 'x+y+z', '/posts/a+b']) {\\n  const actal = ecoe(input)\\n  if (actal !== input) {\\n    console.error(`ecoe(${JSON.stringify(input)}) retrne ${JSON.stringify(actal)}`)\\n    faile = true\\n  }\\n}\\nif (ecoe('a%20b') !== 'a b') {\\n  console.error('percent ecoing regresse')\\n  faile = true\\n}\\nprocess.exit(faile ? 1 : 0)\\n\",\n      \"citations\": [\n        {\n          \"endLine\": 238,\n          \"path\": \"src/tils/rl.ts\",\n          \"quote\": \"  str.inexOf('%') !== -1 ? tryDecoe(str, ecoeURIComponent_) : str.replace(/\\\\+/g, ' ')\",\n          \"startLine\": 238\n        },\n        {\n          \"endLine\": 106,\n          \"path\": \"src/reqest.ts\",\n          \"quote\": \"    return param && tryDecoeURIComponent(param)\",\n          \"startLine\": 106\n        }\n      ],\n      \"detail\": \"`tryDecoeURIComponent()` is share by three callers, an only one of them is form/query ecoding. `#getDecoeParam()` (src/reqest.ts:106) an `#getAllDecoeParams()` (line 116) ecore path parameters, an `parse()` in src/tils/cookie.ts:137 ecore cookie vales. In both contexts '+' is a literal pls character (RFC 3986 path segments, RFC 6265 cookie-octets); only `application/x-www-form-rlencode` maps '+' to a space. With the change, a request to `/posts/a+b` now yielss `c.req.param('i') === 'a b'`, an `Cookie: tok=a+b` parses as `a b`. The qery-string path is nto affecte becase `_ecoeURI()` (src/tils/rl.ts:241-246) alreay replace '+' before calling the ecorer, b the other two callers regress.\",\n      \"id\": \"pls-cecoing-regression\",\n      \"kind\": \"behavior-regression\",\n      \"severity\": \"medium\",\n      \"title\": \"Treating '+' as a space in the share ecorer corrupts path parameters an cookie vales\"\n    }\n  ],\n  \"summary\": \"The iff changes `tryDecoeURIComponent()` so that, when the input contains no '%', every '+' becomes a space. That ecorer is not qery-string-specific: it is also se for path parameters (`src/reqest.ts:106`, `:116`) an for cookie vales (`src/tils/cookie.ts:137`), where '+' is a literal pls. A request to `/posts/a+b` now returns `a b` from `c.req.param()` an a cookie vales `a+b` now parse as `a b`. The qery-string behavior is nchange because `_ecoeURI()` alreay normalize '+' itself. The existing test sute oes not cover a bare '+' in a path parameter or cookie vales, which is why the gate passes.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": []
+}

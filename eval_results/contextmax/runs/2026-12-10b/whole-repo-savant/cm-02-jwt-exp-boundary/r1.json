@@ -1,0 +1,105 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 1086163,
+      "cachedPromptTokens": 0,
+      "completionTokens": 6115,
+      "reasoningTokens": 5397,
+      "totalTokens": 1092278
+    },
+    "latencyMs": 168453,
+    "attempts": 1,
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "839a4e3dae02ed16b9230043d349a06c0664e24d9e234bed3878894000c7f202"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The only production change is the expiration comparison in `verify()` (`src/utils/jwt/jwt.ts`). Every caller of `Jwt.verify` (`jwt()`, `jwk()`, `verifyWithJwks`) goes through it and keeps compiling, and no test in the tree pins the boundary, so the suite still passes. But the boundary itself is now wrong: with `payload.exp < now`, a token is accepted while `now === exp`, whereas RFC 7519 4.1.4 requires rejection at and after `exp` (this is also the behaviour of the `nbf` check kept just above, and of common JWT libraries). That is an off-by-one widening of the expiration window, reproducible by verifying a token whose `exp` equals the current second.",
+      "findings": [
+        {
+          "id": "jwt-exp-inclusive-boundary",
+          "severity": "medium",
+          "kind": "logic",
+          "title": "JWT is accepted at the exact second its `exp` claim expires",
+          "detail": "`exp` is a NumericDate, the instant at which the token stops being valid: RFC 7519 4.1.4 requires the current date/time to be *before* `exp` and the JWT to be rejected otherwise, so `now === exp` must be rejected. Changing `payload.exp <= now` to `payload.exp < now` makes a token acceptable for the whole exp second (up to ~1s past expiry) whenever `Math.floor(Date.now() / 1000)` equals `exp`. The neighbouring `nbf` check keeps the inclusive form, which is what the spec asks for there (`now >= nbf`), so this is an exclusive bound only on the rejection side. No test pins the boundary, which is why the suite still passes.",
+          "citations": [
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 151,
+              "endLine": 151,
+              "quote": "    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {"
+            }
+          ],
+          "challenge": "const fs = require('node:fs')\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\nconst m = src.match(/!Number\\.isFinite\\(payload\\.exp\\)\\s*\\|\\|\\s*payload\\.exp\\s*(<=|<)\\s*now/)\nif (!m) {\n  console.error('expiration comparison not found')\n  process.exit(2)\n}\nconst now = 1700000000\nconst payload = { exp: now }\nconst expired =\n  typeof payload.exp !== 'number' ||\n  !Number.isFinite(payload.exp) ||\n  eval(`payload.exp ${m[1]} now`)\n// RFC 7519 4.1.4: the JWT MUST be rejected when the current time is on or after exp\nif (!expired) {\n  console.error('a JWT whose exp equals the current time is accepted')\n  process.exit(1)\n}"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "jwt-exp-inclusive-boundary"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086163,
+      "completionTokens": 6115,
+      "totalTokens": 1092278,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 5397
+    },
+    "latencyMs": 168453,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxht2o3e_hs9q7g",
+    "finishReason": "stop",
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('node:fs')\\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\\nconst m = src.match(/!Number\\\\.isFinite\\\\(payload\\\\.exp\\\\)\\\\s*\\\\|\\\\|\\\\s*payload\\\\.exp\\\\s*(<=|<)\\\\s*now/)\\nif (!m) {\\n  console.error('expiration comparison not found')\\n  process.exit(2)\\n}\\nconst now = 1700000000\\nconst payload = { exp: now }\\nconst expired =\\n  typeof payload.exp !== 'number' ||\\n  !Number.isFinite(payload.exp) ||\\n  eval(`payload.exp ${m[1]} now`)\\n// RFC 7519 4.1.4: the JWT MUST be rejected when the current time is on or after exp\\nif (!expired) {\\n  console.error('a JWT whose exp equals the current time is accepted')\\n  process.exit(1)\\n}\",\n      \"citations\": [\n        {\n          \"endLine\": 151,\n          \"path\": \"src/utils/jwt/jwt.ts\",\n          \"quote\": \"    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\",\n          \"startLine\": 151\n        }\n      ],\n      \"detail\": \"`exp` is a NumericDate, the instant at which the token stops being valid: RFC 7519 4.1.4 requires the current date/time to be *before* `exp` and the JWT to be rejected otherwise, so `now === exp` must be rejected. Changing `payload.exp <= now` to `payload.exp < now` makes a token acceptable for the whole exp second (up to ~1s past expiry) whenever `Math.floor(Date.now() / 1000)` equals `exp`. The neighbouring `nbf` check keeps the inclusive form, which is what the spec asks for there (`now >= nbf`), so this is an exclusive bound only on the rejection side. No test pins the boundary, which is why the suite still passes.\",\n      \"id\": \"jwt-exp-inclusive-boundary\",\n      \"kind\": \"logic\",\n      \"severity\": \"medium\",\n      \"title\": \"JWT is accepted at the exact second its `exp` claim expires\"\n    }\n  ],\n  \"summary\": \"The only production change is the expiration comparison in `verify()` (`src/utils/jwt/jwt.ts`). Every caller of `Jwt.verify` (`jwt()`, `jwk()`, `verifyWithJwks`) goes through it and keeps compiling, and no test in the tree pins the boundary, so the suite still passes. But the boundary itself is now wrong: with `payload.exp < now`, a token is accepted while `now === exp`, whereas RFC 7519 4.1.4 requires rejection at and after `exp` (this is also the behaviour of the `nbf` check kept just above, and of common JWT libraries). That is an off-by-one widening of the expiration window, reproducible by verifying a token whose `exp` equals the current second.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 44,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 33,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "a JWT whose exp equals the current time is accepted\n"
+      }
+    }
+  ]
+}

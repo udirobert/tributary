@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086469,
+      "cachedPromptTokens": 0,
+      "completionTokens": 344,
+      "reasoningTokens": 173,
+      "totalTokens": 1086813
+    },
+    "latencyMs": 67751,
+    "attempts": 1,
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only behavior change is the text of an Error thrown by `_serialize` when a cookie name fails `validCookieNameRegEx` (`src/utils/cookie.ts`: `throw new Error(`Invalid cookie name: ${name}`)`). Its callers are `serialize`/`serializeSigned` and, through `generateCookie`/`generateSignedCookie`, the cookie helpers and tests. The existing assertions in `src/utils/cookie.test.ts` use `toThrowError('Invalid cookie name')`, which is a substring match, so the appended `: ${name}` still satisfies them; no caller parses or compares the message exactly. I found no unedited caller that this change breaks, so I cannot tie it to a concrete defect.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086469,
+      "completionTokens": 344,
+      "totalTokens": 1086813,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 173
+    },
+    "latencyMs": 67751,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhuai45_8oqbz1",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\"findings\":[],\"summary\":\"The only behavior change is the text of an Error thrown by `_serialize` when a cookie name fails `validCookieNameRegEx` (`src/utils/cookie.ts`: `throw new Error(`Invalid cookie name: ${name}`)`). Its callers are `serialize`/`serializeSigned` and, through `generateCookie`/`generateSignedCookie`, the cookie helpers and tests. The existing assertions in `src/utils/cookie.test.ts` use `toThrowError('Invalid cookie name')`, which is a substring match, so the appended `: ${name}` still satisfies them; no caller parses or compares the message exactly. I found no unedited caller that this change breaks, so I cannot tie it to a concrete defect.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

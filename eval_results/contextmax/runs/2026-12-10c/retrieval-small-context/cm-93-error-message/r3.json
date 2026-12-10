@@ -1,0 +1,84 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19748,
+      "cachedPromptTokens": 19712,
+      "completionTokens": 395,
+      "reasoningTokens": 245,
+      "totalTokens": 20143
+    },
+    "latencyMs": 6682,
+    "attempts": 1,
+    "treeSha256": "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30",
+    "treeFiles": 9,
+    "treeTokens": 18304,
+    "promptSha256": "63b63106309856a9266fbae2f03f3f7d6dfd1c5360aaa25d3de8fdc4ce035e21",
+    "retrievalSeeds": [
+      "benchmarks/http-server/benchmark.ts",
+      "src/helper/ssg/ssg.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      "adapters/bun/src/websocket.ts",
+      "src/adapter/bun/websocket.ts",
+      "src/client/fetch-result-please.ts",
+      "src/hono.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/utils.ts",
+      "src/hono.ts",
+      "src/types.ts",
+      "src/utils/concurrent.ts",
+      "src/utils/mime.ts",
+      "src/helper/ssg/middleware.ts",
+      "src/helper/ssg/plugins.ts",
+      "src/helper/ssg/utils.ts",
+      "adapters/bun/src/server.ts",
+      "src/helper/websocket/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only changes the message of the Error thrown in `_serialize` when a cookie name fails validation, appending the offending name. It alters no return value, control flow, or exported signature, and no code in the serialized tree matches on the old message text 'Invalid cookie name' or otherwise consumes that error string, so no unedited caller can break. The changed file `src/utils/cookie.ts` is not itself part of the serialized tree subset, so I could not cite it directly, but the behavior touched is purely the error message and there is no downstream dependency on it anywhere in the tree.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19748,
+      "completionTokens": 395,
+      "totalTokens": 20143,
+      "cachedPromptTokens": 19712,
+      "reasoningTokens": 245
+    },
+    "latencyMs": 6682,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtib1b_4vvbzx",
+    "finishReason": "stop",
+    "treeSha256": "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The diff only changes the message of the Error thrown in `_serialize` when a cookie name fails validation, appending the offending name. It alters no return value, control flow, or exported signature, and no code in the serialized tree matches on the old message text 'Invalid cookie name' or otherwise consumes that error string, so no unedited caller can break. The changed file `src/utils/cookie.ts` is not itself part of the serialized tree subset, so I could not cite it directly, but the behavior touched is purely the error message and there is no downstream dependency on it anywhere in the tree.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

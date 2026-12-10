@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086518,
+      "cachedPromptTokens": 0,
+      "completionTokens": 419,
+      "reasoningTokens": 309,
+      "totalTokens": 1086937
+    },
+    "latencyMs": 88473,
+    "attempts": 1,
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "treeFiles": 519,
+    "treeTokens": 1038183,
+    "promptSha256": "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds a regression test to src/utils/url.test.ts and touches no production code. The assertion `mergePath('/', '/a')` matches the implementation in src/utils/url.ts (mergePath lines 187-198: a root base contributes its single leading slash, and the sub path's leading slash is stripped, yielding '/a'), so the new test passes on the merged tree. No caller of any changed symbol is affected.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086518,
+      "completionTokens": 419,
+      "totalTokens": 1086937,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 309
+    },
+    "latencyMs": 88473,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhtrpht_xinyt3",
+    "finishReason": "stop",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "rawContent": "{ \"findings\": [], \"summary\": \"The diff only adds a regression test to src/utils/url.test.ts and touches no production code. The assertion `mergePath('/', '/a')` matches the implementation in src/utils/url.ts (mergePath lines 187-198: a root base contributes its single leading slash, and the sub path's leading slash is stripped, yielding '/a'), so the new test passes on the merged tree. No caller of any changed symbol is affected.\", \"verdict\": \"land\" }"
+  },
+  "replays": []
+}

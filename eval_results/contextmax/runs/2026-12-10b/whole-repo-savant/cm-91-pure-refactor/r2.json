@@ -1,0 +1,63 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086196,
+      "cachedPromptTokens": 180224,
+      "completionTokens": 191,
+      "reasoningTokens": 75,
+      "totalTokens": 1086387
+    },
+    "latencyMs": 52570,
+    "attempts": 1,
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter of `_decodeURI` from `value` to `input` in `src/utils/url.ts`; every reference inside the function was renamed consistently, and the function's callers (`tryDecodeURIComponent`, and through it `_getQueryParam`, `HonoRequest.query`/`queries`) only depend on its exported behavior, which is unchanged. I could not tie this change to any concrete break, so it should land.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086196,
+      "completionTokens": 191,
+      "totalTokens": 1086387,
+      "cachedPromptTokens": 180224,
+      "reasoningTokens": 75
+    },
+    "latencyMs": 52570,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhta41x_m8vsx2",
+    "finishReason": "stop",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "rawContent": "{\"findings\":[],\"summary\":\"The diff only renames the local parameter of `_decodeURI` from `value` to `input` in `src/utils/url.ts`; every reference inside the function was renamed consistently, and the function's callers (`tryDecodeURIComponent`, and through it `_getQueryParam`, `HonoRequest.query`/`queries`) only depend on its exported behavior, which is unchanged. I could not tie this change to any concrete break, so it should land.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

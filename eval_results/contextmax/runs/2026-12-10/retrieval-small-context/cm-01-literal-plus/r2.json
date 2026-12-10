@@ -1,0 +1,105 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/url.ts"
+    ],
+    "usage": {
+      "promptTokens": 4491,
+      "cachedPromptTokens": 0,
+      "completionTokens": 8509,
+      "reasoningTokens": 7912,
+      "totalTokens": 13000
+    },
+    "latencyMs": 139598,
+    "attempts": 1,
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "treeFiles": 1,
+    "treeTokens": 3571,
+    "promptSha256": "037cfaf98aff6100960e4dfc3ddba83934ed8f32c2e2a23662a1459e90473453"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The change makes '+' normalization depend on whether an unrelated percent escape is present.",
+      "findings": [
+        {
+          "id": "inconsistent-plus-decoding",
+          "severity": "high",
+          "kind": "correctness",
+          "title": "tryDecodeURIComponent only treats '+' as a space when no '%' is present",
+          "detail": "The fallback branch now converts '+' to ' ' only when the string has no percent escape. If any '%' appears anywhere in the string, the tryDecode path runs and leaves '+' unchanged. This makes the exported helper inconsistent: 'a+b' becomes 'a b', while 'a+b%20' becomes 'a+b '. The internal _decodeURI helper already replaces '+' before calling tryDecodeURIComponent, so the new behavior does not reliably unify decoding; it only changes the no-percent case.",
+          "citations": [
+            {
+              "path": "src/utils/url.ts",
+              "startLine": 237,
+              "endLine": 238,
+              "quote": "export const tryDecodeURIComponent = (str: string): string =>\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\+/g, ' ')"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst assert = require('assert')\n\nconst source = fs.readFileSync('src/utils/url.ts', 'utf8')\nconst match = source.match(/export const tryDecodeURIComponent =[\\s\\S]*?=>\\s*([^\\n]+)/)\nif (!match) throw new Error('could not locate tryDecodeURIComponent')\nconst expression = match[1].trim()\n\nconst tryDecode = (str, decoder) => {\n  try {\n    return decoder(str)\n  } catch {\n    return str.replace(/(?:%[0-9A-Fa-f]{2})+/g, (m) => {\n      try { return decoder(m) } catch { return m }\n    })\n  }\n}\n\nconst fn = new Function('str', 'tryDecode', 'decodeURIComponent_', `return (${expression})`)\nconst decode = (s) => fn(s, tryDecode, decodeURIComponent)\n\nconst withoutPercent = decode('a+b')\nconst withPercent = decode('a+b%20').replace(/ $/, '')\nassert.strictEqual(\n  withoutPercent,\n  withPercent,\n  'raw + must be handled the same whether or not an unrelated percent escape is present'\n)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "inconsistent-plus-decoding"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 4491,
+      "completionTokens": 8509,
+      "totalTokens": 13000,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 7912
+    },
+    "latencyMs": 139598,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhsbrzr_edl5cs",
+    "finishReason": "stop",
+    "treeSha256": "58f0f1d14f0866031b49a73bf47fbfe2bffb22955eec18a53d4a54c933e3c4c5",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The change makes '+' normalization depend on whether an unrelated percent escape is present.\",\n  \"findings\": [\n    {\n      \"id\": \"inconsistent-plus-decoding\",\n      \"severity\": \"high\",\n      \"kind\": \"correctness\",\n      \"title\": \"tryDecodeURIComponent only treats '+' as a space when no '%' is present\",\n      \"detail\": \"The fallback branch now converts '+' to ' ' only when the string has no percent escape. If any '%' appears anywhere in the string, the tryDecode path runs and leaves '+' unchanged. This makes the exported helper inconsistent: 'a+b' becomes 'a b', while 'a+b%20' becomes 'a+b '. The internal _decodeURI helper already replaces '+' before calling tryDecodeURIComponent, so the new behavior does not reliably unify decoding; it only changes the no-percent case.\",\n      \"citations\": [\n        {\n          \"path\": \"src/utils/url.ts\",\n          \"startLine\": 237,\n          \"endLine\": 238,\n          \"quote\": \"export const tryDecodeURIComponent = (str: string): string =>\\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\\\+/g, ' ')\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst assert = require('assert')\\n\\nconst source = fs.readFileSync('src/utils/url.ts', 'utf8')\\nconst match = source.match(/export const tryDecodeURIComponent =[\\\\s\\\\S]*?=>\\\\s*([^\\\\n]+)/)\\nif (!match) throw new Error('could not locate tryDecodeURIComponent')\\nconst expression = match[1].trim()\\n\\nconst tryDecode = (str, decoder) => {\\n  try {\\n    return decoder(str)\\n  } catch {\\n    return str.replace(/(?:%[0-9A-Fa-f]{2})+/g, (m) => {\\n      try { return decoder(m) } catch { return m }\\n    })\\n  }\\n}\\n\\nconst fn = new Function('str', 'tryDecode', 'decodeURIComponent_', `return (${expression})`)\\nconst decode = (s) => fn(s, tryDecode, decodeURIComponent)\\n\\nconst withoutPercent = decode('a+b')\\nconst withPercent = decode('a+b%20').replace(/ $/, '')\\nassert.strictEqual(\\n  withoutPercent,\\n  withPercent,\\n  'raw + must be handled the same whether or not an unrelated percent escape is present'\\n)\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 136,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 115,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "node:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: raw + must be handled the same whether or not an unrelated percent escape is present\n\n'a b' !== 'a+b'\n\n    at Object.<anonymous> (./challenge.cjs:24:8)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 'a b',\n  expected: 'a+b',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v26.13.0\n"
+      }
+    }
+  ]
+}

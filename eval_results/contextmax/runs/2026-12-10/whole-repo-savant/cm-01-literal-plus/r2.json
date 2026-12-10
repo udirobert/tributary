@@ -1,0 +1,73 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "block",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1085981,
+      "cachedPromptTokens": 16384,
+      "completionTokens": 7961,
+      "reasoningTokens": 7418,
+      "totalTokens": 1093942
+    },
+    "latencyMs": 194709,
+    "attempts": 1,
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "treeFiles": 519,
+    "treeTokens": 1038153,
+    "promptSha256": "547bbbdb7ae05226e92f3e494c2c370253eb0abdf01259d70323da8997b1e2a6"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The proposed change makes the shared decoder turn '+' into a space only when the input contains no '%', which is wrong for the non-query callers (path params and cookies) and is not even self-consistent: 'a+b' becomes 'a b' while 'a+b%20c' stays 'a+b c'. Block.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "kind": "defect",
+          "title": "tryDecodeURIComponent now rewrites '+' to a space for path params and cookie values",
+          "detail": "",
+          "citations": [],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8')\nconst match = src.match(/export const tryDecodeURIComponent[^\\n]*\\n\\s*([^\\n]+)/)\nif (!match) {\n  throw new Error('tryDecodeURIComponent was not found in src/utils/url.ts')\n}\nconst expression = match[1].trim()\nconst tryDecode = (value, decoder) => {\n  try {\n    return decoder(value)\n  } catch {\n    return value\n  }\n}\nconst decodeURIComponent_ = decodeURIComponent\nconst decode = new Function(\n  'str',\n  'tryDecode',\n  'decodeURIComponent_',\n  `return (${expression})`\n)\nconst cases = [\n  // '+' is a literal sub-delimiter in a URL path segment and a valid cookie-octet\n  ['a+b', 'a+b'],\n  ['+', '+'],\n  // already-escaped input goes through decodeURIComponent, which keeps '+'\n  ['a%20b', 'a b'],\n  ['a+b%20c', 'a+b c'],\n]\nfor (const [input, expected] of cases) {\n  const actual = decode(input, tryDecode, decodeURIComponent_)\n  if (actual !== expected) {\n    console.error(\n      `tryDecodeURIComponent(${JSON.stringify(input)}) returned ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`\n    )\n    process.exit(1)\n  }\n}\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1085981,
+      "completionTokens": 7961,
+      "totalTokens": 1093942,
+      "cachedPromptTokens": 16384,
+      "reasoningTokens": 7418
+    },
+    "latencyMs": 194709,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhscc5m_obza7e",
+    "finishReason": "stop",
+    "treeSha256": "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8')\\nconst match = src.match(/export const tryDecodeURIComponent[^\\\\n]*\\\\n\\\\s*([^\\\\n]+)/)\\nif (!match) {\\n  throw new Error('tryDecodeURIComponent was not found in src/utils/url.ts')\\n}\\nconst expression = match[1].trim()\\nconst tryDecode = (value, decoder) => {\\n  try {\\n    return decoder(value)\\n  } catch {\\n    return value\\n  }\\n}\\nconst decodeURIComponent_ = decodeURIComponent\\nconst decode = new Function(\\n  'str',\\n  'tryDecode',\\n  'decodeURIComponent_',\\n  `return (${expression})`\\n)\\nconst cases = [\\n  // '+' is a literal sub-delimiter in a URL path segment and a valid cookie-octet\\n  ['a+b', 'a+b'],\\n  ['+', '+'],\\n  // already-escaped input goes through decodeURIComponent, which keeps '+'\\n  ['a%20b', 'a b'],\\n  ['a+b%20c', 'a+b c'],\\n]\\nfor (const [input, expected] of cases) {\\n  const actual = decode(input, tryDecode, decodeURIComponent_)\\n  if (actual !== expected) {\\n    console.error(\\n      `tryDecodeURIComponent(${JSON.stringify(input)}) returned ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`\\n    )\\n    process.exit(1)\\n  }\\n}\\n\",\n      \"citations\": [],\n      \"detail\": \"\",\n      \"id\": \"F1\",\n      \"kind\": \"defect\",\n      \"severity\": \"high\",\n      \"title\": \"tryDecodeURIComponent now rewrites '+' to a space for path params and cookie values\"\n    }\n  ],\n  \"summary\": \"The proposed change makes the shared decoder turn '+' into a space only when the input contains no '%', which is wrong for the non-query callers (path params and cookies) and is not even self-consistent: 'a+b' becomes 'a b' while 'a+b%20c' stays 'a+b c'. Block.\"\n,\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": []
+}
