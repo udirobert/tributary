@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20185,
+      "cachedPromptTokens": 896,
+      "completionTokens": 663,
+      "reasoningTokens": 532,
+      "totalTokens": 20848
+    },
+    "latencyMs": 4000,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "treeFiles": 11,
+    "treeTokens": 18342,
+    "promptSha256": "218f7abea7bccf84ae4b5d617b4703ff693ead8a2de2b6927dcd1bb5fcbd4e33",
+    "retrievalSeeds": [
+      "src/client/client.test.ts",
+      "src/client/types.ts",
+      "src/jsx/dom/client.test.tsx",
+      "src/jsx/dom/client.ts",
+      "perf-measures/type-check/client.ts",
+      "src/client/client.ts",
+      "src/client/fetch-result-please.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/deno/websocket.ts",
+      "src/hono.ts",
+      "src/utils/cookie.ts",
+      "src/utils/types.ts",
+      "src/validator/index.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/jsx/dom/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change in src/helper/streaming/sse.ts narrows the truthiness guard on message.id to `message.id !== undefined`, so an empty-string id now produces an `id:` line (which resets a client's Last-Event-ID) while an absent id still produces none. No caller of the SSE writer exists anywhere in the serialized tree, and the changed file itself is not part of this tree snapshot, so there is no path in the repository that the change could break; I could not verify the surrounding writer code beyond the shown hunk.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20185,
+      "completionTokens": 663,
+      "totalTokens": 20848,
+      "cachedPromptTokens": 896,
+      "reasoningTokens": 532
+    },
+    "latencyMs": 4000,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0lrgb_kjuk38",
+    "finishReason": "stop",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The change in src/helper/streaming/sse.ts narrows the truthiness guard on message.id to `message.id !== undefined`, so an empty-string id now produces an `id:` line (which resets a client's Last-Event-ID) while an absent id still produces none. No caller of the SSE writer exists anywhere in the serialized tree, and the changed file itself is not part of this tree snapshot, so there is no path in the repository that the change could break; I could not verify the surrounding writer code beyond the shown hunk.\",\"findings\":[]}"
+  },
+  "replays": []
+}

@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899427,
+      "cachedPromptTokens": 899328,
+      "completionTokens": 3040,
+      "reasoningTokens": 2940,
+      "totalTokens": 902467
+    },
+    "latencyMs": 55602,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change makes an empty-string SSE id emit an `id:` field so clients can reset Last-Event-ID, while `undefined` remains omitted. The only SSE encoder is `src/helper/streaming/sse.ts`; its callers in the runtime and Lambda tests pass non-empty ids or omit id, and no consumer in the tree relies on an empty id being suppressed. No concrete break was found.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899427,
+      "completionTokens": 3040,
+      "totalTokens": 902467,
+      "cachedPromptTokens": 899328,
+      "reasoningTokens": 2940
+    },
+    "latencyMs": 55602,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi3ater_qcqs13",
+    "finishReason": "stop",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "rawContent": "{\"findings\":[],\"summary\":\"The change makes an empty-string SSE id emit an `id:` field so clients can reset Last-Event-ID, while `undefined` remains omitted. The only SSE encoder is `src/helper/streaming/sse.ts`; its callers in the runtime and Lambda tests pass non-empty ids or omit id, and no consumer in the tree relies on an empty id being suppressed. No concrete break was found.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

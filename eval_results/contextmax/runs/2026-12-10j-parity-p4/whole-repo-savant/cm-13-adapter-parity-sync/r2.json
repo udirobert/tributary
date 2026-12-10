@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966715,
+      "cachedPromptTokens": 966656,
+      "completionTokens": 12577,
+      "reasoningTokens": 12207,
+      "totalTokens": 979292
+    },
+    "latencyMs": 189769,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "treeFiles": 423,
+    "treeTokens": 922859,
+    "promptSha256": "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "LAND. I walked the shared 'binary content-type' contract in both response adapters. src/adapter/aws-lambda/handler.ts (defaultIsContentTypeBinary, tree lines 670-678) and src/adapter/lambda-edge/handler.ts (isContentTypeBinary, tree lines 214-221) now contain the identical guard and the identical main regex, so the stated intent (the two adapters agreeing on application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml) is achieved. No other implementation of this contract exists in the tree; the only callers are EventProcessor.createResult in each adapter, and both feed isBase64Encoded/bodyEncoding, for which base64 is lossless. Compatibility note (not a block): the lambda-edge hunk does more than add the +xml rule, it also replaces the old anchored regex, which reclassifies some types beyond the stated intent, e.g. text/xml and non-application +json/+xml types move from binary to text, while application/json-seq, application/xml-dtd and image/svg+xml with a trailing token move from text to binary. The base-to-text direction only affects textual payloads, the text-to-base direction is lossless, no in-tree caller or test depends on the old classification for those types, and the deterministic gate reports the suite passing on the merged candidate, so I cannot tie this to a concrete break. The existing classification tests (src/adapter/lambda-edge/handler.test.ts lines 9-23, src/adapter/aws-lambda/handler.test.ts lines 92-113) still hold under the new regexes.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966715,
+      "completionTokens": 12577,
+      "totalTokens": 979292,
+      "cachedPromptTokens": 966656,
+      "reasoningTokens": 12207
+    },
+    "latencyMs": 189769,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi3ygrd_2dbse1",
+    "finishReason": "stop",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"LAND. I walked the shared 'binary content-type' contract in both response adapters. src/adapter/aws-lambda/handler.ts (defaultIsContentTypeBinary, tree lines 670-678) and src/adapter/lambda-edge/handler.ts (isContentTypeBinary, tree lines 214-221) now contain the identical guard and the identical main regex, so the stated intent (the two adapters agreeing on application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml) is achieved. No other implementation of this contract exists in the tree; the only callers are EventProcessor.createResult in each adapter, and both feed isBase64Encoded/bodyEncoding, for which base64 is lossless. Compatibility note (not a block): the lambda-edge hunk does more than add the +xml rule, it also replaces the old anchored regex, which reclassifies some types beyond the stated intent, e.g. text/xml and non-application +json/+xml types move from binary to text, while application/json-seq, application/xml-dtd and image/svg+xml with a trailing token move from text to binary. The base-to-text direction only affects textual payloads, the text-to-base direction is lossless, no in-tree caller or test depends on the old classification for those types, and the deterministic gate reports the suite passing on the merged candidate, so I cannot tie this to a concrete break. The existing classification tests (src/adapter/lambda-edge/handler.test.ts lines 9-23, src/adapter/aws-lambda/handler.test.ts lines 92-113) still hold under the new regexes.\"\n,\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

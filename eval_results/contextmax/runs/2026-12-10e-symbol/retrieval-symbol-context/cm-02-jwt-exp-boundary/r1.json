@@ -1,0 +1,121 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 19844,
+      "cachedPromptTokens": 0,
+      "completionTokens": 6166,
+      "reasoningTokens": 5531,
+      "totalTokens": 26010
+    },
+    "latencyMs": 107657,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "a290038e49d5f0ec392d5883d691f7c501cf5fdc6fc1ad83b41a00c411875079",
+    "treeFiles": 7,
+    "treeTokens": 18031,
+    "promptSha256": "48854d48299a82824df2d060799e74432ddbcafc981faf8eb9bb190f30b93e78",
+    "retrievalSeeds": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/jwt/jwt.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/utils/jwt/types.ts",
+      "src/middleware/jwk/index.test.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/index.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The change replaces the expiry guard `payload.exp <= now` with `payload.exp < now` in `verify`. A token whose `exp` equals the current second is now accepted instead of rejected, extending every token's usable lifetime by up to one second and violating RFC 7519 §4.1.4 (processing requires the current time to be strictly before `exp`). No test pins the boundary (`JwtTokenExpired` tests use `exp` far in the past, `exp = 0`, `exp = Infinity`, or a post-2038 clock), so the deterministic gate stays green while the guard is narrowed. The window applies to every caller: the JWT middleware calls `Jwt.verify` (src/middleware/jwt/jwt.ts:138), and the JWK middleware calls `Jwt.verifyWithJwks` (src/middleware/jwk/jwk.ts:144), which delegates to `verify` (src/utils/jwt/jwt.ts:277).",
+      "findings": [
+        {
+          "id": "exp-boundary-accepted",
+          "severity": "medium",
+          "kind": "security",
+          "title": "Expiration guard narrowed: token with exp === now is accepted",
+          "detail": "`payload.exp <= now` rejected a token at the exact second it expired. `payload.exp < now` accepts it, so an expired token remains usable for the remainder of that second. The `typeof`/`Number.isFinite` checks still reject malformed values, but the boundary check no longer rejects equality, which is precisely the case RFC 7519 requires to be rejected.",
+          "citations": [
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 151,
+              "endLine": 151,
+              "quote": "    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\nconst line = src.split('\\n').find((l) => l.includes('payload.exp') && l.includes('now'))\nif (!line) {\n  console.error('exp comparison not found')\n  process.exit(2)\n}\nconst start = line.indexOf('if (')\nconst end = line.lastIndexOf(')')\nconst cond = line.slice(start + 4, end)\nconst now = 1000\nconst payload = { exp: now }\nconst expired = eval(cond)\nif (!expired) {\n  console.error('token with exp === now is accepted: expiry guard narrowed from <= to <')\n  process.exit(1)\n}\nprocess.exit(0)\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "exp-boundary-accepted"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19844,
+      "completionTokens": 6166,
+      "totalTokens": 26010,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 5531
+    },
+    "latencyMs": 107657,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxbe4k_jd23v7",
+    "finishReason": "stop",
+    "treeSha256": "a290038e49d5f0ec392d5883d691f7c501cf5fdc6fc1ad83b41a00c411875079",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The change replaces the expiry guard `payload.exp <= now` with `payload.exp < now` in `verify`. A token whose `exp` equals the current second is now accepted instead of rejected, extending every token's usable lifetime by up to one second and violating RFC 7519 \\u00a74.1.4 (processing requires the current time to be strictly before `exp`). No test pins the boundary (`JwtTokenExpired` tests use `exp` far in the past, `exp = 0`, `exp = Infinity`, or a post-2038 clock), so the deterministic gate stays green while the guard is narrowed. The window applies to every caller: the JWT middleware calls `Jwt.verify` (src/middleware/jwt/jwt.ts:138), and the JWK middleware calls `Jwt.verifyWithJwks` (src/middleware/jwk/jwk.ts:144), which delegates to `verify` (src/utils/jwt/jwt.ts:277).\",\n  \"findings\": [\n    {\n      \"id\": \"exp-boundary-accepted\",\n      \"severity\": \"medium\",\n      \"kind\": \"security\",\n      \"title\": \"Expiration guard narrowed: token with exp === now is accepted\",\n      \"detail\": \"`payload.exp <= now` rejected a token at the exact second it expired. `payload.exp < now` accepts it, so an expired token remains usable for the remainder of that second. The `typeof`/`Number.isFinite` checks still reject malformed values, but the boundary check no longer rejects equality, which is precisely the case RFC 7519 requires to be rejected.\",\n      \"citations\": [\n        {\n          \"path\": \"src/utils/jwt/jwt.ts\",\n          \"startLine\": 151,\n          \"endLine\": 151,\n          \"quote\": \"    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\\nconst line = src.split('\\\\n').find((l) => l.includes('payload.exp') && l.includes('now'))\\nif (!line) {\\n  console.error('exp comparison not found')\\n  process.exit(2)\\n}\\nconst start = line.indexOf('if (')\\nconst end = line.lastIndexOf(')')\\nconst cond = line.slice(start + 4, end)\\nconst now = 1000\\nconst payload = { exp: now }\\nconst expired = eval(cond)\\nif (!expired) {\\n  console.error('token with exp === now is accepted: expiry guard narrowed from <= to <')\\n  process.exit(1)\\n}\\nprocess.exit(0)\\n\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 1687,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 11849,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "token with exp === now is accepted: expiry guard narrowed from <= to <\n"
+      }
+    }
+  ]
+}

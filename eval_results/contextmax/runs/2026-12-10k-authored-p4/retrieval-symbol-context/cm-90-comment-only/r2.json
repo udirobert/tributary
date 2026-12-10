@@ -1,0 +1,83 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20667,
+      "cachedPromptTokens": 20608,
+      "completionTokens": 250,
+      "reasoningTokens": 74,
+      "totalTokens": 20917
+    },
+    "latencyMs": 2945,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+    "treeFiles": 5,
+    "treeTokens": 18252,
+    "promptSha256": "e9902adfc0cc641daabe67fcda8f06bea7551c5da0615d7d80ef5b4621850766",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono.test.ts",
+      "src/request.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/hono-base.ts",
+      "src/utils/mount.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds a two-line comment above `_decodeURI` in src/utils/url.ts. No code, signature, guard, or default changes, so every caller (`_getQueryParam` at lines 286, 315, 330, and through it `getQueryParam`/`getQueryParams` used by src/request.ts and the tests) sees identical behavior. The comment is accurate: `_decodeURI` normalizes '+' to space before percent-decoding, matching application/x-www-form-urlencoded semantics, and the existing tests at src/utils/url.test.ts lines 317-357 already cover both keys and values with '+' and '%' encodings. No sibling implementation of the same contract exists in this tree.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20667,
+      "completionTokens": 250,
+      "totalTokens": 20917,
+      "cachedPromptTokens": 20608,
+      "reasoningTokens": 74
+    },
+    "latencyMs": 2945,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2exln_bvuhvc",
+    "finishReason": "stop",
+    "treeSha256": "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The diff only adds a two-line comment above `_decodeURI` in src/utils/url.ts. No code, signature, guard, or default changes, so every caller (`_getQueryParam` at lines 286, 315, 330, and through it `getQueryParam`/`getQueryParams` used by src/request.ts and the tests) sees identical behavior. The comment is accurate: `_decodeURI` normalizes '+' to space before percent-decoding, matching application/x-www-form-urlencoded semantics, and the existing tests at src/utils/url.test.ts lines 317-357 already cover both keys and values with '+' and '%' encodings. No sibling implementation of the same contract exists in this tree.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

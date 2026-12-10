@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20389,
+      "cachedPromptTokens": 256,
+      "completionTokens": 1119,
+      "reasoningTokens": 887,
+      "totalTokens": 21508
+    },
+    "latencyMs": 7065,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "treeFiles": 13,
+    "treeTokens": 18115,
+    "promptSha256": "fbdc92ed2c9cb6801979fe868025ed28743ae6bed74d939816328bc49b3f68c9",
+    "retrievalSeeds": [
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/reg-exp-router/trie.ts",
+      "benchmarks/jsx-dom/benchmark.ts",
+      "src/middleware/combine/index.ts",
+      "docs/MAINTAINING.md",
+      "README.md"
+    ],
+    "retrievalExpanded": [
+      "src/router/utils.ts",
+      "src/router.ts",
+      "src/utils/url.ts",
+      "src/router/reg-exp-router/matcher.ts",
+      "src/jsx/dom/jsx-runtime.ts",
+      "src/jsx/dom/render.ts",
+      "src/compose.ts",
+      "src/context.ts",
+      "src/router/trie-router/index.ts",
+      "src/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "I could not complete the caller walk for this change: `src/utils/jwt/jwt.ts` is the only changed file, but it is not present in the serialized repository tree (the manifest lists 13 files, none under `src/utils/jwt/`), and there is no JWT consumer anywhere in the tree to reason about. Since every finding requires an exact citation from the serialized tree, I cannot cite the changed comparison or any caller of it. My unverified suspicion: `payload.exp <= now` was a guard that rejected a token at exactly its `exp` second; per RFC 7519 §4.1.4 the current time must be *before* the expiration time, and the common JS JWT verifier (`jose`) also rejects at `exp <= now`. Changing it to `payload.exp < now` widens the acceptance window by one second and diverges from that contract, but I could not reproduce or cite this because the file is absent from the tree provided.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20389,
+      "completionTokens": 1119,
+      "totalTokens": 21508,
+      "cachedPromptTokens": 256,
+      "reasoningTokens": 887
+    },
+    "latencyMs": 7065,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi1a4t3_bejdyc",
+    "finishReason": "stop",
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "rawContent": "{\n  \"verdict\": \"uncertain\",\n  \"summary\": \"I could not complete the caller walk for this change: `src/utils/jwt/jwt.ts` is the only changed file, but it is not present in the serialized repository tree (the manifest lists 13 files, none under `src/utils/jwt/`), and there is no JWT consumer anywhere in the tree to reason about. Since every finding requires an exact citation from the serialized tree, I cannot cite the changed comparison or any caller of it. My unverified suspicion: `payload.exp <= now` was a guard that rejected a token at exactly its `exp` second; per RFC 7519 §4.1.4 the current time must be *before* the expiration time, and the common JS JWT verifier (`jose`) also rejects at `exp <= now`. Changing it to `payload.exp < now` widens the acceptance window by one second and diverges from that contract, but I could not reproduce or cite this because the file is absent from the tree provided.\"\n  ,\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

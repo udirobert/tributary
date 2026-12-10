@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19924,
+      "cachedPromptTokens": 19840,
+      "completionTokens": 1305,
+      "reasoningTokens": 1098,
+      "totalTokens": 21229
+    },
+    "latencyMs": 23061,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "9f3e1a90e08f5a86b2ca93c63d97df5b4645bc95744686a29c1aa03f655995f0",
+    "treeFiles": 11,
+    "treeTokens": 18270,
+    "promptSha256": "0241fae13ec08f6555c6bc0b644b4622d6028c09995c62475000da8f6ea3a615",
+    "retrievalSeeds": [
+      "src/client/types.ts",
+      "src/router/reg-exp-router/node.ts",
+      "adapters/aws-lambda/src/types.ts",
+      "adapters/service-worker/src/handler.test.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "docs/CONTRIBUTING.md",
+      "runtime-tests/fastly/index.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/utils/types.ts",
+      "src/router/utils.ts",
+      "adapters/service-worker/src/handler.ts",
+      "adapters/service-worker/src/types.ts",
+      "src/helper/adapter/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the parameter of the module-private `_decodeURI` helper (`value` -> `input`) and updates every reference inside its body (`input.indexOf('+')`, `input.replace(/\\+/g, ' ')`, `tryDecodeURIComponent(input)`); no external contract changes. `_decodeURI` is a local const used by `_getQueryParam`, not an export, and the only imports of `src/utils/url.ts` visible in the tree are `getPath, getPathNoStrict, mergePath` in `src/hono-base.ts` (line 31), none of which the diff touches. One caveat I could not verify: `src/utils/url.ts` itself is not included in the serialized repository tree, so the review relies on the consistency of the shown diff hunks and on the caller list in the tree; no shadowing or caller break is evident.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19924,
+      "completionTokens": 1305,
+      "totalTokens": 21229,
+      "cachedPromptTokens": 19840,
+      "reasoningTokens": 1098
+    },
+    "latencyMs": 23061,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi1axuf_oixrva",
+    "finishReason": "stop",
+    "treeSha256": "9f3e1a90e08f5a86b2ca93c63d97df5b4645bc95744686a29c1aa03f655995f0",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only renames the parameter of the module-private `_decodeURI` helper (`value` -> `input`) and updates every reference inside its body (`input.indexOf('+')`, `input.replace(/\\\\+/g, ' ')`, `tryDecodeURIComponent(input)`); no external contract changes. `_decodeURI` is a local const used by `_getQueryParam`, not an export, and the only imports of `src/utils/url.ts` visible in the tree are `getPath, getPathNoStrict, mergePath` in `src/hono-base.ts` (line 31), none of which the diff touches. One caveat I could not verify: `src/utils/url.ts` itself is not included in the serialized repository tree, so the review relies on the consistency of the shown diff hunks and on the caller list in the tree; no shadowing or caller break is evident.\",\"findings\":[]}"
+  },
+  "replays": []
+}

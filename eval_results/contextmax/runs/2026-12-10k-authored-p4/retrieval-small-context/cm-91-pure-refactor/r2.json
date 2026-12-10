@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19924,
+      "cachedPromptTokens": 0,
+      "completionTokens": 533,
+      "reasoningTokens": 371,
+      "totalTokens": 20457
+    },
+    "latencyMs": 10045,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "9f3e1a90e08f5a86b2ca93c63d97df5b4645bc95744686a29c1aa03f655995f0",
+    "treeFiles": 11,
+    "treeTokens": 18270,
+    "promptSha256": "0241fae13ec08f6555c6bc0b644b4622d6028c09995c62475000da8f6ea3a615",
+    "retrievalSeeds": [
+      "src/client/types.ts",
+      "src/router/reg-exp-router/node.ts",
+      "adapters/aws-lambda/src/types.ts",
+      "adapters/service-worker/src/handler.test.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "docs/CONTRIBUTING.md",
+      "runtime-tests/fastly/index.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/utils/types.ts",
+      "src/router/utils.ts",
+      "adapters/service-worker/src/handler.ts",
+      "adapters/service-worker/src/types.ts",
+      "src/helper/adapter/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter of `_decodeURI` from `value` to `input` in `src/utils/url.ts`; every read and the reassignment (`input = input.replace(/\\+/g, ' ')`) and the final `tryDecodeURIComponent(input)` consistently use the new name, so the function's behavior is unchanged and no caller contract moves. The changed file is not among the files serialized in the supplied tree, so no exact tree text could be cited for it; I checked the serialized consumers of url utilities (e.g. `getPath`/`mergePath` imported in `src/hono-base.ts`) and none depend on the internal parameter name.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19924,
+      "completionTokens": 533,
+      "totalTokens": 20457,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 371
+    },
+    "latencyMs": 10045,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi1atkh_ed2u3i",
+    "finishReason": "stop",
+    "treeSha256": "9f3e1a90e08f5a86b2ca93c63d97df5b4645bc95744686a29c1aa03f655995f0",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only renames the local parameter of `_decodeURI` from `value` to `input` in `src/utils/url.ts`; every read and the reassignment (`input = input.replace(/\\\\+/g, ' ')`) and the final `tryDecodeURIComponent(input)` consistently use the new name, so the function's behavior is unchanged and no caller contract moves. The changed file is not among the files serialized in the supplied tree, so no exact tree text could be cited for it; I checked the serialized consumers of url utilities (e.g. `getPath`/`mergePath` imported in `src/hono-base.ts`) and none depend on the internal parameter name.\",\"findings\":[]}"
+  },
+  "replays": []
+}

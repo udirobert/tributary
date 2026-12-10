@@ -1,0 +1,49 @@
+{
+	"run": "2026-12-10e-symbol",
+	"note": "Stronger retrieval baseline. The bounded arm in 2026-12-10c mirrors the product's lexical fallback; this run adds a caller-aware deterministic retrieval arm to test whether a competent agent with search could match the whole-repo result. Same corpus and prompt as the code currently carries (P3); not mixed into 2026-12-10c aggregates.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-target",
+		"preparedBy": "npx tsx scripts/prepare-hono-target.ts",
+		"casesPath": "eval/contextmax/cases.yaml",
+		"commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+		"cases": 6,
+		"truePositives": ["cm-01-literal-plus", "cm-02-jwt-exp-boundary"],
+		"controls": ["cm-90-comment-only", "cm-91-pure-refactor", "cm-92-test-only", "cm-93-error-message"]
+	},
+	"arms": {
+		"retrieval-symbol-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"selection": "changed files (seeds), every file whose relative imports resolve to a seed (importers), and the seeds' own forward imports; ranked by how many identifiers from the diff the file mentions; clipped to 14k chars/file and 55k total, the same budget as the product path",
+			"command": "npx tsx eval/contextmax/runner.ts --arm retrieval-symbol-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10e-symbol"
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"promptRevision": {
+		"version": "P3",
+		"note": "Same prompt as the historical-replay run 2026-12-10d-history. Run 2026-12-10c predates P3 and remains frozen."
+	},
+	"disclosures": [
+		"This arm exists because the lexical fallback in 2026-12-10c is a weak retrieval baseline. It is deterministic: no embeddings, no model-driven search, no extra calls.",
+		"2026-12-10c retrieval blocked cm-01 in 1 of 3 repeats (the block reproduced, citing src/utils/url.ts) and cm-02 in 0 of 3. Detection under the pre-registered rule was 0/2.",
+		"If this arm detects a true positive, a matched whole-repo arm under P3 will be recorded in this same run and disclosed as added after the baseline result; both numbers stand regardless.",
+		"No repeat is discarded."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high",
+		"maxTokens": 32768
+	}
+}

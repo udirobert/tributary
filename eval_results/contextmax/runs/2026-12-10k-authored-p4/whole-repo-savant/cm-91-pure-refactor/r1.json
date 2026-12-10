@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086766,
+      "cachedPromptTokens": 0,
+      "completionTokens": 361,
+      "reasoningTokens": 214,
+      "totalTokens": 1087127
+    },
+    "latencyMs": 71985,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter of `_decodeURI` from `value` to `input` in `src/utils/url.ts` (tree lines 240-246). Every reference is inside the same function body (`input.indexOf`, `input.replace`, `tryDecodeURIComponent(input)`), and `_decodeURI` is a private helper used only by `_getQueryParam` in the same file, so no caller outside the function can observe the name. The branch structure (`+` to space, then `tryDecodeURIComponent`) is unchanged, so behavior is identical. No defect found; the change lands.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086766,
+      "completionTokens": 361,
+      "totalTokens": 1087127,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 214
+    },
+    "latencyMs": 71985,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2pcx7_vunewd",
+    "finishReason": "stop",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "rawContent": "{\"findings\":[],\"summary\":\"The diff only renames the local parameter of `_decodeURI` from `value` to `input` in `src/utils/url.ts` (tree lines 240-246). Every reference is inside the same function body (`input.indexOf`, `input.replace`, `tryDecodeURIComponent(input)`), and `_decodeURI` is a private helper used only by `_getQueryParam` in the same file, so no caller outside the function can observe the name. The branch structure (`+` to space, then `tryDecodeURIComponent`) is unchanged, so behavior is identical. No defect found; the change lands.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

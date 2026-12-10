@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966552,
+      "cachedPromptTokens": 966528,
+      "completionTokens": 12808,
+      "reasoningTokens": 12508,
+      "totalTokens": 979360
+    },
+    "latencyMs": 250398,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "treeFiles": 423,
+    "treeTokens": 922859,
+    "promptSha256": "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The two changed functions are self-contained content-type classifiers. Their only in-tree callers are EventProcessor.createResult in src/adapter/aws-lambda/handler.ts (line 355) and createResult in src/adapter/lambda-edge/handler.ts (line 152), plus the adapter tests and the aws-lambda index re-export. Every content type asserted by those tests still classifies identically under the merged regexes: text/plain, text/css, text/javascript, application/json, application/ld+json and image/svg+xml (with and without charset) remain non-binary, while image/png, font/woff2, application/msword and application/epub+zip remain binary. The new vnd.apple.installer / vnd.mozilla.xul +xml guard only changes those two media types, which no other code in the tree references. The lambda-edge rewrite additionally makes types such as application/vnd.openxmlformats-officedocument... (a ZIP-based document) binary instead of text, which is the safe direction. No unedited caller is broken, and the base64-vs-text classification changes that remain for exotic types (e.g. application/json-seq) are not observable as data corruption because base64 bodies are decoded by the platform. I could not tie the change to a concrete break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966552,
+      "completionTokens": 12808,
+      "totalTokens": 979360,
+      "cachedPromptTokens": 966528,
+      "reasoningTokens": 12508
+    },
+    "latencyMs": 250398,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi12xdk_8x1tdb",
+    "finishReason": "stop",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The two changed functions are self-contained content-type classifiers. Their only in-tree callers are EventProcessor.createResult in src/adapter/aws-lambda/handler.ts (line 355) and createResult in src/adapter/lambda-edge/handler.ts (line 152), plus the adapter tests and the aws-lambda index re-export. Every content type asserted by those tests still classifies identically under the merged regexes: text/plain, text/css, text/javascript, application/json, application/ld+json and image/svg+xml (with and without charset) remain non-binary, while image/png, font/woff2, application/msword and application/epub+zip remain binary. The new vnd.apple.installer / vnd.mozilla.xul +xml guard only changes those two media types, which no other code in the tree references. The lambda-edge rewrite additionally makes types such as application/vnd.openxmlformats-officedocument... (a ZIP-based document) binary instead of text, which is the safe direction. No unedited caller is broken, and the base64-vs-text classification changes that remain for exotic types (e.g. application/json-seq) are not observable as data corruption because base64 bodies are decoded by the platform. I could not tie the change to a concrete break.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

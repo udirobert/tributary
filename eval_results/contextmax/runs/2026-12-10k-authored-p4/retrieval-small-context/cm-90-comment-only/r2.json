@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20048,
+      "cachedPromptTokens": 19968,
+      "completionTokens": 310,
+      "reasoningTokens": 209,
+      "totalTokens": 20358
+    },
+    "latencyMs": 2177,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "31dfc14b4139d2e652327fb1061d908160ae24559f31f6eb532d7be72a762871",
+    "treeFiles": 10,
+    "treeTokens": 18148,
+    "promptSha256": "435bb89b763e88fb35085bf0f71013a80e577be44f07b19543b86457ba9ef803",
+    "retrievalSeeds": [
+      "docs/CODE_OF_CONDUCT.md",
+      "adapters/bun/src/ssg.ts",
+      "src/adapter/bun/ssg.ts",
+      "src/client/types.ts",
+      "src/client/utils.test.ts",
+      "src/helper/css/common.ts",
+      "src/helper/ssg/plugins.ts"
+    ],
+    "retrievalExpanded": [
+      "src/helper/ssg/index.ts",
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/utils/types.ts",
+      "src/client/client.ts",
+      "src/client/utils.ts",
+      "src/helper/html/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed change only adds a two-line explanatory comment above `_decodeURI` in `src/utils/url.ts`; no code, guard, signature, or default is touched, so no caller behavior can change. `src/utils/url.ts` itself is not among the serialized files, so there is no tree text to cite, but since a comment has no runtime effect there is nothing to reproduce or block.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20048,
+      "completionTokens": 310,
+      "totalTokens": 20358,
+      "cachedPromptTokens": 19968,
+      "reasoningTokens": 209
+    },
+    "latencyMs": 2177,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi1aniq_ss59jt",
+    "finishReason": "stop",
+    "treeSha256": "31dfc14b4139d2e652327fb1061d908160ae24559f31f6eb532d7be72a762871",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The proposed change only adds a two-line explanatory comment above `_decodeURI` in `src/utils/url.ts`; no code, guard, signature, or default is touched, so no caller behavior can change. `src/utils/url.ts` itself is not among the serialized files, so there is no tree text to cite, but since a comment has no runtime effect there is nothing to reproduce or block.\",\"findings\":[]}"
+  },
+  "replays": []
+}

@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086709,
+      "cachedPromptTokens": 1086592,
+      "completionTokens": 972,
+      "reasoningTokens": 747,
+      "totalTokens": 1087681
+    },
+    "latencyMs": 19760,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only behavior the diff changes is the message of the Error thrown by `_serialize` when a cookie name fails `validCookieNameRegEx`. Every consumer of that error still holds: the sole callers of `_serialize` are `serialize` and `serializeSigned` in the same file, which just propagate the throw, and the only assertions on it are in `src/utils/cookie.test.ts` (lines 468-478), which use `toThrowError('Invalid cookie name')` - a substring match that still passes with the `: ${name}` suffix. No code parses or compares the message. The security-relevant check itself is unchanged: the name is still validated and the function still throws instead of emitting a cookie. The added interpolation does embed the rejected name verbatim, which can contain CR/LF, so anything that logs or echoes the message should treat it as untrusted text - a note, not a defect in this change.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086709,
+      "completionTokens": 972,
+      "totalTokens": 1087681,
+      "cachedPromptTokens": 1086592,
+      "reasoningTokens": 747
+    },
+    "latencyMs": 19760,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2tswh_hrtyoa",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The only behavior the diff changes is the message of the Error thrown by `_serialize` when a cookie name fails `validCookieNameRegEx`. Every consumer of that error still holds: the sole callers of `_serialize` are `serialize` and `serializeSigned` in the same file, which just propagate the throw, and the only assertions on it are in `src/utils/cookie.test.ts` (lines 468-478), which use `toThrowError('Invalid cookie name')` - a substring match that still passes with the `: ${name}` suffix. No code parses or compares the message. The security-relevant check itself is unchanged: the name is still validated and the function still throws instead of emitting a cookie. The added interpolation does embed the rejected name verbatim, which can contain CR/LF, so anything that logs or echoes the message should treat it as untrusted text - a note, not a defect in this change.\"\n  ,\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

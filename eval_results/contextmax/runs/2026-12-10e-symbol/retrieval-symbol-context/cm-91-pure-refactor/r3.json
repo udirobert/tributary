@@ -1,0 +1,83 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20329,
+      "cachedPromptTokens": 20224,
+      "completionTokens": 316,
+      "reasoningTokens": 222,
+      "totalTokens": 20645
+    },
+    "latencyMs": 3393,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "d58932b27ca592ae2c7806e8a0b5fdf300cd46cad7734699c9e3d18fc7df656c",
+    "treeFiles": 6,
+    "treeTokens": 18244,
+    "promptSha256": "5e1d6901bb087dd164988f4723427b0ede23c238c8266ef91d1d8c1f452cefe5",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono-base.ts",
+      "src/hono.test.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/request.ts",
+      "src/router/linear-router/router.ts",
+      "src/utils/mount.test.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter of `_decodeURI` from `value` to `input` in src/utils/url.ts; every use inside the function body was renamed consistently and the three call sites (url.ts lines 284, 313, 328) pass a positional argument, so no caller contract changes. No guard, validation, or exported signature was touched.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20329,
+      "completionTokens": 316,
+      "totalTokens": 20645,
+      "cachedPromptTokens": 20224,
+      "reasoningTokens": 222
+    },
+    "latencyMs": 3393,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxg75f_cvpp8b",
+    "finishReason": "stop",
+    "treeSha256": "d58932b27ca592ae2c7806e8a0b5fdf300cd46cad7734699c9e3d18fc7df656c",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only renames the local parameter of `_decodeURI` from `value` to `input` in src/utils/url.ts; every use inside the function body was renamed consistently and the three call sites (url.ts lines 284, 313, 328) pass a positional argument, so no caller contract changes. No guard, validation, or exported signature was touched.\",\"findings\":[]}"
+  },
+  "replays": []
+}

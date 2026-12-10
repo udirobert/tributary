@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20348,
+      "cachedPromptTokens": 20224,
+      "completionTokens": 3428,
+      "reasoningTokens": 3214,
+      "totalTokens": 23776
+    },
+    "latencyMs": 50018,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "treeFiles": 11,
+    "treeTokens": 18342,
+    "promptSha256": "218f7abea7bccf84ae4b5d617b4703ff693ead8a2de2b6927dcd1bb5fcbd4e33",
+    "retrievalSeeds": [
+      "src/client/client.test.ts",
+      "src/client/types.ts",
+      "src/jsx/dom/client.test.tsx",
+      "src/jsx/dom/client.ts",
+      "perf-measures/type-check/client.ts",
+      "src/client/client.ts",
+      "src/client/fetch-result-please.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/deno/websocket.ts",
+      "src/hono.ts",
+      "src/utils/cookie.ts",
+      "src/utils/types.ts",
+      "src/validator/index.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/jsx/dom/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "The changed file `src/helper/streaming/sse.ts` is not present in the serialized repository tree (the manifest lists 11 files and none of them is sse.ts), so I could not read the surrounding code or any caller of the SSE writer and could not compare the changed implementation with a sibling. No SSE-related caller exists in the visible tree either. From the diff alone, the change widens emission from truthy ids to every id that is not `undefined`: the intended empty-string case (which is the SSE mechanism for resetting Last-Event-ID) now emits `id: `, but runtime values outside the declared `string` type such as `null` or `0` would now emit `id: null` / `id: 0` where previously they were omitted. I could not verify whether any consumer depends on the old omission, and I cannot cite exact tree text for the changed file, so I neither block nor land.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20348,
+      "completionTokens": 3428,
+      "totalTokens": 23776,
+      "cachedPromptTokens": 20224,
+      "reasoningTokens": 3214
+    },
+    "latencyMs": 50018,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2yh8g_uayxew",
+    "finishReason": "stop",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "rawContent": "{\"verdict\":\"uncertain\",\"summary\":\"The changed file `src/helper/streaming/sse.ts` is not present in the serialized repository tree (the manifest lists 11 files and none of them is sse.ts), so I could not read the surrounding code or any caller of the SSE writer and could not compare the changed implementation with a sibling. No SSE-related caller exists in the visible tree either. From the diff alone, the change widens emission from truthy ids to every id that is not `undefined`: the intended empty-string case (which is the SSE mechanism for resetting Last-Event-ID) now emits `id: `, but runtime values outside the declared `string` type such as `null` or `0` would now emit `id: null` / `id: 0` where previously they were omitted. I could not verify whether any consumer depends on the old omission, and I cannot cite exact tree text for the changed file, so I neither block nor land.\",\"findings\":[]}"
+  },
+  "replays": []
+}

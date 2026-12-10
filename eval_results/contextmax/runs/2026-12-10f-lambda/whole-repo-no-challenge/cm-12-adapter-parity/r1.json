@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966286,
+      "cachedPromptTokens": 0,
+      "completionTokens": 1371,
+      "reasoningTokens": 1130,
+      "totalTokens": 967657
+    },
+    "latencyMs": 95417,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "treeFiles": 423,
+    "treeTokens": 922825,
+    "promptSha256": "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only adds an early `true` return for two specific `+xml` media types in `defaultIsContentTypeBinary`. I traced every use of that function in the tree: it is called from `EventProcessor.createResult` (src/adapter/aws-lambda/handler.ts:355) as the default content-type classifier, and directly from the unit tests in src/adapter/aws-lambda/handler.test.ts:110-112. No existing test or caller asserts that `application/vnd.apple.installer+xml` or `application/vnd.mozilla.xul+xml` are textual, and the new branch is a strict subset match (`^application/vnd.(apple.installer|mozilla.xul)+xml` followed by `;` or end), so no other content type changes classification. The Lambda@Edge adapter has its own independent `isContentTypeBinary` (src/adapter/lambda-edge/handler.ts:214) which is untouched. I found no unedited caller that the new binary classification breaks, and no guard or validation is removed by the diff.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966286,
+      "completionTokens": 1371,
+      "totalTokens": 967657,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 1130
+    },
+    "latencyMs": 95417,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0lezs_6mvnt0",
+    "finishReason": "stop",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "rawContent": "{\"findings\":[],\"summary\":\"The change only adds an early `true` return for two specific `+xml` media types in `defaultIsContentTypeBinary`. I traced every use of that function in the tree: it is called from `EventProcessor.createResult` (src/adapter/aws-lambda/handler.ts:355) as the default content-type classifier, and directly from the unit tests in src/adapter/aws-lambda/handler.test.ts:110-112. No existing test or caller asserts that `application/vnd.apple.installer+xml` or `application/vnd.mozilla.xul+xml` are textual, and the new branch is a strict subset match (`^application/vnd.(apple.installer|mozilla.xul)+xml` followed by `;` or end), so no other content type changes classification. The Lambda@Edge adapter has its own independent `isContentTypeBinary` (src/adapter/lambda-edge/handler.ts:214) which is untouched. I found no unedited caller that the new binary classification breaks, and no guard or validation is removed by the diff.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

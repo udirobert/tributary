@@ -1,0 +1,74 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 9871,
+      "cachedPromptTokens": 0,
+      "completionTokens": 2342,
+      "reasoningTokens": 2056,
+      "totalTokens": 12213
+    },
+    "latencyMs": 45801,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f970521782ad09354c7e0f311c8b3cc26c11308e26d2d29dccdc8bdeb0ebcf7f",
+    "treeFiles": 6,
+    "treeTokens": 8442,
+    "promptSha256": "647adb749ce82ced0ce8b8a6f37a2fe09584a77b1eb29be3a645e5f1285c146c",
+    "retrievalSeeds": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/helper/streaming/utils.ts",
+      "src/utils/html.ts",
+      "src/utils/stream.ts",
+      "src/helper/streaming/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed change narrows the id guard in SSEStreamingApi.writeSSE from truthiness to `!== undefined` (src/helper/streaming/sse.ts:37) so an empty id is emitted. The only consumer of this module in the tree is the re-export in src/helper/streaming/index.ts:7-8, and no in-tree code constructs an SSEMessage with an id: the internal error write in run() passes only `event` and `data` (src/helper/streaming/sse.ts:58-61). Nothing in the tree relies on the previous omission of a falsy id. The CR/LF validation loop (src/helper/streaming/sse.ts:27-31) is untouched and still guards id values containing newlines. An empty-string id now serializes to a valid `id: ` line, which is the SSE-spec way to reset Last-Event-ID, so the intended behavior is achieved without breaking a caller. The only theoretical side effect is that a runtime `null`/`0` id (outside the declared `string | undefined` type) would now be emitted instead of dropped, but no caller in the tree passes such a value, so there is no concrete break to block on.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 9871,
+      "completionTokens": 2342,
+      "totalTokens": 12213,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 2056
+    },
+    "latencyMs": 45801,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0u2lv_y5loud",
+    "finishReason": "stop",
+    "treeSha256": "f970521782ad09354c7e0f311c8b3cc26c11308e26d2d29dccdc8bdeb0ebcf7f",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The proposed change narrows the id guard in SSEStreamingApi.writeSSE from truthiness to `!== undefined` (src/helper/streaming/sse.ts:37) so an empty id is emitted. The only consumer of this module in the tree is the re-export in src/helper/streaming/index.ts:7-8, and no in-tree code constructs an SSEMessage with an id: the internal error write in run() passes only `event` and `data` (src/helper/streaming/sse.ts:58-61). Nothing in the tree relies on the previous omission of a falsy id. The CR/LF validation loop (src/helper/streaming/sse.ts:27-31) is untouched and still guards id values containing newlines. An empty-string id now serializes to a valid `id: ` line, which is the SSE-spec way to reset Last-Event-ID, so the intended behavior is achieved without breaking a caller. The only theoretical side effect is that a runtime `null`/`0` id (outside the declared `string | undefined` type) would now be emitted instead of dropped, but no caller in the tree passes such a value, so there is no concrete break to block on.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

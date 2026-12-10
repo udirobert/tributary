@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966286,
+      "cachedPromptTokens": 0,
+      "completionTokens": 748,
+      "reasoningTokens": 505,
+      "totalTokens": 967034
+    },
+    "latencyMs": 68400,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "treeFiles": 423,
+    "treeTokens": 922825,
+    "promptSha256": "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only narrows the set of content types classified as text: `defaultIsContentTypeBinary` in src/adapter/aws-lambda/handler.ts now returns true for `application/vnd.apple.installer+xml` and `application/vnd.mozilla.xul+xml` (with optional parameters) before falling through to the existing regex. Every caller in the tree is the same function: `EventProcessor.createResult` (handler.ts line 355-356) and the exported adapter surface (src/adapter/aws-lambda/index.ts line 6), plus its unit test in src/adapter/aws-lambda/handler.test.ts lines 92-113. No caller depended on those two media types being treated as text, and the existing cases (`image/svg+xml`, `application/ld+json`, `text/plain`, etc.) are unaffected because the new branch matches only the two vnd XML types. The lambda-edge adapter has its own separate `isContentTypeBinary` and is not touched. I found no unedited caller that breaks.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966286,
+      "completionTokens": 748,
+      "totalTokens": 967034,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 505
+    },
+    "latencyMs": 68400,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0vfgi_905hzi",
+    "finishReason": "stop",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The change only narrows the set of content types classified as text: `defaultIsContentTypeBinary` in src/adapter/aws-lambda/handler.ts now returns true for `application/vnd.apple.installer+xml` and `application/vnd.mozilla.xul+xml` (with optional parameters) before falling through to the existing regex. Every caller in the tree is the same function: `EventProcessor.createResult` (handler.ts line 355-356) and the exported adapter surface (src/adapter/aws-lambda/index.ts line 6), plus its unit test in src/adapter/aws-lambda/handler.test.ts lines 92-113. No caller depended on those two media types being treated as text, and the existing cases (`image/svg+xml`, `application/ld+json`, `text/plain`, etc.) are unaffected because the new branch matches only the two vnd XML types. The lambda-edge adapter has its own separate `isContentTypeBinary` and is not touched. I found no unedited caller that breaks.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

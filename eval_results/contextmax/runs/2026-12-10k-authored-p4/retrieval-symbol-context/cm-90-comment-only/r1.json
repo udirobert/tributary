@@ -1,0 +1,83 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20667,
+      "cachedPromptTokens": 0,
+      "completionTokens": 155,
+      "reasoningTokens": 37,
+      "totalTokens": 20822
+    },
+    "latencyMs": 1717,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+    "treeFiles": 5,
+    "treeTokens": 18252,
+    "promptSha256": "e9902adfc0cc641daabe67fcda8f06bea7551c5da0615d7d80ef5b4621850766",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono.test.ts",
+      "src/request.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/hono-base.ts",
+      "src/utils/mount.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The proposed change to `src/utils/url.ts` only inserts two comment lines above `_decodeURI`; no code, guard, default, or contract changes. `_decodeURI` is still a local helper used solely by `_getQueryParam` (lines 286, 315, 330), which backs `getQueryParam`/`getQueryParams`; their behavior is untouched, and the existing url tests continue to apply. Nothing to reproduce, so no challenge is warranted.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20667,
+      "completionTokens": 155,
+      "totalTokens": 20822,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 37
+    },
+    "latencyMs": 1717,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2ew9d_zsjocs",
+    "finishReason": "stop",
+    "treeSha256": "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The proposed change to `src/utils/url.ts` only inserts two comment lines above `_decodeURI`; no code, guard, default, or contract changes. `_decodeURI` is still a local helper used solely by `_getQueryParam` (lines 286, 315, 330), which backs `getQueryParam`/`getQueryParams`; their behavior is untouched, and the existing url tests continue to apply. Nothing to reproduce, so no challenge is warranted.\",\"findings\":[]}"
+  },
+  "replays": []
+}

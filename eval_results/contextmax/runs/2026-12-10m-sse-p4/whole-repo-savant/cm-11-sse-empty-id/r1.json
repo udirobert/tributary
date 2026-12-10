@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899427,
+      "cachedPromptTokens": 0,
+      "completionTokens": 596,
+      "reasoningTokens": 375,
+      "totalTokens": 900023
+    },
+    "latencyMs": 53367,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change in src/helper/streaming/sse.ts narrows the truthiness guard to `message.id !== undefined`, so an empty-string id now emits an `id:` line (the documented way to reset a client's Last-Event-ID) while `undefined` still omits it. SSEStreamingApi.writeSSE is the only implementation of this contract in the tree, and no caller depends on empty ids being dropped: the in-repo SSE tests (src/helper/streaming/sse.test.tsx, runtime-tests/bun/index.test.tsx, runtime-tests/deno/stream.test.ts, runtime-tests/lambda/index.test.ts) only exercise numeric/string ids and abort behavior, and the header-injection guard for id/event/retry runs before formatting and is unchanged. Only a compatibility note applies: a null id (outside the declared type) would now render `id: null` instead of being skipped, but no consumer in the tree relies on that.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899427,
+      "completionTokens": 596,
+      "totalTokens": 900023,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 375
+    },
+    "latencyMs": 53367,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi394x5_7ar6js",
+    "finishReason": "stop",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "rawContent": "{\"findings\":[],\"summary\":\"The change in src/helper/streaming/sse.ts narrows the truthiness guard to `message.id !== undefined`, so an empty-string id now emits an `id:` line (the documented way to reset a client's Last-Event-ID) while `undefined` still omits it. SSEStreamingApi.writeSSE is the only implementation of this contract in the tree, and no caller depends on empty ids being dropped: the in-repo SSE tests (src/helper/streaming/sse.test.tsx, runtime-tests/bun/index.test.tsx, runtime-tests/deno/stream.test.ts, runtime-tests/lambda/index.test.ts) only exercise numeric/string ids and abort behavior, and the header-injection guard for id/event/retry runs before formatting and is unchanged. Only a compatibility note applies: a null id (outside the declared type) would now render `id: null` instead of being skipped, but no consumer in the tree relies on that.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

@@ -1,0 +1,76 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19862,
+      "cachedPromptTokens": 0,
+      "completionTokens": 1655,
+      "reasoningTokens": 1583,
+      "totalTokens": 21517
+    },
+    "latencyMs": 26978,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "treeFiles": 6,
+    "treeTokens": 18054,
+    "promptSha256": "dc24504e60602be463fb1ed539d4930b91d3523e90945a0bce91743d30e932d6",
+    "retrievalSeeds": [
+      "src/utils/cookie.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/client.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/cookie.test.ts",
+      "src/client/client.ts",
+      "src/utils/url.ts",
+      "src/helper/cookie/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only enriches the text of the existing Error thrown by _serialize when a cookie name is invalid. Its callers serialize and serializeSigned propagate the error, and no caller in the tree matches or parses the old message text, so no concrete break is introduced.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19862,
+      "completionTokens": 1655,
+      "totalTokens": 21517,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 1583
+    },
+    "latencyMs": 26978,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxgr4q_6d7iva",
+    "finishReason": "stop",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The change only enriches the text of the existing Error thrown by _serialize when a cookie name is invalid. Its callers serialize and serializeSigned propagate the error, and no caller in the tree matches or parses the old message text, so no concrete break is introduced.\",\"findings\":[]}"
+  },
+  "replays": []
+}

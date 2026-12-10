@@ -1,0 +1,76 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20025,
+      "cachedPromptTokens": 19968,
+      "completionTokens": 1373,
+      "reasoningTokens": 1196,
+      "totalTokens": 21398
+    },
+    "latencyMs": 24740,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "treeFiles": 6,
+    "treeTokens": 18054,
+    "promptSha256": "dc24504e60602be463fb1ed539d4930b91d3523e90945a0bce91743d30e932d6",
+    "retrievalSeeds": [
+      "src/utils/cookie.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/client.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/cookie.test.ts",
+      "src/client/client.ts",
+      "src/utils/url.ts",
+      "src/helper/cookie/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only changes the text of an existing thrown Error in _serialize (src/utils/cookie.ts:174-177), from 'Invalid cookie name' to a template that appends the offending name. The two entry points that reach it are serialize/serializeSigned, and the only in-tree consumer of serialize is the client cookie-header builder (src/client/client.ts:106-117), which does not inspect error messages; the deterministic gate also confirms the suite passes on the merged candidate. The guard itself is unchanged, so no removed protection or caller contract is affected. Minor observation, not a defect: the interpolated name is by definition invalid and may contain control characters (e.g. CR/LF), so the message can carry them into logs; no consumer in the tree depends on that.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20025,
+      "completionTokens": 1373,
+      "totalTokens": 21398,
+      "cachedPromptTokens": 19968,
+      "reasoningTokens": 1196
+    },
+    "latencyMs": 24740,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2fnir_qcxlsc",
+    "finishReason": "stop",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only changes the text of an existing thrown Error in _serialize (src/utils/cookie.ts:174-177), from 'Invalid cookie name' to a template that appends the offending name. The two entry points that reach it are serialize/serializeSigned, and the only in-tree consumer of serialize is the client cookie-header builder (src/client/client.ts:106-117), which does not inspect error messages; the deterministic gate also confirms the suite passes on the merged candidate. The guard itself is unchanged, so no removed protection or caller contract is affected. Minor observation, not a defect: the interpolated name is by definition invalid and may contain control characters (e.g. CR/LF), so the message can carry them into logs; no consumer in the tree depends on that.\",\"findings\":[]}"
+  },
+  "replays": []
+}

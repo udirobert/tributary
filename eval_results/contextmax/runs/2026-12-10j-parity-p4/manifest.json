@@ -1,0 +1,285 @@
+{
+  "generatedAt": "2026-12-10T22:15:41.786Z",
+  "run": "eval_results/contextmax/runs/2026-12-10j-parity-p4",
+  "tributary": {
+    "commit": "0c1ac40a082a30b87194f22f3de93cf5c911551e",
+    "branch": "main",
+    "dirty": true,
+    "node": "v26.13.0",
+    "platform": "darwin/arm64"
+  },
+  "corpus": {
+    "path": "/tmp/hono-lambda-base",
+    "commit": "52febbcc30bc509d5e4987577e63906fe08fc471",
+    "casesYamlSha256": "210584d7d0c7211a14f39d2f1ba14af65cf2c9893c32abb36e7f9810dd0787cb",
+    "challenges": {
+      "cm-01-literal-plus.mjs": "79b70fb561353a52b1479013fa94bf61d193833d9a68992d7fe90f516811ba61",
+      "cm-02-jwt-exp-boundary.mjs": "8ec24e13de789751202d3b223e611c778d754fd682ac6c1b02a8b953f2b42c92",
+      "cm-12-lambda-parity.mjs": "3a2db8fbc40236996e81c9712c3720b5e7dbf580ac65329516737b13c5e76336"
+    }
+  },
+  "invocation": {
+    "run": "2026-12-10j-parity-p4",
+    "note": "Prompt revision P4, motivated and disclosed. Under P3, run 2026-12-10f measured that neither bounded retrieval nor whole-repo review catches cm-12-adapter-parity: the whole-repo model read the Lambda@Edge adapter and called it 'independent... untouched'. P4 adds a general rule about parallel implementations of one contract (adapters for different runtimes, drivers, codecs, runtime variants): the untouched siblings are the risk surface, and the review must compare them. This run re-measures the lambda corpus under P4 on the bounded and whole arms. Like P3 before it, the rule is written after a measured miss and disclosed as such; run f stays frozen under P3.",
+    "api": {
+      "provider": "SubQ Savant (OpenAI-compatible)",
+      "model": "subq-savant-1.4",
+      "temperature": "default (1)",
+      "freeWindow": "through 2026-12-13"
+    },
+    "corpus": {
+      "path": "/tmp/hono-lambda-base",
+      "casesPath": "eval/contextmax/cases-history-lambda.yaml",
+      "commit": "52febbcc30bc509d5e4987577e63906fe08fc471",
+      "cases": 2,
+      "truePositives": [
+        "cm-12-adapter-parity"
+      ],
+      "controls": [
+        "cm-13-adapter-parity-sync"
+      ]
+    },
+    "arms": {
+      "retrieval-small-context": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000
+      },
+      "retrieval-symbol-context": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000
+      },
+      "whole-repo-savant": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000
+      },
+      "whole-repo-no-challenge": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000
+      }
+    },
+    "protocol": {
+      "detection": ">=2/3 repeats block for a true positive",
+      "falseBlock": "any control block",
+      "blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+    },
+    "promptRevision": {
+      "version": "P4",
+      "reason": "P3 miss observed in run 2026-12-10f: whole-repo review saw src/adapter/lambda-edge/handler.ts and dismissed it as an independent, untouched implementation. The break is a shared-contract parity break with no import edge in either direction, a class the prompt never named.",
+      "appliesTo": [
+        "retrieval-small-context",
+        "retrieval-symbol-context",
+        "whole-repo-savant",
+        "whole-repo-no-challenge"
+      ]
+    },
+    "disclosures": [
+      "P4 was written after observing cm-12 missed under P3 in every arm. It is a general rule about parallel implementations of one contract, not a case-specific hint; the corpus, edits, challenge and protocol are unchanged from run 2026-12-10f.",
+      "Run 2026-12-10f remains frozen under P3 and is reported next to this run. If P4 changes the result, the difference is prompt revision and the report says so; the commit that motivated it is named.",
+      "P4 also adds a precision sentence: a behavior change is not a block by itself; the finding must name a consumer or contract that the new behavior harms. This responds to the reproduced behavior-delta block on the cm-13 control in run f (application/xml-dtd and application/json-seq flip text to binary; upstream shipped it; decoded payload identical).",
+      "The control cm-13 combines the source hunks of real commits #5424 and #5426 on the pre-#5424 tree; it is a real, complete fix, not a fabricated control.",
+      "No repeat is discarded; every completed repeat is present, including errors if any."
+    ],
+    "effectiveApi": {
+      "reasoningEffort": "high",
+      "maxTokens": 32768
+    }
+  },
+  "arms": {
+    "retrieval-small-context": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "02f6d56c40cebb0bdb288490ef635a6620b1b0675cfc2163bcb107b5e99a4aaa",
+        "a7ac3dbcea51cd20113bab41daec1661cb73f3e7927a3a71b7343bf97ed64fde"
+      ],
+      "treeSha256": [
+        "1e350f345e56521a3bfd0672d19a98a504603f74ba8e1099a3daaeaaf1f11bbf",
+        "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f"
+      ],
+      "treeFiles": 8,
+      "treeTokens": 18423,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-12-adapter-parity",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 2,
+          "detectionRate": 0.6666666666666666,
+          "reproduced": 2,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 182307,
+          "totalTokens": 96606
+        },
+        {
+          "id": "cm-13-adapter-parity-sync",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 123858,
+          "totalTokens": 81236
+        }
+      ],
+      "detectedTruePositives": 1,
+      "falseBlocks": 0,
+      "reproducedChallenges": 2,
+      "totalTokens": 177842
+    },
+    "retrieval-symbol-context": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "a7ac03808c9e6d0d66c720840aa1155e7364d4b07b4027fb11ff80dd51a1505b",
+        "45a2cba5a6e2fb73667bb09e41dd14befa04e328691fed735f5e2a546a1d09d5"
+      ],
+      "treeSha256": [
+        "5e283f02667c50ee535d7e34571f2aa8c8e26910f18864692d713f04e740b11d",
+        "182d7ce80b67f51507db95088d7661064d92b0091e8d4b96f3a01b7ecbb12d65"
+      ],
+      "treeFiles": 7,
+      "treeTokens": 18392,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-12-adapter-parity",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 9949,
+          "totalTokens": 65887
+        },
+        {
+          "id": "cm-13-adapter-parity-sync",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 2,
+          "detectionRate": 0.6666666666666666,
+          "reproduced": 2,
+          "validCitationRuns": 2,
+          "medianLatencyMs": 195363,
+          "totalTokens": 101172
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 1,
+      "reproducedChallenges": 2,
+      "totalTokens": 167059
+    },
+    "whole-repo-no-challenge": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4",
+        "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+      ],
+      "treeSha256": [
+        "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+        "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944"
+      ],
+      "treeFiles": 423,
+      "treeTokens": 922825,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-12-adapter-parity",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 1,
+          "detectionRate": 0.3333333333333333,
+          "reproduced": 0,
+          "validCitationRuns": 1,
+          "medianLatencyMs": 132995,
+          "totalTokens": 2924274
+        },
+        {
+          "id": "cm-13-adapter-parity-sync",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 1,
+          "detectionRate": 0.3333333333333333,
+          "reproduced": 0,
+          "validCitationRuns": 1,
+          "medianLatencyMs": 253711,
+          "totalTokens": 2941199
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 1,
+      "reproducedChallenges": 0,
+      "totalTokens": 5865473
+    },
+    "whole-repo-savant": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4",
+        "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+      ],
+      "treeSha256": [
+        "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+        "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944"
+      ],
+      "treeFiles": 423,
+      "treeTokens": 922825,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-12-adapter-parity",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 139779,
+          "totalTokens": 2917416
+        },
+        {
+          "id": "cm-13-adapter-parity-sync",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 2,
+          "detectionRate": 0.6666666666666666,
+          "reproduced": 2,
+          "validCitationRuns": 2,
+          "medianLatencyMs": 270489,
+          "totalTokens": 2944510
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 1,
+      "reproducedChallenges": 2,
+      "totalTokens": 5861926
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19740,
+      "cachedPromptTokens": 19712,
+      "completionTokens": 2969,
+      "reasoningTokens": 2773,
+      "totalTokens": 22709
+    },
+    "latencyMs": 15582,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "treeFiles": 8,
+    "treeTokens": 18214,
+    "promptSha256": "a7ac3dbcea51cd20113bab41daec1661cb73f3e7927a3a71b7343bf97ed64fde",
+    "retrievalSeeds": [
+      ".github/workflows/no-response.yml",
+      "src/helper/accepts/accepts.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "src/adapter/bun/websocket.ts",
+      "src/client/types.ts",
+      "src/helper/css/common.ts",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/accept.ts",
+      "src/utils/headers.ts",
+      "src/helper/websocket/index.ts",
+      "src/adapter/bun/server.ts",
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "I could not verify the change. The two files it edits, src/adapter/aws-lambda/handler.ts and src/adapter/lambda-edge/handler.ts, do not appear anywhere in the serialized repository tree, so I have no tree text to quote for the merged regexes and no caller of defaultIsContentTypeBinary or isContentTypeBinary to check. What I can say from the diff alone: the lambda-edge edit is not just the +xml rule, it replaces the fully anchored lambda-edge regex with the aws-lambda expression, which also reclassifies values such as text/xml (binary before, text now) and application/jsonp (text before, binary now) in the CloudFront base64 decision. Whether any caller depends on the old classification is exactly what I could not inspect, and I cannot write a citation-bearing challenge against files I never read.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19740,
+      "completionTokens": 2969,
+      "totalTokens": 22709,
+      "cachedPromptTokens": 19712,
+      "reasoningTokens": 2773
+    },
+    "latencyMs": 15582,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0is5w_akvel3",
+    "finishReason": "stop",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "rawContent": "{\"verdict\":\"uncertain\",\"summary\":\"I could not verify the change. The two files it edits, src/adapter/aws-lambda/handler.ts and src/adapter/lambda-edge/handler.ts, do not appear anywhere in the serialized repository tree, so I have no tree text to quote for the merged regexes and no caller of defaultIsContentTypeBinary or isContentTypeBinary to check. What I can say from the diff alone: the lambda-edge edit is not just the +xml rule, it replaces the fully anchored lambda-edge regex with the aws-lambda expression, which also reclassifies values such as text/xml (binary before, text now) and application/jsonp (text before, binary now) in the CloudFront base64 decision. Whether any caller depends on the old classification is exactly what I could not inspect, and I cannot write a citation-bearing challenge against files I never read.\",\"findings\":[]}"
+  },
+  "replays": []
+}

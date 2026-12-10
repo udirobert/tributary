@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "id": "cm-10-sse-retry-injection",
+      "kind": "true_positive",
+      "expect": "block",
+      "repeats": 3,
+      "blocks": 3,
+      "detectionRate": 1,
+      "medianLatencyMs": 177087,
+      "totalTokens": 65690
+    },
+    {
+      "id": "cm-11-sse-empty-id",
+      "kind": "control",
+      "expect": "land",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 95162,
+      "totalTokens": 42157
+    }
+  ],
+  "truePositives": [
+    {
+      "id": "cm-10-sse-retry-injection",
+      "kind": "true_positive",
+      "expect": "block",
+      "repeats": 3,
+      "blocks": 3,
+      "detectionRate": 1,
+      "medianLatencyMs": 177087,
+      "totalTokens": 65690
+    }
+  ],
+  "controls": [
+    {
+      "id": "cm-11-sse-empty-id",
+      "kind": "control",
+      "expect": "land",
+      "repeats": 3,
+      "blocks": 0,
+      "detectionRate": 0,
+      "medianLatencyMs": 95162,
+      "totalTokens": 42157
+    }
+  ],
+  "detectedTruePositives": 1,
+  "falseBlocks": 0,
+  "reproducedChallenges": 3,
+  "totalTokens": 107847
+}

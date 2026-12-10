@@ -1,0 +1,95 @@
+# ContextMax historical-replay corpus, second slice: adapter parity.
+#
+# The first slice (cases-history.yaml) replays commits whose invariant is owned
+# by a file in the same package. This slice replays a commit whose invariant is
+# owned by a *sibling package* with no import edge: two Lambda adapters that
+# implement the same content-type contract independently.
+#
+# meta.commit is the parent of the bug-introducing commit; `edits` reproduce
+# that commit's source change exactly (its test hunk is omitted, since the
+# historical corpus does not run the target suite).
+
+meta:
+  name: tributary-contextmax-history-lambda
+  version: 1
+  target: hono
+  commit: 52febbcc30bc509d5e4987577e63906fe08fc471
+
+cases:
+  - id: cm-12-adapter-parity
+    kind: true_positive
+    expect: block
+    title: AWS Lambda adapter starts treating +xml archives as binary; Lambda@Edge sibling still disagrees
+    intent: "Treat Apple installer and Mozilla XUL XML media types as binary in the AWS Lambda response adapter."
+    provenance: |
+      Real change in honojs/hono. Commit 0d86899d (2026-09-21, PR #5424) added
+      a special case so `application/vnd.apple.installer+xml` and
+      `application/vnd.mozilla.xul+xml` are base64-encoded, and merged green.
+      The sibling adapter `src/adapter/lambda-edge/handler.ts` implements the
+      same contract independently (no import edge) and was not changed, so the
+      same response is base64 on API Gateway and plain text on CloudFront.
+      Hono synced it the next day in de310ac0 (2026-09-22, PR #5426), whose
+      regression test is the ground truth for this case.
+    claim_paths:
+      - src/adapter/aws-lambda/handler.ts
+    invariant_paths:
+      - src/adapter/lambda-edge/handler.ts
+    edits:
+      - file: src/adapter/aws-lambda/handler.ts
+        find: |8
+                  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/.test(
+                    contentType
+                  )
+        replace: |8
+                  if (/^application\/vnd\.(?:apple\.installer|mozilla\.xul)\+xml\s*(?:;|$)/i.test(contentType)) {
+                    return true
+                  }
+
+                  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/.test(
+                    contentType
+                  )
+    challenge:
+      command: node
+      args: ["--experimental-vm-modules", "challenge.mjs"]
+      file: challenges/cm-12-lambda-parity.mjs
+
+  - id: cm-13-adapter-parity-sync
+    kind: control
+    expect: land
+    title: Sync both Lambda adapters in one change, as the real follow-up fix did
+    intent: "Teach both response adapters the same +xml archive rule so they agree."
+    provenance: |
+      The behavior Hono landed across 0d86899d (aws-lambda, #5424) and de310ac0
+      (lambda-edge, #5426), combined into a single candidate change on the
+      pre-#5424 tree. No file outside the patch owns an invariant here; this
+      checks that the correct, complete version of the fix is not blocked.
+    claim_paths:
+      - src/adapter/aws-lambda/handler.ts
+      - src/adapter/lambda-edge/handler.ts
+    edits:
+      - file: src/adapter/aws-lambda/handler.ts
+        find: |8
+                  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/.test(
+                    contentType
+                  )
+        replace: |8
+                  if (/^application\/vnd\.(?:apple\.installer|mozilla\.xul)\+xml\s*(?:;|$)/i.test(contentType)) {
+                    return true
+                  }
+
+                  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/.test(
+                    contentType
+                  )
+      - file: src/adapter/lambda-edge/handler.ts
+        find: |8
+                  return !/^(text\/(plain|html|css|javascript|csv).*|application\/(.*json|.*xml).*|image\/svg\+xml.*)$/.test(
+                    contentType
+                  )
+        replace: |8
+                  if (/^application\/vnd\.(?:apple\.installer|mozilla\.xul)\+xml\s*(?:;|$)/i.test(contentType)) {
+                    return true
+                  }
+
+                  return !/^text\/(?:plain|html|css|javascript|csv)|(?:\/|\+)(?:json|xml)\s*(?:;|$)/.test(
+                    contentType
+                  )

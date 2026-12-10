@@ -1,0 +1,80 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20405,
+      "cachedPromptTokens": 20352,
+      "completionTokens": 1383,
+      "reasoningTokens": 1016,
+      "totalTokens": 21788
+    },
+    "latencyMs": 9949,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "5e283f02667c50ee535d7e34571f2aa8c8e26910f18864692d713f04e740b11d",
+    "treeFiles": 7,
+    "treeTokens": 18392,
+    "promptSha256": "a7ac03808c9e6d0d66c720840aa1155e7364d4b07b4027fb11ff80dd51a1505b",
+    "retrievalSeeds": [
+      "src/adapter/aws-lambda/handler.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/aws-lambda/handler.test.ts",
+      "runtime-tests/lambda/index.test.ts",
+      "runtime-tests/lambda/mock.ts",
+      "runtime-tests/lambda/stream-mock.ts",
+      "runtime-tests/lambda/stream.test.ts",
+      "src/types.ts",
+      "runtime-tests/lambda/stream-backpressure.test.ts",
+      "src/adapter/aws-lambda/types.ts",
+      "src/utils/encode.ts",
+      "src/adapter/aws-lambda/index.ts",
+      "src/hono.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only widens defaultIsContentTypeBinary in the AWS Lambda adapter so that application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml are classified as binary instead of falling through to the text/JSON/XML regex. I traced every use of the function: it is the fallback in EventProcessor.createResult (src/adapter/aws-lambda/handler.ts, line 355: `const isContentTypeBinary = options.isContentTypeBinary ?? defaultIsContentTypeBinary`), reachable from handle() at lines 269 and 278, and it is directly exercised by the isContentTypeBinary table in src/adapter/aws-lambda/handler.test.ts (lines 93-112). None of the table entries (image/png, image/svg+xml, text/*, application/ld+json, application/vnd.openxmlformats..., etc.) match the new special case, so no existing caller or test changes behavior. This tree contains only the aws-lambda adapter, so there is no sibling adapter implementation that must be updated in the same patch. The only observable effect is that these two media types now get isBase64Encoded=true, which is a deliberate classification change with no consumer that breaks on it (a base64-encoded body is decoded back losslessly by the Lambda/API Gateway layer); it is a compatibility note, not a reproducible defect. One thing I could not verify from the tree: whether treating application/vnd.mozilla.xul+xml (an XML text format) as binary is semantically desired, but that is a judgment call in the intent, not a break I can reproduce.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20405,
+      "completionTokens": 1383,
+      "totalTokens": 21788,
+      "cachedPromptTokens": 20352,
+      "reasoningTokens": 1016
+    },
+    "latencyMs": 9949,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2iljj_iidkom",
+    "finishReason": "stop",
+    "treeSha256": "5e283f02667c50ee535d7e34571f2aa8c8e26910f18864692d713f04e740b11d",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The diff only widens defaultIsContentTypeBinary in the AWS Lambda adapter so that application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml are classified as binary instead of falling through to the text/JSON/XML regex. I traced every use of the function: it is the fallback in EventProcessor.createResult (src/adapter/aws-lambda/handler.ts, line 355: `const isContentTypeBinary = options.isContentTypeBinary ?? defaultIsContentTypeBinary`), reachable from handle() at lines 269 and 278, and it is directly exercised by the isContentTypeBinary table in src/adapter/aws-lambda/handler.test.ts (lines 93-112). None of the table entries (image/png, image/svg+xml, text/*, application/ld+json, application/vnd.openxmlformats..., etc.) match the new special case, so no existing caller or test changes behavior. This tree contains only the aws-lambda adapter, so there is no sibling adapter implementation that must be updated in the same patch. The only observable effect is that these two media types now get isBase64Encoded=true, which is a deliberate classification change with no consumer that breaks on it (a base64-encoded body is decoded back losslessly by the Lambda/API Gateway layer); it is a compatibility note, not a reproducible defect. One thing I could not verify from the tree: whether treating application/vnd.mozilla.xul+xml (an XML text format) as binary is semantically desired, but that is a judgment call in the intent, not a break I can reproduce.\"\n  ,\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

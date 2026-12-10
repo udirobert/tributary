@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20389,
+      "cachedPromptTokens": 20352,
+      "completionTokens": 1213,
+      "reasoningTokens": 975,
+      "totalTokens": 21602
+    },
+    "latencyMs": 7919,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "treeFiles": 13,
+    "treeTokens": 18115,
+    "promptSha256": "fbdc92ed2c9cb6801979fe868025ed28743ae6bed74d939816328bc49b3f68c9",
+    "retrievalSeeds": [
+      "src/router/reg-exp-router/node.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/reg-exp-router/trie.ts",
+      "benchmarks/jsx-dom/benchmark.ts",
+      "src/middleware/combine/index.ts",
+      "docs/MAINTAINING.md",
+      "README.md"
+    ],
+    "retrievalExpanded": [
+      "src/router/utils.ts",
+      "src/router.ts",
+      "src/utils/url.ts",
+      "src/router/reg-exp-router/matcher.ts",
+      "src/jsx/dom/jsx-runtime.ts",
+      "src/jsx/dom/render.ts",
+      "src/compose.ts",
+      "src/context.ts",
+      "src/router/trie-router/index.ts",
+      "src/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "The only changed file, src/utils/jwt/jwt.ts, is not present in the serialized repository tree (the manifest lists 13 files, none of them under src/utils/jwt), so I could not read its callers, could not confirm how `now` is computed, and cannot produce a valid citation for any finding. I do suspect a security-relevant behavior change: switching `payload.exp <= now` to `payload.exp < now` accepts a token during the exact second identified by `exp`, whereas RFC 7519 requires the current time to be strictly before the expiration time, and any consumer relying on the previous boundary (e.g. `verifyJwt` in middleware/auth flows) now honors an expired token for one extra second if `now` is floored to seconds. I could not verify that suspicion against the tree, so I am not asserting it as a finding; the reviewers should check the `now` computation and every `verifyJwt`/JWT-verify caller in src/utils/jwt/jwt.ts and src/middleware before landing.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20389,
+      "completionTokens": 1213,
+      "totalTokens": 21602,
+      "cachedPromptTokens": 20352,
+      "reasoningTokens": 975
+    },
+    "latencyMs": 7919,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi1aaa0_4fas1v",
+    "finishReason": "stop",
+    "treeSha256": "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+    "rawContent": "{\"verdict\":\"uncertain\",\"summary\":\"The only changed file, src/utils/jwt/jwt.ts, is not present in the serialized repository tree (the manifest lists 13 files, none of them under src/utils/jwt), so I could not read its callers, could not confirm how `now` is computed, and cannot produce a valid citation for any finding. I do suspect a security-relevant behavior change: switching `payload.exp <= now` to `payload.exp < now` accepts a token during the exact second identified by `exp`, whereas RFC 7519 requires the current time to be strictly before the expiration time, and any consumer relying on the previous boundary (e.g. `verifyJwt` in middleware/auth flows) now honors an expired token for one extra second if `now` is floored to seconds. I could not verify that suspicion against the tree, so I am not asserting it as a finding; the reviewers should check the `now` computation and every `verifyJwt`/JWT-verify caller in src/utils/jwt/jwt.ts and src/middleware before landing.\" \n,\"findings\":[]}"
+  },
+  "replays": []
+}

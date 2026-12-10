@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966449,
+      "cachedPromptTokens": 11776,
+      "completionTokens": 4438,
+      "reasoningTokens": 4195,
+      "totalTokens": 970887
+    },
+    "latencyMs": 139779,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "treeFiles": 423,
+    "treeTokens": 922825,
+    "promptSha256": "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The changed symbol is defaultIsContentTypeBinary in src/adapter/aws-lambda/handler.ts. Its only consumers in the tree are EventProcessor.createResult (handler.ts:355-356) via the V1/V2/ALB/Lattice processors, and the re-export from src/adapter/aws-lambda/index.ts:6; handler.test.ts exercises it through the same path. The added early return only narrows two media types (application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml, with or without parameters) from text to binary; every other input falls through to the unchanged regex, so no caller or test expectation moves. The untouched sibling classifier in src/adapter/lambda-edge/handler.ts:214-218 still classifies those two types as text, but that implementation already differs from the AWS Lambda classifier for several other types and is not a caller, so this is a cross-adapter compatibility note, not a reproducible break. No concrete defect found; the deterministic gate reports the suite passing on the merged candidate.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966449,
+      "completionTokens": 4438,
+      "totalTokens": 970887,
+      "cachedPromptTokens": 11776,
+      "reasoningTokens": 4195
+    },
+    "latencyMs": 139779,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi3o5so_8b5jm0",
+    "finishReason": "stop",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The changed symbol is defaultIsContentTypeBinary in src/adapter/aws-lambda/handler.ts. Its only consumers in the tree are EventProcessor.createResult (handler.ts:355-356) via the V1/V2/ALB/Lattice processors, and the re-export from src/adapter/aws-lambda/index.ts:6; handler.test.ts exercises it through the same path. The added early return only narrows two media types (application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml, with or without parameters) from text to binary; every other input falls through to the unchanged regex, so no caller or test expectation moves. The untouched sibling classifier in src/adapter/lambda-edge/handler.ts:214-218 still classifies those two types as text, but that implementation already differs from the AWS Lambda classifier for several other types and is not a caller, so this is a cross-adapter compatibility note, not a reproducible break. No concrete defect found; the deterministic gate reports the suite passing on the merged candidate.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

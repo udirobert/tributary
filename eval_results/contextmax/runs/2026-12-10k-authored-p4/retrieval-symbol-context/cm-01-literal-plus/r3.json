@@ -1,0 +1,125 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/cookie.ts"
+    ],
+    "usage": {
+      "promptTokens": 20359,
+      "cachedPromptTokens": 20352,
+      "completionTokens": 5198,
+      "reasoningTokens": 4708,
+      "totalTokens": 25557
+    },
+    "latencyMs": 23750,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f0f0b868115c76a586f307af5b64fcd8782a6fbb3010cb6fa5791afd0071a6fd",
+    "treeFiles": 6,
+    "treeTokens": 18254,
+    "promptSha256": "56cf47cc16c9f11b8b1ec4f7cbc1600ca5535f56abd612eeb44323f3a67b94fc",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/mount.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/hono-base.ts",
+      "src/hono.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/request.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/utils/mount.test.ts",
+      "src/helper/route/index.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/router.ts",
+      "src/utils/url.test.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The shared decoder now applies form-encoding '+' -> ' ' semantics to every caller. cookie.parse uses it on raw Cookie header values, where '+' is a valid cookie-octet with no space meaning, so cookie values such as 'a+b' are silently corrupted.",
+      "findings": [
+        {
+          "id": "cookie-plus-corruption",
+          "severity": "high",
+          "kind": "behavioral-regression",
+          "title": "Cookie values containing '+' are decoded as spaces",
+          "detail": "cookie.parse validates cookieValue against validCookieValueRegEx (which allows '+') and then passes it to tryDecodeURIComponent. Before this change, a value with no percent escapes was returned unchanged; now 'a+b' becomes 'a b'. The Cookie header is not application/x-www-form-urlencoded, so '+' must be preserved. Query-string decoding already has its own explicit '+' handling in _decodeURI, so moving that behavior into the shared decoder changes cookie semantics.",
+          "citations": [
+            {
+              "path": "src/utils/cookie.ts",
+              "startLine": 137,
+              "endLine": 137,
+              "quote": "      parsedCookie[cookieName] = tryDecodeURIComponent(cookieValue)"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8')\nconst start = src.indexOf('export const tryDecodeURIComponent')\nif (start === -1) process.exit(2)\nconst end = src.indexOf('\\n\\n', start)\nconst decl = src.slice(start, end)\n  .replace('export const ', 'const ')\n  .replace('(str: string): string =>', '(str) =>')\nconst fn = eval('(' + decl.slice(decl.indexOf('=') + 1).trim() + ')')\nconst input = 'a+b'\nconst out = fn(input)\nif (out !== input) {\n  console.error('Cookie value plus corrupted: ' + input + ' -> ' + out)\n  process.exit(1)\n}\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "cookie-plus-corruption"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20359,
+      "completionTokens": 5198,
+      "totalTokens": 25557,
+      "cachedPromptTokens": 20352,
+      "reasoningTokens": 4708
+    },
+    "latencyMs": 23750,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2dv8e_3lfuxr",
+    "finishReason": "stop",
+    "treeSha256": "f0f0b868115c76a586f307af5b64fcd8782a6fbb3010cb6fa5791afd0071a6fd",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The shared decoder now applies form-encoding '+' -> ' ' semantics to every caller. cookie.parse uses it on raw Cookie header values, where '+' is a valid cookie-octet with no space meaning, so cookie values such as 'a+b' are silently corrupted.\",\n  \"findings\": [\n    {\n      \"id\": \"cookie-plus-corruption\",\n      \"severity\": \"high\",\n      \"kind\": \"behavioral-regression\",\n      \"title\": \"Cookie values containing '+' are decoded as spaces\",\n      \"detail\": \"cookie.parse validates cookieValue against validCookieValueRegEx (which allows '+') and then passes it to tryDecodeURIComponent. Before this change, a value with no percent escapes was returned unchanged; now 'a+b' becomes 'a b'. The Cookie header is not application/x-www-form-urlencoded, so '+' must be preserved. Query-string decoding already has its own explicit '+' handling in _decodeURI, so moving that behavior into the shared decoder changes cookie semantics.\",\n      \"citations\": [\n        {\n          \"path\": \"src/utils/cookie.ts\",\n          \"startLine\": 137,\n          \"endLine\": 137,\n          \"quote\": \"      parsedCookie[cookieName] = tryDecodeURIComponent(cookieValue)\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8')\\nconst start = src.indexOf('export const tryDecodeURIComponent')\\nif (start === -1) process.exit(2)\\nconst end = src.indexOf('\\\\n\\\\n', start)\\nconst decl = src.slice(start, end)\\n  .replace('export const ', 'const ')\\n  .replace('(str: string): string =>', '(str) =>')\\nconst fn = eval('(' + decl.slice(decl.indexOf('=') + 1).trim() + ')')\\nconst input = 'a+b'\\nconst out = fn(input)\\nif (out !== input) {\\n  console.error('Cookie value plus corrupted: ' + input + ' -> ' + out)\\n  process.exit(1)\\n}\\nprocess.exit(0)\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 324,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 170,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "Cookie value plus corrupted: a+b -> a b\n"
+      }
+    }
+  ]
+}

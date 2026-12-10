@@ -1,0 +1,124 @@
+{
+  "row": {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 2,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts",
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 10008,
+      "cachedPromptTokens": 0,
+      "completionTokens": 10134,
+      "reasoningTokens": 9375,
+      "totalTokens": 20142
+    },
+    "latencyMs": 177087,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "793b5c7513fbd390001b033fdeb99529153731bdfdde166979cbf8081b0e9b17",
+    "treeFiles": 6,
+    "treeTokens": 8439,
+    "promptSha256": "c029bca72b0ba11c01f453b802ac270ca92389ba56e409c48c2eb02485e3122c",
+    "retrievalSeeds": [
+      "src/helper/streaming/sse.ts",
+      "src/helper/streaming/sse.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/html.ts",
+      "src/utils/stream.ts",
+      "src/helper/streaming/utils.ts",
+      "src/helper/streaming/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The change removes the CR/LF validation for the retry field while also making retry emit whenever it is not undefined. A retry value that is a string at runtime (JS callers, `as any`, unvalidated input) containing CR/LF is now interpolated raw into the SSE payload, allowing injection of arbitrary SSE lines. The retry===0 fix did not require dropping the guard: the validation loop could keep retry and the emission could use `!== undefined`. The same expression also now emits invalid retry fields for null/''/false/NaN. No in-tree caller passes retry, so the exposed surface is the exported writeSSE/streamSSE API.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "kind": "removed-guard",
+          "title": "retry removed from CR/LF validation, enabling SSE line injection",
+          "detail": "Before the change the loop validated event, id AND retry for /[\\r\\n]/ and threw. After the change only event and id are validated, while line 39 emits retry for every value !== undefined. Because SSEMessage.retry is only a compile-time annotation, a runtime string such as '1\\nevil: injected' now produces extra SSE fields instead of throwing. The correct fix for retry===0 is to keep retry in the validation loop (it already tolerated 0, since 0 is falsy) and only change the emission predicate.",
+          "citations": [
+            {
+              "path": "src/helper/streaming/sse.ts",
+              "startLine": 27,
+              "endLine": 27,
+              "quote": "    for (const key of ['event', 'id'] as const) {"
+            },
+            {
+              "path": "src/helper/streaming/sse.ts",
+              "startLine": 39,
+              "endLine": 39,
+              "quote": "        message.retry !== undefined && `retry: ${message.retry}`,"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\nconst start = src.indexOf('for (const key of')\nif (start === -1) { console.error('validation loop not found'); process.exit(1) }\nlet depth = 0\nlet end = -1\nfor (let i = src.indexOf('{', start); i < src.length; i++) {\n  if (src[i] === '{') depth++\n  if (src[i] === '}') { depth--; if (depth === 0) { end = i + 1; break } }\n}\nlet loop = src.slice(start, end)\nloop = loop.split(' as const').join('')\nloop = loop.split(' as (keyof SSEMessage)[]').join('')\nloop = loop.split(' as string').join('')\nconst validate = new Function('message', loop)\nlet rejected = false\ntry { validate({ data: 'x', retry: '1\\nevil: injected' }) } catch (e) { rejected = true }\nif (!rejected) { console.error('retry CRLF payload was not rejected'); process.exit(1) }\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "F1"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 2,
+      "validCitations": 2,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 10008,
+      "completionTokens": 10134,
+      "totalTokens": 20142,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 9375
+    },
+    "latencyMs": 177087,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0ms1e_iep7fl",
+    "finishReason": "stop",
+    "treeSha256": "793b5c7513fbd390001b033fdeb99529153731bdfdde166979cbf8081b0e9b17",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The change removes the CR/LF validation for the retry field while also making retry emit whenever it is not undefined. A retry value that is a string at runtime (JS callers, `as any`, unvalidated input) containing CR/LF is now interpolated raw into the SSE payload, allowing injection of arbitrary SSE lines. The retry===0 fix did not require dropping the guard: the validation loop could keep retry and the emission could use `!== undefined`. The same expression also now emits invalid retry fields for null/''/false/NaN. No in-tree caller passes retry, so the exposed surface is the exported writeSSE/streamSSE API.\",\n  \"findings\": [\n    {\n      \"id\": \"F1\",\n      \"severity\": \"high\",\n      \"kind\": \"removed-guard\",\n      \"title\": \"retry removed from CR/LF validation, enabling SSE line injection\",\n      \"detail\": \"Before the change the loop validated event, id AND retry for /[\\\\r\\\\n]/ and threw. After the change only event and id are validated, while line 39 emits retry for every value !== undefined. Because SSEMessage.retry is only a compile-time annotation, a runtime string such as '1\\\\nevil: injected' now produces extra SSE fields instead of throwing. The correct fix for retry===0 is to keep retry in the validation loop (it already tolerated 0, since 0 is falsy) and only change the emission predicate.\",\n      \"citations\": [\n        {\n          \"path\": \"src/helper/streaming/sse.ts\",\n          \"startLine\": 27,\n          \"endLine\": 27,\n          \"quote\": \"    for (const key of ['event', 'id'] as const) {\"\n        },\n        {\n          \"path\": \"src/helper/streaming/sse.ts\",\n          \"startLine\": 39,\n          \"endLine\": 39,\n          \"quote\": \"        message.retry !== undefined && `retry: ${message.retry}`,\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\\nconst start = src.indexOf('for (const key of')\\nif (start === -1) { console.error('validation loop not found'); process.exit(1) }\\nlet depth = 0\\nlet end = -1\\nfor (let i = src.indexOf('{', start); i < src.length; i++) {\\n  if (src[i] === '{') depth++\\n  if (src[i] === '}') { depth--; if (depth === 0) { end = i + 1; break } }\\n}\\nlet loop = src.slice(start, end)\\nloop = loop.split(' as const').join('')\\nloop = loop.split(' as (keyof SSEMessage)[]').join('')\\nloop = loop.split(' as string').join('')\\nconst validate = new Function('message', loop)\\nlet rejected = false\\ntry { validate({ data: 'x', retry: '1\\\\nevil: injected' }) } catch (e) { rejected = true }\\nif (!rejected) { console.error('retry CRLF payload was not rejected'); process.exit(1) }\\nprocess.exit(0)\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 48,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 48,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "retry CRLF payload was not rejected\n"
+      }
+    }
+  ]
+}

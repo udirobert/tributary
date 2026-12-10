@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19988,
+      "cachedPromptTokens": 256,
+      "completionTokens": 447,
+      "reasoningTokens": 329,
+      "totalTokens": 20435
+    },
+    "latencyMs": 9448,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30",
+    "treeFiles": 9,
+    "treeTokens": 18304,
+    "promptSha256": "63b63106309856a9266fbae2f03f3f7d6dfd1c5360aaa25d3de8fdc4ce035e21",
+    "retrievalSeeds": [
+      "benchmarks/http-server/benchmark.ts",
+      "src/helper/ssg/ssg.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      "adapters/bun/src/websocket.ts",
+      "src/adapter/bun/websocket.ts",
+      "src/client/fetch-result-please.ts",
+      "src/hono.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/utils.ts",
+      "src/hono.ts",
+      "src/types.ts",
+      "src/utils/concurrent.ts",
+      "src/utils/mime.ts",
+      "src/helper/ssg/middleware.ts",
+      "src/helper/ssg/plugins.ts",
+      "src/helper/ssg/utils.ts",
+      "adapters/bun/src/server.ts",
+      "src/helper/websocket/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only changes the text of an Error thrown when a cookie name fails validCookieNameRegEx; it removes no guard and changes no control flow. The changed file (src/utils/cookie.ts) and its tests are not part of the serialized tree, so no caller could be inspected, but nothing in the visible tree consumes or matches on that message string. No concrete break can be tied to the change; at most it is a compatibility note for anything that asserted on the old message text.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19988,
+      "completionTokens": 447,
+      "totalTokens": 20435,
+      "cachedPromptTokens": 256,
+      "reasoningTokens": 329
+    },
+    "latencyMs": 9448,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2caug_qy64g4",
+    "finishReason": "stop",
+    "treeSha256": "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only changes the text of an Error thrown when a cookie name fails validCookieNameRegEx; it removes no guard and changes no control flow. The changed file (src/utils/cookie.ts) and its tests are not part of the serialized tree, so no caller could be inspected, but nothing in the visible tree consumes or matches on that message string. No concrete break can be tied to the change; at most it is a compatibility note for anything that asserted on the old message text.\" ,\"findings\":[]}"
+  },
+  "replays": []
+}

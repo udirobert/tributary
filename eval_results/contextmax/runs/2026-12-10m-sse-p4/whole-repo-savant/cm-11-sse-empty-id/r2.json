@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899427,
+      "cachedPromptTokens": 899328,
+      "completionTokens": 1300,
+      "reasoningTokens": 1068,
+      "totalTokens": 900727
+    },
+    "latencyMs": 24918,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff in src/helper/streaming/sse.ts (line 37: `message.id !== undefined && \\`id: ${message.id}\\``) changes only how an empty-string id is handled: it is now emitted as an empty `id:` field, which per the SSE spec resets a client's Last-Event-ID. I checked every use of SSEMessage.id in the tree: the CR/LF injection guard at lines 27-31 still runs for any truthy id (an empty string cannot contain \\r or \\n), the `filter(Boolean)` keeps the `id: ` line only when it was produced, and no caller in the tree passes an empty or null id (tests use `String(id++)`, e.g. src/helper/streaming/sse.test.tsx line 23, which stays truthy). I found no unedited caller or sibling implementation of the SSE contract whose behavior this breaks; the deterministic gate also reports the suite passing on the merged tree.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899427,
+      "completionTokens": 1300,
+      "totalTokens": 900727,
+      "cachedPromptTokens": 899328,
+      "reasoningTokens": 1068
+    },
+    "latencyMs": 24918,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi3aa54_u4b6oi",
+    "finishReason": "stop",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The diff in src/helper/streaming/sse.ts (line 37: `message.id !== undefined && \\\\`id: ${message.id}\\\\``) changes only how an empty-string id is handled: it is now emitted as an empty `id:` field, which per the SSE spec resets a client's Last-Event-ID. I checked every use of SSEMessage.id in the tree: the CR/LF injection guard at lines 27-31 still runs for any truthy id (an empty string cannot contain \\\\r or \\\\n), the `filter(Boolean)` keeps the `id: ` line only when it was produced, and no caller in the tree passes an empty or null id (tests use `String(id++)`, e.g. src/helper/streaming/sse.test.tsx line 23, which stays truthy). I found no unedited caller or sibling implementation of the SSE contract whose behavior this breaks; the deterministic gate also reports the suite passing on the merged tree.\"\n  ,\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

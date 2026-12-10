@@ -1,0 +1,286 @@
+{
+  "generatedAt": "2026-12-10T20:48:38.868Z",
+  "run": "eval_results/contextmax/runs/2026-12-10d-history",
+  "tributary": {
+    "commit": "0c1ac40a082a30b87194f22f3de93cf5c911551e",
+    "branch": "main",
+    "dirty": true,
+    "node": "v26.13.0",
+    "platform": "darwin/arm64"
+  },
+  "corpus": {
+    "path": "/tmp/hono-sse-base",
+    "commit": "d7964503c956ae4af78597b7b11a05f9e5e73d2d",
+    "casesYamlSha256": "1823f8c5f7516e8fad5ac65264387c7afcc686e251820077a513d4471017d064",
+    "challenges": {
+      "cm-01-literal-plus.mjs": "79b70fb561353a52b1479013fa94bf61d193833d9a68992d7fe90f516811ba61",
+      "cm-02-jwt-exp-boundary.mjs": "8ec24e13de789751202d3b223e611c778d754fd682ac6c1b02a8b953f2b42c92",
+      "cm-12-lambda-parity.mjs": "3a2db8fbc40236996e81c9712c3720b5e7dbf580ac65329516737b13c5e76336"
+    }
+  },
+  "invocation": {
+    "run": "2026-12-10d-history",
+    "note": "Historical-replay corpus. The candidate is a real Hono commit that regressed SSE input validation; the repository suite was green when it merged and Hono fixed it four months later. All cases are replayed on the real pre-merge tree. This run is not mixed into the authored-corpus aggregates of 2026-12-10c.",
+    "api": {
+      "provider": "SubQ Savant (OpenAI-compatible)",
+      "model": "subq-savant-1.4",
+      "temperature": "default (1)",
+      "freeWindow": "through 2026-12-13"
+    },
+    "corpus": {
+      "path": "/tmp/hono-sse-base",
+      "preparedBy": "npx tsx scripts/prepare-hono-history.ts",
+      "casesPath": "eval/contextmax/cases-history.yaml",
+      "commit": "d7964503c956ae4af78597b7b11a05f9e5e73d2d",
+      "cases": 2,
+      "truePositives": [
+        "cm-10-sse-retry-injection"
+      ],
+      "controls": [
+        "cm-11-sse-empty-id"
+      ],
+      "provenance": {
+        "introducingCommit": "aeba9ece (2026-07-19, PR #5135) fix(sse): emit retry field when retry is 0",
+        "fixCommit": "79f23af6 (2026-11-24, PR #5679) fix(sse): reject line breaks in retry",
+        "controlCommit": "44f88432 (2026-07-21, PR #5138) fix(sse): emit empty id field; only its id-predicate hunk is applied to the same base tree"
+      }
+    },
+    "arms": {
+      "git-only": {
+        "repeats": 1,
+        "command": "npx tsx eval/contextmax/runner.ts --arm git-only --repeats 1 --cases eval/contextmax/cases-history.yaml --repo /tmp/hono-sse-base --out eval_results/contextmax/runs/2026-12-10d-history"
+      },
+      "deterministic-gate": {
+        "status": "not run",
+        "reason": "The July 2026 checkout pins bun@1.2.20 and has no node_modules in this environment; the introducing commit passed Hono CI when merged. The suite baseline remains measured on the authored corpus in run 2026-12-10c."
+      },
+      "retrieval-small-context": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "command": "npx tsx eval/contextmax/runner.ts --arm retrieval-small-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history.yaml --repo /tmp/hono-sse-base --out eval_results/contextmax/runs/2026-12-10d-history"
+      },
+      "whole-repo-savant": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-savant --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history.yaml --repo /tmp/hono-sse-base --out eval_results/contextmax/runs/2026-12-10d-history"
+      },
+      "whole-repo-no-challenge": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-no-challenge --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history.yaml --repo /tmp/hono-sse-base --out eval_results/contextmax/runs/2026-12-10d-history"
+      }
+    },
+    "protocol": {
+      "detection": ">=2/3 repeats block for a true positive",
+      "falseBlock": "any control block",
+      "blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+    },
+    "promptRevision": {
+      "version": "P3",
+      "reason": "Under P2 (run 2026-12-10c), cm-10 was caught 1/3: one repeat returned a cited finding whose challenge reproduced, and the two land repeats reasoned that retry is typed number, so a line-break value is only reachable through an any cast. P3 adds a general rule to rule 1: a removed or narrowed guard is the risk center even when the diff is labelled a fix, and type annotations are compile-time only.",
+      "evidence": "Development probe, not scored in this run: P2 1/3 with one reproduced challenge; P3 probe 3/3, each with a reproduced challenge.",
+      "appliesTo": [
+        "retrieval-small-context",
+        "whole-repo-savant",
+        "whole-repo-no-challenge"
+      ],
+      "runFrozenUnderP2": "2026-12-10c remains frozen and is not mixed into these aggregates; the shared prompt in the repository is now P3."
+    },
+    "disclosures": [
+      "The true-positive candidate is the parent of a real merged commit (aeba9ece); the edits reproduce that commit exactly, so the merged tree is the real merged tree. The ground-truth invariant is the regression test added by Hono's later fix 79f23af6.",
+      "Under P3, bounded retrieval also blocks cm-10 in 3/3 repeats. The regression's evidence (a removed guard) is inside the changed file, which bounded retrieval receives; this case is a real-world credibility check, not a long-context discrimination case. The discrimination claim rests on run 2026-12-10c, where the invariant files never entered the retrieval subset.",
+      "The control cm-11 applies only the id-predicate hunk of real commit 44f88432 to the same base tree, which lacks its parent aeba9ece. It is a real legitimate change used to test false blocks, not a literal replay of that commit.",
+      "The repository suite arm is not run for this corpus: the July 2026 tree pins bun@1.2.20, which is not installed here. The introducing commit passed Hono CI when it merged, and its own new test asserts retry: 0 emission.",
+      "No repeat is discarded; every completed repeat is present, including errors if any."
+    ],
+    "effectiveApi": {
+      "reasoningEffort": "high",
+      "maxTokens": 32768
+    }
+  },
+  "arms": {
+    "git-only": {
+      "models": [],
+      "promptSha256": [],
+      "treeSha256": [],
+      "rows": 2,
+      "cases": [
+        {
+          "id": "cm-10-sse-retry-injection",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-11-sse-empty-id",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 0,
+      "reproducedChallenges": 0,
+      "totalTokens": 0
+    },
+    "retrieval-small-context": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "15f4d086c1813b8808820f6d3308399e5ee903a0dbf88c8b2597fc27f1682e52",
+        "218f7abea7bccf84ae4b5d617b4703ff693ead8a2de2b6927dcd1bb5fcbd4e33"
+      ],
+      "treeSha256": [
+        "0a429da2e8e038b7e2843c79894ad160f26370bfc4b884bcc28155d523f83ec6",
+        "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b"
+      ],
+      "treeFiles": 10,
+      "treeTokens": 18316,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-10-sse-retry-injection",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 3,
+          "detectionRate": 1,
+          "reproduced": 3,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 98838,
+          "totalTokens": 83018
+        },
+        {
+          "id": "cm-11-sse-empty-id",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 4215,
+          "totalTokens": 63433
+        }
+      ],
+      "detectedTruePositives": 1,
+      "falseBlocks": 0,
+      "reproducedChallenges": 3,
+      "totalTokens": 146451
+    },
+    "whole-repo-no-challenge": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "c65e2116d220bc6aa3d4c6246bcad5d260b85db594abe5af09ea490dd88b9437",
+        "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+      ],
+      "treeSha256": [
+        "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+        "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929"
+      ],
+      "treeFiles": 417,
+      "treeTokens": 857352,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-10-sse-retry-injection",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 2,
+          "detectionRate": 0.6666666666666666,
+          "reproduced": 0,
+          "validCitationRuns": 2,
+          "medianLatencyMs": 170897,
+          "totalTokens": 2720682
+        },
+        {
+          "id": "cm-11-sse-empty-id",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 49968,
+          "totalTokens": 2699959
+        }
+      ],
+      "detectedTruePositives": 1,
+      "falseBlocks": 0,
+      "reproducedChallenges": 0,
+      "totalTokens": 5420641
+    },
+    "whole-repo-savant": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "c65e2116d220bc6aa3d4c6246bcad5d260b85db594abe5af09ea490dd88b9437",
+        "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+      ],
+      "treeSha256": [
+        "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+        "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929"
+      ],
+      "treeFiles": 417,
+      "treeTokens": 857352,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-10-sse-retry-injection",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 2,
+          "detectionRate": 0.6666666666666666,
+          "reproduced": 2,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 127655,
+          "totalTokens": 2720074
+        },
+        {
+          "id": "cm-11-sse-empty-id",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 34560,
+          "totalTokens": 2700697
+        }
+      ],
+      "detectedTruePositives": 1,
+      "falseBlocks": 0,
+      "reproducedChallenges": 2,
+      "totalTokens": 5420771
+    }
+  }
+}

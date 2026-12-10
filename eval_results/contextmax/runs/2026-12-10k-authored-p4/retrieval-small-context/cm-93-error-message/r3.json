@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19988,
+      "cachedPromptTokens": 19968,
+      "completionTokens": 815,
+      "reasoningTokens": 662,
+      "totalTokens": 20803
+    },
+    "latencyMs": 16827,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30",
+    "treeFiles": 9,
+    "treeTokens": 18304,
+    "promptSha256": "63b63106309856a9266fbae2f03f3f7d6dfd1c5360aaa25d3de8fdc4ce035e21",
+    "retrievalSeeds": [
+      "benchmarks/http-server/benchmark.ts",
+      "src/helper/ssg/ssg.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      "adapters/bun/src/websocket.ts",
+      "src/adapter/bun/websocket.ts",
+      "src/client/fetch-result-please.ts",
+      "src/hono.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/utils.ts",
+      "src/hono.ts",
+      "src/types.ts",
+      "src/utils/concurrent.ts",
+      "src/utils/mime.ts",
+      "src/helper/ssg/middleware.ts",
+      "src/helper/ssg/plugins.ts",
+      "src/helper/ssg/utils.ts",
+      "adapters/bun/src/server.ts",
+      "src/helper/websocket/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only behavior touched is the text of the Error thrown by _serialize when a cookie name fails validCookieNameRegEx: it now interpolates the offending name. The error type, throw site, and control flow are unchanged, and no consumer in the serialized tree matches on the 'Invalid cookie name' message (no such string appears anywhere in the tree), so no caller can break on the new text. The changed file src/utils/cookie.ts is not part of the serialized tree, so its other internal call sites could not be inspected directly, but a message-only change cannot alter their behavior. The deterministic gate also reports the test suite passing on the merged candidate.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19988,
+      "completionTokens": 815,
+      "totalTokens": 20803,
+      "cachedPromptTokens": 19968,
+      "reasoningTokens": 662
+    },
+    "latencyMs": 16827,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2czoj_birqlt",
+    "finishReason": "stop",
+    "treeSha256": "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The only behavior touched is the text of the Error thrown by _serialize when a cookie name fails validCookieNameRegEx: it now interpolates the offending name. The error type, throw site, and control flow are unchanged, and no consumer in the serialized tree matches on the 'Invalid cookie name' message (no such string appears anywhere in the tree), so no caller can break on the new text. The changed file src/utils/cookie.ts is not part of the serialized tree, so its other internal call sites could not be inspected directly, but a message-only change cannot alter their behavior. The deterministic gate also reports the test suite passing on the merged candidate.\",\"findings\":[]}"
+  },
+  "replays": []
+}

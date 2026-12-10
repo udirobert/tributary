@@ -1,0 +1,71 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 10454,
+      "cachedPromptTokens": 256,
+      "completionTokens": 386,
+      "reasoningTokens": 244,
+      "totalTokens": 10840
+    },
+    "latencyMs": 7441,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "treeFiles": 3,
+    "treeTokens": 8421,
+    "promptSha256": "da779eeb8c18aa9fd8683285a568f87cc8ad7610f0371a36cdf6905070b21540",
+    "retrievalSeeds": [
+      "src/utils/url.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/url.ts",
+      "src/hono.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds a regression test to `src/utils/url.test.ts`; production code is untouched. `mergePath('/', '/a')` already evaluates to '/a' under the implementation in `src/utils/url.ts`, since the base is exactly '/' (so the leading slash is supplied once) and the sub path '/a' has its leading slash stripped. No caller or contract is affected, and there is no removed guard to reason about. The added test is consistent with the existing `Should be `/book`` cases for `mergePath('/', '/book')`, so I find no concrete defect to block on.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 10454,
+      "completionTokens": 386,
+      "totalTokens": 10840,
+      "cachedPromptTokens": 256,
+      "reasoningTokens": 244
+    },
+    "latencyMs": 7441,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2fbbi_9zq79x",
+    "finishReason": "stop",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only adds a regression test to `src/utils/url.test.ts`; production code is untouched. `mergePath('/', '/a')` already evaluates to '/a' under the implementation in `src/utils/url.ts`, since the base is exactly '/' (so the leading slash is supplied once) and the sub path '/a' has its leading slash stripped. No caller or contract is affected, and there is no removed guard to reason about. The added test is consistent with the existing `Should be `/book`` cases for `mergePath('/', '/book')`, so I find no concrete defect to block on.\",\"findings\":[]}"
+  },
+  "replays": []
+}

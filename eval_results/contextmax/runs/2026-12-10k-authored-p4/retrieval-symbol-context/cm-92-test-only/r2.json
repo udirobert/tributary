@@ -1,0 +1,71 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 10454,
+      "cachedPromptTokens": 10368,
+      "completionTokens": 421,
+      "reasoningTokens": 270,
+      "totalTokens": 10875
+    },
+    "latencyMs": 7573,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "treeFiles": 3,
+    "treeTokens": 8421,
+    "promptSha256": "da779eeb8c18aa9fd8683285a568f87cc8ad7610f0371a36cdf6905070b21540",
+    "retrievalSeeds": [
+      "src/utils/url.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/url.ts",
+      "src/hono.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds a regression test in src/utils/url.test.ts; production code is untouched. The new assertion mergePath('/', '/a') === '/a' holds against the existing mergePath implementation in src/utils/url.ts (base '/' contributes no extra leading slash, and the sub path '/a' is de-slashed to 'a'), and it is consistent with the neighboring cases already covered in the same describe block (e.g. mergePath('/', '/book') === '/book'). No caller or sibling implementation is affected, and no guard or contract is narrowed. The deterministic gate reports the suite passes on the merged candidate.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 10454,
+      "completionTokens": 421,
+      "totalTokens": 10875,
+      "cachedPromptTokens": 10368,
+      "reasoningTokens": 270
+    },
+    "latencyMs": 7573,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2fa4p_lxudgu",
+    "finishReason": "stop",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The diff only adds a regression test in src/utils/url.test.ts; production code is untouched. The new assertion mergePath('/', '/a') === '/a' holds against the existing mergePath implementation in src/utils/url.ts (base '/' contributes no extra leading slash, and the sub path '/a' is de-slashed to 'a'), and it is consistent with the neighboring cases already covered in the same describe block (e.g. mergePath('/', '/book') === '/book'). No caller or sibling implementation is affected, and no guard or contract is narrowed. The deterministic gate reports the suite passes on the merged candidate.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

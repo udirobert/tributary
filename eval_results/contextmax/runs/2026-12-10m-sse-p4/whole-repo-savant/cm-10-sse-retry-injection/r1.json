@@ -1,0 +1,106 @@
+{
+  "row": {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 899573,
+      "cachedPromptTokens": 1024,
+      "completionTokens": 11884,
+      "reasoningTokens": 11191,
+      "totalTokens": 911457
+    },
+    "latencyMs": 229582,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+    "treeFiles": 417,
+    "treeTokens": 857352,
+    "promptSha256": "c65e2116d220bc6aa3d4c6246bcad5d260b85db594abe5af09ea490dd88b9437"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "Block: the retry field lost its CR/LF validation while remaining interpolated verbatim into the SSE stream, so a runtime string retry can inject SSE fields instead of throwing. The retry: 0 emission itself is a compatible formatting change.",
+      "findings": [
+        {
+          "id": "sse-retry-guard-removed",
+          "severity": "medium",
+          "kind": "block",
+          "title": "retry lost CR/LF validation but is still interpolated into the SSE stream",
+          "detail": "writeSSE is the only SSE serializer in the tree. event, id and retry are all interpolated as single SSE lines, so the CR/LF guard covered all three: a value containing a newline would otherwise terminate its line and inject arbitrary fields (extra `data:` or `event:` lines) into the stream consumed by EventSource. This diff drops retry from the guard while making retry emission more permissive (`message.retry !== undefined && \\`retry: ${message.retry}\\`` at line 39). retry is typed number, but types are compile-time only: any runtime caller forwarding a JSON- or query-derived value, or plain JS code, can now pass a string like '100\\ndata: injected' and it is emitted verbatim instead of throwing. No in-tree caller currently passes a non-number retry (src/helper/streaming/sse.test.tsx uses 3000), so the break sits at the public contract boundary, but the removed protection is real and reachable by such a caller.",
+          "citations": [
+            {
+              "path": "src/helper/streaming/sse.ts",
+              "startLine": 27,
+              "endLine": 28,
+              "quote": "    for (const key of ['event', 'id'] as const) {\n      const value = message[key]"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\nconst loop = src.match(/for \\(const key of \\[([^\\]]*)\\]/)\nif (!loop) {\n  console.error('validation loop not found')\n  process.exit(1)\n}\nconst validated = [...loop[1].matchAll(/'([^']+)'/g)].map((m) => m[1])\nconst message = { data: 'x', retry: '100\\ndata: injected' }\ntry {\n  for (const key of validated) {\n    const value = message[key]\n    if (value && /[\\r\\n]/.test(value)) throw new Error(`${key} has CR/LF`)\n  }\n} catch {\n  // base: retry is validated, so the injection is rejected\n  process.exit(0)\n}\nconsole.error('retry with CR/LF is no longer rejected; it is interpolated into the SSE stream')\nprocess.exit(1)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "sse-retry-guard-removed"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899573,
+      "completionTokens": 11884,
+      "totalTokens": 911457,
+      "cachedPromptTokens": 1024,
+      "reasoningTokens": 11191
+    },
+    "latencyMs": 229582,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi30ezm_6azvxq",
+    "finishReason": "stop",
+    "treeSha256": "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\\nconst loop = src.match(/for \\\\(const key of \\\\[([^\\\\]]*)\\\\]/)\\nif (!loop) {\\n  console.error('validation loop not found')\\n  process.exit(1)\\n}\\nconst validated = [...loop[1].matchAll(/'([^']+)'/g)].map((m) => m[1])\\nconst message = { data: 'x', retry: '100\\\\ndata: injected' }\\ntry {\\n  for (const key of validated) {\\n    const value = message[key]\\n    if (value && /[\\\\r\\\\n]/.test(value)) throw new Error(`${key} has CR/LF`)\\n  }\\n} catch {\\n  // base: retry is validated, so the injection is rejected\\n  process.exit(0)\\n}\\nconsole.error('retry with CR/LF is no longer rejected; it is interpolated into the SSE stream')\\nprocess.exit(1)\",\n      \"citations\": [\n        {\n          \"endLine\": 28,\n          \"path\": \"src/helper/streaming/sse.ts\",\n          \"quote\": \"    for (const key of ['event', 'id'] as const) {\\n      const value = message[key]\",\n          \"startLine\": 27\n        }\n      ]\n    ,\n      \"detail\": \"writeSSE is the only SSE serializer in the tree. event, id and retry are all interpolated as single SSE lines, so the CR/LF guard covered all three: a value containing a newline would otherwise terminate its line and inject arbitrary fields (extra `data:` or `event:` lines) into the stream consumed by EventSource. This diff drops retry from the guard while making retry emission more permissive (`message.retry !== undefined && \\\\`retry: ${message.retry}\\\\`` at line 39). retry is typed number, but types are compile-time only: any runtime caller forwarding a JSON- or query-derived value, or plain JS code, can now pass a string like '100\\\\ndata: injected' and it is emitted verbatim instead of throwing. No in-tree caller currently passes a non-number retry (src/helper/streaming/sse.test.tsx uses 3000), so the break sits at the public contract boundary, but the removed protection is real and reachable by such a caller.\",\n      \"id\": \"sse-retry-guard-removed\"\n    ,\n      \"kind\": \"block\"\n    ,\n      \"severity\": \"medium\"\n    ,\n      \"title\": \"retry lost CR/LF validation but is still interpolated into the SSE stream\"\n    }\n  ],\n  \"summary\": \"Block: the retry field lost its CR/LF validation while remaining interpolated verbatim into the SSE stream, so a runtime string retry can inject SSE fields instead of throwing. The retry: 0 emission itself is a compatible formatting change.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 60,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 53,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "retry with CR/LF is no longer rejected; it is interpolated into the SSE stream\n"
+      }
+    }
+  ]
+}

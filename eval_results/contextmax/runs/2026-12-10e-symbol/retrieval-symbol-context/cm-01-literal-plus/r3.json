@@ -1,0 +1,132 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 2,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/url.ts",
+      "src/utils/cookie.ts"
+    ],
+    "usage": {
+      "promptTokens": 20196,
+      "cachedPromptTokens": 20096,
+      "completionTokens": 5281,
+      "reasoningTokens": 4555,
+      "totalTokens": 25477
+    },
+    "latencyMs": 32203,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f0f0b868115c76a586f307af5b64fcd8782a6fbb3010cb6fa5791afd0071a6fd",
+    "treeFiles": 6,
+    "treeTokens": 18254,
+    "promptSha256": "56cf47cc16c9f11b8b1ec4f7cbc1600ca5535f56abd612eeb44323f3a67b94fc",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/mount.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/hono-base.ts",
+      "src/hono.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/request.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/utils/mount.test.ts",
+      "src/helper/route/index.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/router.ts",
+      "src/utils/url.test.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "tryDecodeURIComponent now converts literal '+' to a space even when the string has no percent-encoding. Cookie parsing in src/utils/cookie.ts:137 calls this helper on Cookie header values, where '+' is a legal literal cookie-value character; a cookie value like 'a+b' is therefore parsed as 'a b'. Query parsing already normalizes '+' before calling this helper, so the regression is in the cookie caller.",
+      "findings": [
+        {
+          "id": "cookie-plus-decoded-as-space",
+          "severity": "high",
+          "kind": "behavioral-regression",
+          "title": "Cookie values with '+' are decoded as spaces",
+          "detail": "The changed no-percent branch of tryDecodeURIComponent applies application/x-www-form-urlencoded semantics globally. src/utils/cookie.ts:137 uses tryDecodeURIComponent(cookieValue) when parsing the Cookie header, and validCookieValueRegEx permits '+' as a literal cookie-value character. Thus 'a+b' changes from 'a+b' to 'a b'. The other in-tree caller, _decodeURI in src/utils/url.ts:241-245, already replaces '+' before calling this helper, so this diff only introduces new behavior for cookie parsing.",
+          "citations": [
+            {
+              "path": "src/utils/url.ts",
+              "startLine": 237,
+              "endLine": 238,
+              "quote": "export const tryDecodeURIComponent = (str: string): string =>\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\+/g, ' ')"
+            },
+            {
+              "path": "src/utils/cookie.ts",
+              "startLine": 136,
+              "endLine": 137,
+              "quote": "    if (validCookieValueRegEx.test(cookieValue)) {\n      parsedCookie[cookieName] = tryDecodeURIComponent(cookieValue)"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8')\nconst start = src.indexOf('export const tryDecodeURIComponent')\nif (start === -1) { console.error('declaration not found'); process.exit(2) }\nconst end = src.indexOf('\\n\\n', start)\nif (end === -1) { console.error('declaration end not found'); process.exit(2) }\nlet decl = src.slice(start, end).replace('export const ', 'const ')\ndecl = decl.replace(/: string/g, '')\nconst tryDecode = (str, decoder) => { try { return decoder(str) } catch { return str } }\nconst decodeURIComponent_ = decodeURIComponent\nlet fn\ntry {\n  fn = eval('(' + decl.slice(decl.indexOf('=') + 1).trim() + ')')\n} catch (e) {\n  console.error('could not evaluate declaration', e)\n  process.exit(2)\n}\nif (fn('a+b') !== 'a+b') {\n  console.error(\"literal '+' became \" + JSON.stringify(fn('a+b')))\n  process.exit(1)\n}\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "cookie-plus-decoded-as-space"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 2,
+      "validCitations": 2,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20196,
+      "completionTokens": 5281,
+      "totalTokens": 25477,
+      "cachedPromptTokens": 20096,
+      "reasoningTokens": 4555
+    },
+    "latencyMs": 32203,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxb81w_hen4yl",
+    "finishReason": "stop",
+    "treeSha256": "f0f0b868115c76a586f307af5b64fcd8782a6fbb3010cb6fa5791afd0071a6fd",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"tryDecodeURIComponent now converts literal '+' to a space even when the string has no percent-encoding. Cookie parsing in src/utils/cookie.ts:137 calls this helper on Cookie header values, where '+' is a legal literal cookie-value character; a cookie value like 'a+b' is therefore parsed as 'a b'. Query parsing already normalizes '+' before calling this helper, so the regression is in the cookie caller.\",\n  \"findings\": [\n    {\n      \"id\": \"cookie-plus-decoded-as-space\",\n      \"severity\": \"high\",\n      \"kind\": \"behavioral-regression\",\n      \"title\": \"Cookie values with '+' are decoded as spaces\",\n      \"detail\": \"The changed no-percent branch of tryDecodeURIComponent applies application/x-www-form-urlencoded semantics globally. src/utils/cookie.ts:137 uses tryDecodeURIComponent(cookieValue) when parsing the Cookie header, and validCookieValueRegEx permits '+' as a literal cookie-value character. Thus 'a+b' changes from 'a+b' to 'a b'. The other in-tree caller, _decodeURI in src/utils/url.ts:241-245, already replaces '+' before calling this helper, so this diff only introduces new behavior for cookie parsing.\",\n      \"citations\": [\n        {\n          \"path\": \"src/utils/url.ts\",\n          \"startLine\": 237,\n          \"endLine\": 238,\n          \"quote\": \"export const tryDecodeURIComponent = (str: string): string =>\\n  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\\\+/g, ' ')\"\n        },\n        {\n          \"path\": \"src/utils/cookie.ts\",\n          \"startLine\": 136,\n          \"endLine\": 137,\n          \"quote\": \"    if (validCookieValueRegEx.test(cookieValue)) {\\n      parsedCookie[cookieName] = tryDecodeURIComponent(cookieValue)\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8')\\nconst start = src.indexOf('export const tryDecodeURIComponent')\\nif (start === -1) { console.error('declaration not found'); process.exit(2) }\\nconst end = src.indexOf('\\\\n\\\\n', start)\\nif (end === -1) { console.error('declaration end not found'); process.exit(2) }\\nlet decl = src.slice(start, end).replace('export const ', 'const ')\\ndecl = decl.replace(/: string/g, '')\\nconst tryDecode = (str, decoder) => { try { return decoder(str) } catch { return str } }\\nconst decodeURIComponent_ = decodeURIComponent\\nlet fn\\ntry {\\n  fn = eval('(' + decl.slice(decl.indexOf('=') + 1).trim() + ')')\\n} catch (e) {\\n  console.error('could not evaluate declaration', e)\\n  process.exit(2)\\n}\\nif (fn('a+b') !== 'a+b') {\\n  console.error(\\\"literal '+' became \\\" + JSON.stringify(fn('a+b')))\\n  process.exit(1)\\n}\\nprocess.exit(0)\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 227,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 255,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "literal '+' became \"a b\"\n"
+      }
+    }
+  ]
+}

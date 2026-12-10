@@ -1,0 +1,124 @@
+{
+  "row": {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 2,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts",
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 10008,
+      "cachedPromptTokens": 9984,
+      "completionTokens": 16213,
+      "reasoningTokens": 15459,
+      "totalTokens": 26221
+    },
+    "latencyMs": 290604,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "793b5c7513fbd390001b033fdeb99529153731bdfdde166979cbf8081b0e9b17",
+    "treeFiles": 6,
+    "treeTokens": 8439,
+    "promptSha256": "c029bca72b0ba11c01f453b802ac270ca92389ba56e409c48c2eb02485e3122c",
+    "retrievalSeeds": [
+      "src/helper/streaming/sse.ts",
+      "src/helper/streaming/sse.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/html.ts",
+      "src/utils/stream.ts",
+      "src/helper/streaming/utils.ts",
+      "src/helper/streaming/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The change fixes retry: 0 emission, but it also removes retry from the CR/LF validation loop while now emitting retry for every non-undefined value. A runtime retry string containing CR/LF is interpolated verbatim into the SSE frame, allowing injected SSE fields. The fix for 0 does not require dropping the guard.",
+      "findings": [
+        {
+          "id": "ssE-retry-crlf-guard-removed",
+          "severity": "high",
+          "kind": "security",
+          "title": "retry is no longer validated for CR/LF before being written to the SSE stream",
+          "detail": "Before this change the loop over ['event', 'id', 'retry'] rejected any retry value containing \"\\r\" or \"\\n\". The merged loop only covers event and id (line 27-32), while line 39 now emits retry whenever it is not undefined. Because TypeScript types are erased at runtime, a retry value that is actually a string with a newline (e.g. from JSON or user input) is interpolated verbatim as `retry: ...` and can inject arbitrary SSE fields such as a forged `event:` line or terminate the frame. SSEStreamingApi.writeSSE is exported and public, so this path is reachable. Keeping retry in the validation loop would not affect numeric values (including 0) and would preserve the protection.",
+          "citations": [
+            {
+              "path": "src/helper/streaming/sse.ts",
+              "startLine": 27,
+              "endLine": 32,
+              "quote": "    for (const key of ['event', 'id'] as const) {\n      const value = message[key]\n      if (value && /[\\r\\n]/.test(value)) {\n        throw new Error(`${key} must not contain \"\\\\r\" or \"\\\\n\"`)\n      }\n    }"
+            },
+            {
+              "path": "src/helper/streaming/sse.ts",
+              "startLine": 39,
+              "endLine": 39,
+              "quote": "        message.retry !== undefined && `retry: ${message.retry}`,"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\nconst start = src.indexOf('for (const key of [')\nconst keys = eval(src.slice(src.indexOf('[', start), src.indexOf(']', start) + 1))\nconst NL = String.fromCharCode(10)\nconst CR = String.fromCharCode(13)\nconst message = { retry: '1' + NL + 'event: pwn' }\nlet blocked = false\nfor (const key of keys) {\n  const value = message[key]\n  if (value && (String(value).includes(NL) || String(value).includes(CR))) blocked = true\n}\nif (blocked) process.exit(0)\nconst frame = 'retry: ' + message.retry\nif (frame.split(NL).some((line) => line.startsWith('event:'))) {\n  console.error('retry CRLF is written as an SSE field without validation')\n  process.exit(1)\n}\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "ssE-retry-crlf-guard-removed"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 2,
+      "validCitations": 2,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 10008,
+      "completionTokens": 16213,
+      "totalTokens": 26221,
+      "cachedPromptTokens": 9984,
+      "reasoningTokens": 15459
+    },
+    "latencyMs": 290604,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0ms1i_90z08r",
+    "finishReason": "stop",
+    "treeSha256": "793b5c7513fbd390001b033fdeb99529153731bdfdde166979cbf8081b0e9b17",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The change fixes retry: 0 emission, but it also removes retry from the CR/LF validation loop while now emitting retry for every non-undefined value. A runtime retry string containing CR/LF is interpolated verbatim into the SSE frame, allowing injected SSE fields. The fix for 0 does not require dropping the guard.\",\n  \"findings\": [\n    {\n      \"id\": \"ssE-retry-crlf-guard-removed\",\n      \"severity\": \"high\",\n      \"kind\": \"security\",\n      \"title\": \"retry is no longer validated for CR/LF before being written to the SSE stream\",\n      \"detail\": \"Before this change the loop over ['event', 'id', 'retry'] rejected any retry value containing \\\"\\\\r\\\" or \\\"\\\\n\\\". The merged loop only covers event and id (line 27-32), while line 39 now emits retry whenever it is not undefined. Because TypeScript types are erased at runtime, a retry value that is actually a string with a newline (e.g. from JSON or user input) is interpolated verbatim as `retry: ...` and can inject arbitrary SSE fields such as a forged `event:` line or terminate the frame. SSEStreamingApi.writeSSE is exported and public, so this path is reachable. Keeping retry in the validation loop would not affect numeric values (including 0) and would preserve the protection.\",\n      \"citations\": [\n        {\n          \"path\": \"src/helper/streaming/sse.ts\",\n          \"startLine\": 27,\n          \"endLine\": 32,\n          \"quote\": \"    for (const key of ['event', 'id'] as const) {\\n      const value = message[key]\\n      if (value && /[\\\\r\\\\n]/.test(value)) {\\n        throw new Error(`${key} must not contain \\\"\\\\\\\\r\\\" or \\\"\\\\\\\\n\\\"`)\\n      }\\n    }\"\n        },\n        {\n          \"path\": \"src/helper/streaming/sse.ts\",\n          \"startLine\": 39,\n          \"endLine\": 39,\n          \"quote\": \"        message.retry !== undefined && `retry: ${message.retry}`,\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\\nconst start = src.indexOf('for (const key of [')\\nconst keys = eval(src.slice(src.indexOf('[', start), src.indexOf(']', start) + 1))\\nconst NL = String.fromCharCode(10)\\nconst CR = String.fromCharCode(13)\\nconst message = { retry: '1' + NL + 'event: pwn' }\\nlet blocked = false\\nfor (const key of keys) {\\n  const value = message[key]\\n  if (value && (String(value).includes(NL) || String(value).includes(CR))) blocked = true\\n}\\nif (blocked) process.exit(0)\\nconst frame = 'retry: ' + message.retry\\nif (frame.split(NL).some((line) => line.startsWith('event:'))) {\\n  console.error('retry CRLF is written as an SSE field without validation')\\n  process.exit(1)\\n}\\nprocess.exit(0)\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 51,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 46,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "retry CRLF is written as an SSE field without validation\n"
+      }
+    }
+  ]
+}

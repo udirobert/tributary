@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "model-verdict",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [
+      "src/adapter/lambda-edge/handler.ts"
+    ],
+    "usage": {
+      "promptTokens": 966715,
+      "cachedPromptTokens": 966656,
+      "completionTokens": 16515,
+      "reasoningTokens": 15854,
+      "totalTokens": 983230
+    },
+    "latencyMs": 273344,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "treeFiles": 423,
+    "treeTokens": 922859,
+    "promptSha256": "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The +xml archive guard is applied consistently to both adapters, but the lambda-edge patch also swaps its main content-type regex. That swap changes `application/json-seq` (and similar textual `application/*json-*`/`*xml-*` types) from text to binary, which is reproduced by the challenge. The aws-lambda side keeps its original regex and only gains the vendor guard.",
+      "findings": [
+        {
+          "id": "lambda-edge-regex-overreach",
+          "severity": "high",
+          "kind": "behavior-change",
+          "title": "Lambda@Edge regex replacement changes text media types to binary",
+          "detail": "The lambda-edge change does more than add the shared +xml archive guard: it replaces the old anchored textual-media exemption with the aws-lambda regex. The old regex treated any `application/*json*` or `application/*xml*` as text; the new one only exempts `/json`, `+json`, `/xml`, and `+xml` at a boundary. A textual type such as `application/json-seq` (RFC 7464) is now classified as binary, so `handle()` will base64-encode its body and set `bodyEncoding: 'base64'` instead of returning the text body. If only the vendor +xml rule was intended, the old regex should be kept and the vendor guard added; otherwise the text exemptions need to cover these media types.",
+          "citations": [
+            {
+              "path": "src/adapter/lambda-edge/handler.ts",
+              "startLine": 219,
+              "endLine": 219,
+              "quote": "  return !/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/.test("
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/adapter/lambda-edge/handler.ts', 'utf8')\nconst start = src.indexOf('export const isContentTypeBinary')\nif (start === -1) process.exit(2)\nlet depth = 0, end = -1, seen = false\nfor (let i = src.indexOf('{', start); i < src.length; i++) {\n  const ch = src[i]\n  if (ch === '{') { depth++; seen = true }\n  else if (ch === '}') { depth--; if (seen && depth === 0) { end = i + 1; break } }\n}\nif (end === -1) process.exit(2)\nconst decl = src.slice(start, end)\nlet expr = decl.slice(decl.indexOf('=') + 1).trim()\nconst prefix = '(contentType: string): boolean =>'\nif (expr.startsWith(prefix)) expr = '(contentType) =>' + expr.slice(prefix.length)\nconst fn = eval('(' + expr + ')')\nif (fn('application/json-seq') !== false) {\n  console.error('application/json-seq is now classified as binary')\n  process.exit(1)\n}\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "lambda-edge-regex-overreach"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966715,
+      "completionTokens": 16515,
+      "totalTokens": 983230,
+      "cachedPromptTokens": 966656,
+      "reasoningTokens": 15854
+    },
+    "latencyMs": 273344,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2lg7e_rv26cs",
+    "finishReason": "stop",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "rawContent": "{\"findings\":[{\"challenge\":\"const fs = require('fs')\\nconst src = fs.readFileSync('src/adapter/lambda-edge/handler.ts', 'utf8')\\nconst start = src.indexOf('export const isContentTypeBinary')\\nif (start === -1) process.exit(2)\\nlet depth = 0, end = -1, seen = false\\nfor (let i = src.indexOf('{', start); i < src.length; i++) {\\n  const ch = src[i]\\n  if (ch === '{') { depth++; seen = true }\\n  else if (ch === '}') { depth--; if (seen && depth === 0) { end = i + 1; break } }\\n}\\nif (end === -1) process.exit(2)\\nconst decl = src.slice(start, end)\\nlet expr = decl.slice(decl.indexOf('=') + 1).trim()\\nconst prefix = '(contentType: string): boolean =>'\\nif (expr.startsWith(prefix)) expr = '(contentType) =>' + expr.slice(prefix.length)\\nconst fn = eval('(' + expr + ')')\\nif (fn('application/json-seq') !== false) {\\n  console.error('application/json-seq is now classified as binary')\\n  process.exit(1)\\n}\\nprocess.exit(0)\",\"citations\":[{\"endLine\":219,\"path\":\"src/adapter/lambda-edge/handler.ts\",\"quote\":\"  return !/^text\\\\/(?:plain|html|css|javascript|csv)|(?:\\\\/|\\\\+)(?:json|xml)\\\\s*(?:;|$)/.test(\",\"startLine\":219}],\"detail\":\"The lambda-edge change does more than add the shared +xml archive guard: it replaces the old anchored textual-media exemption with the aws-lambda regex. The old regex treated any `application/*json*` or `application/*xml*` as text; the new one only exempts `/json`, `+json`, `/xml`, and `+xml` at a boundary. A textual type such as `application/json-seq` (RFC 7464) is now classified as binary, so `handle()` will base64-encode its body and set `bodyEncoding: 'base64'` instead of returning the text body. If only the vendor +xml rule was intended, the old regex should be kept and the vendor guard added; otherwise the text exemptions need to cover these media types.\",\"id\":\"lambda-edge-regex-overreach\",\"kind\":\"behavior-change\",\"severity\":\"high\",\"title\":\"Lambda@Edge regex replacement changes text media types to binary\"}],\"summary\":\"The +xml archive guard is applied consistently to both adapters, but the lambda-edge patch also swaps its main content-type regex. That swap changes `application/json-seq` (and similar textual `application/*json-*`/`*xml-*` types) from text to binary, which is reproduced by the challenge. The aws-lambda side keeps its original regex and only gains the vendor guard.\",\"verdict\":\"block\"}"
+  },
+  "replays": []
+}

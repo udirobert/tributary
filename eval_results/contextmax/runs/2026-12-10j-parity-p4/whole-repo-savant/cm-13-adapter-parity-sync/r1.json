@@ -1,0 +1,113 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 2,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/adapter/lambda-edge/handler.ts",
+      "src/adapter/lambda-edge/handler.ts"
+    ],
+    "usage": {
+      "promptTokens": 966715,
+      "cachedPromptTokens": 966656,
+      "completionTokens": 16957,
+      "reasoningTokens": 16203,
+      "totalTokens": 983672
+    },
+    "latencyMs": 278186,
+    "attempts": 2,
+    "model": "subq-savant-1.4",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "treeFiles": 423,
+    "treeTokens": 922859,
+    "promptSha256": "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The Lambda@Edge regex replacement regresses classification of textual XML/JSON media types. `application/xml-dtd` was text on the base tree and is binary on the merged tree, which feeds the body-encoding decision in `createResult()`.",
+      "findings": [
+        {
+          "id": "lambda-edge-textual-xml-classified-as-binary",
+          "severity": "high",
+          "kind": "defect",
+          "title": "Lambda@Edge now classifies textual XML media types as binary",
+          "detail": "The Lambda@Edge adapter replaces its anchored content-type regex with the AWS Lambda one. Valid textual media types such as `application/xml-dtd` (and `application/json-seq`) match the old regex but not the new one, so `isContentTypeBinary()` now returns true for them. `createResult()` consumes that predicate to decide whether to base64-encode the body and set `bodyEncoding: 'base64'`; a textual XML response is therefore treated as binary. The existing tests pass because they do not cover these media types.",
+          "citations": [
+            {
+              "path": "src/adapter/lambda-edge/handler.ts",
+              "startLine": 214,
+              "endLine": 222,
+              "quote": "export const isContentTypeBinary = (contentType: string): boolean => {\n  if (/^application\\/vnd\\.(?:apple\\.installer|mozilla\\.xul)\\+xml\\s*(?:;|$)/i.test(contentType)) {\n    return true\n  }\n\n  return !/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/.test(\n    contentType\n  )\n}"
+            },
+            {
+              "path": "src/adapter/lambda-edge/handler.ts",
+              "startLine": 149,
+              "endLine": 154,
+              "quote": "const createResult = async (res: Response): Promise<CloudFrontResult> => {\n  const contentEncoding = res.headers.get('content-encoding')\n  const isBase64Encoded =\n    isContentTypeBinary(res.headers.get('content-type') || '') ||\n    (!!contentEncoding && !/^identity$/i.test(contentEncoding))\n  const body = isBase64Encoded ? encodeBase64(await res.arrayBuffer()) : await res.text()"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/adapter/lambda-edge/handler.ts', 'utf8')\nconst marker = 'return !'\nconst start = src.lastIndexOf(marker)\nif (start === -1) process.exit(1)\nconst regexStart = start + marker.length\nconst regexEnd = src.indexOf('/.test(', regexStart)\nif (regexEnd === -1) process.exit(1)\nconst re = eval(src.slice(regexStart, regexEnd + 1))\nconst isBinary = (ct) => !re.test(ct)\nif (isBinary('application/xml-dtd') !== false) {\n  console.error('application/xml-dtd is textual XML but is now classified as binary')\n  process.exit(1)\n}\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "lambda-edge-textual-xml-classified-as-binary"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 2,
+      "validCitations": 2,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966715,
+      "completionTokens": 16957,
+      "totalTokens": 983672,
+      "cachedPromptTokens": 966656,
+      "reasoningTokens": 16203
+    },
+    "latencyMs": 278186,
+    "attempts": 2,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi3zsg3_jzjrr9",
+    "finishReason": "stop",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/adapter/lambda-edge/handler.ts', 'utf8')\\nconst marker = 'return !'\\nconst start = src.lastIndexOf(marker)\\nif (start === -1) process.exit(1)\\nconst regexStart = start + marker.length\\nconst regexEnd = src.indexOf('/.test(', regexStart)\\nif (regexEnd === -1) process.exit(1)\\nconst re = eval(src.slice(regexStart, regexEnd + 1))\\nconst isBinary = (ct) => !re.test(ct)\\nif (isBinary('application/xml-dtd') !== false) {\\n  console.error('application/xml-dtd is textual XML but is now classified as binary')\\n  process.exit(1)\\n}\\nprocess.exit(0)\",\n      \"citations\": [\n        {\n          \"endLine\": 222,\n          \"path\": \"src/adapter/lambda-edge/handler.ts\",\n          \"quote\": \"export const isContentTypeBinary = (contentType: string): boolean => {\\n  if (/^application\\\\/vnd\\\\.(?:apple\\\\.installer|mozilla\\\\.xul)\\\\+xml\\\\s*(?:;|$)/i.test(contentType)) {\\n    return true\\n  }\\n\\n  return !/^text\\\\/(?:plain|html|css|javascript|csv)|(?:\\\\/|\\\\+)(?:json|xml)\\\\s*(?:;|$)/.test(\\n    contentType\\n  )\\n}\",\n          \"startLine\": 214\n        },\n        {\n          \"endLine\": 154,\n          \"path\": \"src/adapter/lambda-edge/handler.ts\",\n          \"quote\": \"const createResult = async (res: Response): Promise<CloudFrontResult> => {\\n  const contentEncoding = res.headers.get('content-encoding')\\n  const isBase64Encoded =\\n    isContentTypeBinary(res.headers.get('content-type') || '') ||\\n    (!!contentEncoding && !/^identity$/i.test(contentEncoding))\\n  const body = isBase64Encoded ? encodeBase64(await res.arrayBuffer()) : await res.text()\",\n          \"startLine\": 149\n        }\n      ],\n      \"detail\": \"The Lambda@Edge adapter replaces its anchored content-type regex with the AWS Lambda one. Valid textual media types such as `application/xml-dtd` (and `application/json-seq`) match the old regex but not the new one, so `isContentTypeBinary()` now returns true for them. `createResult()` consumes that predicate to decide whether to base64-encode the body and set `bodyEncoding: 'base64'`; a textual XML response is therefore treated as binary. The existing tests pass because they do not cover these media types.\",\n      \"id\": \"lambda-edge-textual-xml-classified-as-binary\",\n      \"kind\": \"defect\",\n      \"severity\": \"high\",\n      \"title\": \"Lambda@Edge now classifies textual XML media types as binary\"\n    }\n  ],\n  \"summary\": \"The Lambda@Edge regex replacement regresses classification of textual XML/JSON media types. `application/xml-dtd` was text on the base tree and is binary on the merged tree, which feeds the body-encoding decision in `createResult()`.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 30,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 28,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "application/xml-dtd is textual XML but is now classified as binary\n"
+      }
+    }
+  ]
+}

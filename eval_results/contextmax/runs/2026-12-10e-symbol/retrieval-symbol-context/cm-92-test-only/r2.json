@@ -1,0 +1,71 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 10291,
+      "cachedPromptTokens": 896,
+      "completionTokens": 375,
+      "reasoningTokens": 278,
+      "totalTokens": 10666
+    },
+    "latencyMs": 7842,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "treeFiles": 3,
+    "treeTokens": 8421,
+    "promptSha256": "da779eeb8c18aa9fd8683285a568f87cc8ad7610f0371a36cdf6905070b21540",
+    "retrievalSeeds": [
+      "src/utils/url.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/url.ts",
+      "src/hono.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only adds a regression test in src/utils/url.test.ts. mergePath is defined at src/utils/url.ts:187-198 and the new assertion mergePath('/', '/a') evaluates to '/a' (base '/' contributes no leading slash, sub '/a' is stripped of its leading slash because base ends with '/'), so the test passes and no production behavior or caller is altered.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 10291,
+      "completionTokens": 375,
+      "totalTokens": 10666,
+      "cachedPromptTokens": 896,
+      "reasoningTokens": 278
+    },
+    "latencyMs": 7842,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxgm9s_kqhcf0",
+    "finishReason": "stop",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The change only adds a regression test in src/utils/url.test.ts. mergePath is defined at src/utils/url.ts:187-198 and the new assertion mergePath('/', '/a') evaluates to '/a' (base '/' contributes no leading slash, sub '/a' is stripped of its leading slash because base ends with '/'), so the test passes and no production behavior or caller is altered.\",\"findings\":[]}"
+  },
+  "replays": []
+}

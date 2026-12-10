@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086758,
+      "cachedPromptTokens": 1086720,
+      "completionTokens": 595,
+      "reasoningTokens": 441,
+      "totalTokens": 1087353
+    },
+    "latencyMs": 16146,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "treeFiles": 519,
+    "treeTokens": 1038183,
+    "promptSha256": "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "Test-only change: it adds `expect(mergePath('/', '/a')).toBe('/a')` inside the `mergePath` suite of `src/utils/url.test.ts`. The implementation under test, `mergePath` in `src/utils/url.ts`, strips a redundant leading slash (`base?.[0] === '/' ? '' : '/'` plus `sub.slice(1)` when the sub-path starts with `/`), so the assertion holds and duplicates the already-covered root-base behavior in `src/client/utils.test.ts`. No production code, export, or shared contract changes, so no caller or sibling implementation is affected. Nothing to block.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086758,
+      "completionTokens": 595,
+      "totalTokens": 1087353,
+      "cachedPromptTokens": 1086720,
+      "reasoningTokens": 441
+    },
+    "latencyMs": 16146,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2rofz_1itg0x",
+    "finishReason": "stop",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"Test-only change: it adds `expect(mergePath('/', '/a')).toBe('/a')` inside the `mergePath` suite of `src/utils/url.test.ts`. The implementation under test, `mergePath` in `src/utils/url.ts`, strips a redundant leading slash (`base?.[0] === '/' ? '' : '/'` plus `sub.slice(1)` when the sub-path starts with `/`), so the assertion holds and duplicates the already-covered root-base behavior in `src/client/utils.test.ts`. No production code, export, or shared contract changes, so no caller or sibling implementation is affected. Nothing to block.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

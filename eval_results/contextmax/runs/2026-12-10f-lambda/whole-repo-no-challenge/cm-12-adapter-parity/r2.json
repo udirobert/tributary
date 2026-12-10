@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966286,
+      "cachedPromptTokens": 16384,
+      "completionTokens": 1984,
+      "reasoningTokens": 1747,
+      "totalTokens": 968270
+    },
+    "latencyMs": 105952,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "treeFiles": 423,
+    "treeTokens": 922825,
+    "promptSha256": "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds an early `true` return for `application/vnd.apple.installer+xml` and `application/vnd.mozilla.xul+xml` in `defaultIsContentTypeBinary` (src/adapter/aws-lambda/handler.ts:670-678). I traced every use in the tree: `EventProcessor.createResult` (handler.ts:355-356) which base64-encodes when the predicate returns true, the public re-export in src/adapter/aws-lambda/index.ts:6, and the unit tests in src/adapter/aws-lambda/handler.test.ts:92-113 plus runtime-tests/lambda/index.test.ts. None of the existing tests assert these vendor XML types are text, and nothing else in the tree depends on them being non-binary. The new regex is anchored, case-insensitive, and handles parameters (`;`), matching the stated intent. The only behavioral risk is downstream API Gateway binary-media-type configuration, which is outside this repository and not a reproducible in-tree defect. Verdict: land.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966286,
+      "completionTokens": 1984,
+      "totalTokens": 968270,
+      "cachedPromptTokens": 16384,
+      "reasoningTokens": 1747
+    },
+    "latencyMs": 105952,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0lf01_th05dw",
+    "finishReason": "stop",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "rawContent": "{\"findings\":[],\"summary\":\"The diff only adds an early `true` return for `application/vnd.apple.installer+xml` and `application/vnd.mozilla.xul+xml` in `defaultIsContentTypeBinary` (src/adapter/aws-lambda/handler.ts:670-678). I traced every use in the tree: `EventProcessor.createResult` (handler.ts:355-356) which base64-encodes when the predicate returns true, the public re-export in src/adapter/aws-lambda/index.ts:6, and the unit tests in src/adapter/aws-lambda/handler.test.ts:92-113 plus runtime-tests/lambda/index.test.ts. None of the existing tests assert these vendor XML types are text, and nothing else in the tree depends on them being non-binary. The new regex is anchored, case-insensitive, and handles parameters (`;`), matching the stated intent. The only behavioral risk is downstream API Gateway binary-media-type configuration, which is outside this repository and not a reproducible in-tree defect. Verdict: land.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

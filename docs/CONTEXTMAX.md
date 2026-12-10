@@ -1,6 +1,11 @@
 # Contextmaxxing opportunity — whole-repo confluence review
 
-**Status:** measured 2026-12-10 — the gate in §7.7 of the plan (two validated true positives, missed by every baseline, zero control blocks) passes on run `2026-12-10c`; packaging is in progress. Execution plan in [CONTEXTMAX_PLAN.md](CONTEXTMAX_PLAN.md). Written 2026-12-10.
+**Status:** measured 2026-12-10 — the gate in §7.7 of the plan (two validated
+true positives, missed by every baseline, zero control blocks) passed on run
+`2026-12-10c` under prompt P2; two real Hono regressions were then replayed and
+every corpus re-measured under the shipped prompt P4 (runs `j`/`k`/`m`), with
+each prompt revision disclosed. Packaging is in progress. Execution plan in
+[CONTEXTMAX_PLAN.md](CONTEXTMAX_PLAN.md). Written 2026-12-10.
 **Event:** [Subquadratic Contextmaxxing Competition](https://subq.ai/contextmax) · entries close **Tuesday 2026-12-15, 11:59pm PT** · Savant free window ends **2026-12-13**.
 **Likely prize fit:** Best Coding Application; Grand Prize if the whole-repo evidence is strong enough.
 
@@ -175,68 +180,178 @@ A small artifact format matters. The whole-repo serialization should be reproduc
 - raw usage evidence is preserved: model id, input token count, cached tokens, latency, structured output, and validation result;
 - successful API calls, raw responses, usage logs, and demo footage are captured before the free window ends on Dec 13, even if polish continues until Dec 15.
 
-## Measured results (2026-12-10)
+## Measured results
 
-Run `2026-12-10c` is the frozen gate run. Corpus: pinned `hono@717dc17cb80bff270ddc557614fe3c3e1b916a1f`,
-two true positives and four controls. Every candidate passes Hono's own suite
-and merges textually; the true positives break an invariant owned by an
-untouched file (`src/request.ts` / `src/utils/cookie.ts` for cm-01, the JWT
-middleware contract for cm-02).
+The plan's §7.7 gate passed on run `2026-12-10c` under prompt P2: two true
+positives 3/3 with valid citations and reproduced challenges, every baseline
+0/3, 12/12 control repeats land. The measurement program did not stop there:
+it replayed two real Hono regressions, found the adapter-parity class every P3
+arm missed, revised the prompt to P4, and re-measured every corpus under the
+shipped prompt. Tables below are the P4 runs; P2/P3 runs stay frozen and
+linked.
 
-| case                        | expect | git-only | repo suite | bounded retrieval | Savant, verdict only | Savant, validated |
-| --------------------------- | ------ | -------- | ---------- | ----------------- | -------------------- | ----------------- |
-| cm-01 literal `+` rewritten | block  | 0/1      | 0/1        | 1/3               | 3/3                  | **3/3**           |
-| cm-02 JWT at the exp second | block  | 0/1      | 0/1        | 0/3               | 3/3                  | **3/3**           |
-| cm-90 comment-only          | land   | 0/1      | 0/1        | 0/3               | 0/3                  | 0/3               |
-| cm-91 local rename          | land   | 0/1      | 0/1        | 0/3               | 0/3                  | 0/3               |
-| cm-92 test-only             | land   | 0/1      | 0/1        | 0/3               | 0/3                  | 0/3               |
-| cm-93 error-message text    | land   | 0/1      | 0/1        | 0/3               | 0/3                  | 0/3               |
+### The P3→P4 control: what actually moved the parity case
 
-Outcome against the plan's gate:
+Runs `2026-12-10f` (P3) and `2026-12-10j` (P4) review the adapter-parity
+corpus. The product-retrieval reviews retrieve the same subset to the byte —
+identical snapshot hash (`promptSha256`), and the prompt-token delta between the
+runs is precisely the ~160 tokens of the added rule. P3: 0/3 blocks. P4: 2/3,
+every block with a tree-valid citation and a reproduced challenge. One added
+rule did it: when a diff changes one of several implementations of one contract
+(adapters, drivers, serializers, runtime variants), untouched siblings are in
+scope even when no import edge connects them. So the honest claim is not "small
+context cannot see this" — after the rule, a 20k-token review catches it. The
+claim is that merge correctness needs the right risk rules _and_ more than one
+evidence path, with an executed challenge as the only authority.
 
-1. two true positives caught with valid citations — **yes**, 3/3 each, every
-   repeat `citationValid: true`;
-2. both missed by git-only, the repo suite and bounded retrieval — **yes**
-   (0 detections in each arm at the ≥2/3 threshold);
-3. at least one finding reproduced — **yes**, six of six TP repeats replayed
-   (exit 0 on trunk, non-zero on the merged tree);
-4. zero false blocks on four controls — **yes**, 12/12 control repeats land;
-5. a showable demo — **yes**, 27 s vertical capture
-   ([`eval_results/contextmax/demo/contextmax-demo-vertical.mp4`](../eval_results/contextmax/demo/contextmax-demo-vertical.mp4))
-   of the recorded terminal spine: live corpus validation with both challenge
-   replays, the arm table, and one review ending in `decision: trunk refuses`
-   (`scripts/contextmax-demo-session.sh`, rebuilt via asciinema + agg).
+**And the whole-tree reviewer missed this one.** Under P4 the whole-repo arm
+lands cm-12 0/3 — six 1M-token reviews across P3 and P4, none blocking — while
+quoting the sibling's exact lines and ruling the divergence "a cross-adapter
+compatibility note, not a reproducible break". The same arm then blocked the
+correct sync control 2/3 on a reproduced behavior-delta challenge (1/3 under
+P3): with the same prompt it got the true positive and the control both wrong.
+The bounded review, with the same P4 rules, did the opposite — blocked the
+break 2/3 with reproduced challenges and landed the control 0/3. P4's two
+additions pull opposite ways on this class: the parallel-implementations rule
+surfaces the sibling, and the harm-not-delta sentence licenses calling the
+divergence harmless; the two views resolved that tension differently. So on
+this corpus the whole-tree pass was **not** the recall backstop: attention
+moves in the other direction as context grows. What the whole-tree artifact
+still supplies is the canonical hashable request, the evidence trail behind
+every citation, and recall where retrieval drops the invariant file entirely
+(the authored cm-02 subset omits the JWT module; the whole-tree arm catches
+that case 2/3). The product runs both readers; the tables report each,
+including the arm that lost.
 
-The verdict-only ablation (`whole-repo-no-challenge`) also detected both true
-positives 3/3 and blocked no control, so on this corpus the challenge step adds
-no discrimination. Its value is authority: the product path never stops trunk
-on prose, only on a finding whose script exits 0 on trunk and non-zero on the
-merged tree. That is the property the entry claims, and the six reproduced
-replays are the evidence.
+### Authored corpus (run `2026-12-10k-authored-p4`)
 
-Whole-repo review sizes: 519 files, about 1.04M estimated tokens per merged
-tree; prompt 1.09M tokens including intent/diff/claim-map/gate evidence.
-Median cold latency ~115 s; cached warm repeats 10–90 s. The Savant arm consumed
-19.6M tokens across 18 reviews in the free window.
+| arm                                  | cm-01 literal `+` | cm-02 JWT at exp | four controls | detected | false blocks |
+| ------------------------------------ | ----------------- | ---------------- | ------------- | -------- | ------------ |
+| product retrieval (lexical fallback) | 1/3               | 0/3              | 0/12          | 0/2      | 0            |
+| caller-aware retrieval               | 3/3               | 2/3              | 0/12          | 2/2      | 0            |
+| whole-repo Savant (validated)        | 3/3               | 2/3              | 0/12          | 2/2      | 0            |
 
-Disclosures carried from the run's `params.json`: no SIE embedding key was
-provisioned, so the bounded arm runs the product's lexical fallback branch
-exactly as production does without SIE; the corpus has two true positives
-against a six-true-positive ambition, because candidates Hono's suite already
-pins were eliminated; prompts were frozen per run and every completed repeat is
-reported, including failed challenges (run b's cm-01 1/3 and pilot results are
-kept and linked).
+git-only has nothing to see (0/1 per case, run c); Hono's own suite passes all
+six candidates by construction, so it cannot separate them. Whole-repo: 519
+files, ~1.09M prompt tokens per repeat, five of six true-positive repeats
+reproduced.
 
-Evidence: [`eval_results/contextmax/runs/2026-12-10c/`](../eval_results/contextmax/runs/2026-12-10c/).
+### Historical replay: SSE guard removal (run `2026-12-10m-sse-p4`)
 
-## Open questions
+A real Hono regression (guard dropped in `aeba9ece`, fixed upstream in
+`79f23af6`). Product retrieval 3/3 with reproduced challenges; whole-repo 2/3;
+control `cm-11` 0/3 in both arms; zero false blocks in both arms.
 
-1. Can the whole Hono tree, patches, and evidence fit comfortably below the 4M-token request ceiling with margin for structured output?
-2. Which repository serializer preserves enough path/line fidelity without wasting tokens?
-3. Does Savant produce citations precise enough for deterministic validation, or does the output need a second localization pass?
-4. Does whole-repo review catch real cases that the deterministic gate misses, or is its first value better challenge generation?
-5. What is the cost/latency envelope at 1M, 2M, and 4M input tokens, and which merge risks justify it?
+### Historical replay: adapter parity (runs f → j)
+
+`0d86899d` (PR #5424) changed the AWS Lambda response adapter; the Lambda@Edge
+adapter, same content-type contract, no import edge in either direction, was
+synced only the next day (`de310ac0`, PR #5426). P4: product retrieval 2/3
+(reproduced), caller-aware 0/3 — its import expansion cannot reach the sibling
+— and the caller-aware arm blocks the correct sync control 2/3. The verdict-only
+ablation falls to 1/3 on the true positive while also blocking the control (row
+detail in the run's `table.md`); it fails precision and stays an ablation. P3
+had blocked this break 0/3 in every arm; on the byte-identical snapshot, the P4
+system-prompt delta alone moved the product arm to 2/3 with zero control blocks.
+The whole-repo arm missed the parity break under both prompts (P3 and P4, 0/3
+each, six reviews), reasoning that the divergence was a compatibility note, and
+under P4 it also blocked the correct sync control 2/3 — reported here as
+measured, not tuned away. Product retrieval is the only arm that passed both
+axes on this class.
+
+### Economics
+
+| arm                    | prompt tokens / call         | median latency                      | reviews                             |
+| ---------------------- | ---------------------------- | ----------------------------------- | ----------------------------------- |
+| whole-repo             | ~1.09M authored / ~0.90M SSE | 72 s authored / 61 s SSE (13–232 s) | 24 calls (~1.09M × 18 + ~0.90M × 6) |
+| product retrieval      | ~21k                         | 10.6 s authored / 50 s SSE          |                                     |
+| caller-aware retrieval | ~21k                         | 9.7 s                               |                                     |
+
+Warm repeats on an unchanged tree reuse the API's prompt cache (10–90 s). A
+whole-repo review is a batch control-plane operation, weighed against the cost
+of a false land.
+
+### Authority, not discrimination (run c, P2)
+
+Under P2 the verdict-only ablation caught both authored true positives 3/3 and
+blocked no control — on that corpus the challenge step added no
+discrimination. Its value is authority: the product path never stops trunk on
+prose, only on a finding whose script exits 0 on trunk and non-zero on the
+merged tree; every block-eligible finding in every shipped run carries a
+reproduced challenge, and repeats that guessed at unread text were rejected by
+deterministic citation validation before any decision (run b repeat 2 produced
+corrupted citation paths and was discarded as evidence by the validator, not a
+human). The 27 s vertical demo
+([`eval_results/contextmax/demo/contextmax-demo-vertical.mp4`](../eval_results/contextmax/demo/contextmax-demo-vertical.mp4))
+is the recorded spine: live corpus validation with declared replays, the
+measured arm table, and one review ending `decision: trunk refuses` (spine
+`scripts/contextmax-demo-session.sh`; `RUN=` selects the frozen run).
+
+### The precision boundary
+
+The challenge gate validates behavior deltas, not harm. The parity control is
+the real upstream sync `de310ac0`; its delta is real (xml-dtd and json-seq
+reclassify text → binary) but the decoded payload is identical, and the
+maintainers shipped it. The caller-aware arm converts that delta into
+reproduced false blocks; the product's lexical selector, which never sees the
+sibling, records zero false blocks across every run. That is why the default is
+advisory and `enforce-validated` is opted into per deployment.
+
+### Disclosures
+
+No SIE embedding key was provisioned, so every bounded arm runs the product's
+lexical fallback exactly as production does without SIE. The authored corpus
+has two true positives against a six-true-positive ambition; candidates Hono's
+suite already pins were eliminated. The repository-suite baseline was measured
+on the authored corpus only — the history corpora pin a September 2026 tree
+whose bun version is not installed here, and the introducing commits passed
+Hono CI upstream. Prompts were frozen per run (P1 pilot → P4 shipped); runs h/i
+were planned P3 prompt-version controls, superseded by P4 before execution, and
+are kept with zero rows. Every completed repeat is reported, including failed
+challenges (run b's cm-01 1/3 and the pilot are kept and linked). Run f's
+operator error — two concurrent `--resume` processes on one control case — is
+disclosed in its `params.json` with all five completions preserved.
+
+Evidence: [`2026-12-10k-authored-p4`](../eval_results/contextmax/runs/2026-12-10k-authored-p4/),
+[`2026-12-10m-sse-p4`](../eval_results/contextmax/runs/2026-12-10m-sse-p4/),
+[`2026-12-10j-parity-p4`](../eval_results/contextmax/runs/2026-12-10j-parity-p4/);
+gate run [`2026-12-10c`](../eval_results/contextmax/runs/2026-12-10c/); history
+[`2026-12-10d-history`](../eval_results/contextmax/runs/2026-12-10d-history/),
+[`2026-12-10f-lambda`](../eval_results/contextmax/runs/2026-12-10f-lambda/).
+
+## Open questions, now answered by measurement
+
+1. **Does a 1M-token Hono tree fit with output margin?** Yes. The merged tree is
+   519 files / ~1.04M estimated tokens; the full request (tree plus intent,
+   diff, claim map, gate evidence) is ~1.09M tokens, under a quarter of the 4M
+   ceiling, with structured output in the remainder.
+2. **Does the serializer preserve enough fidelity for citations?** Yes. The
+   deterministic one-block-per-file serializer (`server/whole-repo.ts`) lets the
+   validator check every quote character for character; invalid quotes are
+   rejected before any block decision (run b repeat 2 produced corrupted
+   citation paths and was discarded as evidence by the validator, not by a
+   human).
+3. **Are citations precise enough for deterministic validation?** Mostly, and
+   the failures are visible. Every block-eligible finding in the gate run
+   carried a tree-valid citation and a reproduced challenge; repeats that
+   guessed at unread text were downgraded.
+4. **Does whole-repo review catch what the local gates miss?** Yes on authored
+   cases and on the SSE guard removal; the adapter-parity case is measured and
+   reported case by case in the results section below, including the prompt
+   revision it motivated.
+5. **What is the cost envelope near 1M tokens?** Cold reviews 100–280 s, warm
+   cached repeats 10–90 s; a whole-tree repeat consumes ~1.09M input tokens and
+   ~1k output tokens; the six-case authored corpus costs ~19.6M tokens per
+   three-repeat arm.
 
 ## Decision rule
 
 Pursue this only if the first measured comparison shows a real retrieval or deterministic-gate miss that whole-repo Savant catches and validates. If it merely repeats what the current gates already catch, the honest result is a negative result — useful for Tributary, but not a contest entry.
+
+**Outcome.** The gate passed on run `2026-12-10c`: two true positives caught 3/3
+with valid citations and reproduced challenges, zero control blocks, and every
+baseline below the detection threshold. The measurement program did not stop
+there: it replayed two real Hono regressions, found the adapter-parity case that
+every P3 arm missed, and revised the prompt (P4) in response, disclosed the way
+P3 was. The results section below reports each run and each arm, including the
+cases the product loses.

@@ -1,0 +1,45 @@
+{
+	"run": "2026-12-10g-symbol-history",
+	"note": "Amendment run: the caller-aware retrieval arm (added in 2026-12-10e-symbol) measured on the historical-replay corpus of 2026-12-10d-history. It uses the same corpus, prompt revision and protocol as run d; it is a separate run so run d's aggregates stay frozen as launched.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-sse-base",
+		"casesPath": "eval/contextmax/cases-history.yaml",
+		"commit": "d7964503c956ae4af78597b7b11a05f9e5e73d2d",
+		"cases": 2
+	},
+	"arms": {
+		"retrieval-symbol-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm retrieval-symbol-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history.yaml --repo /tmp/hono-sse-base --out eval_results/contextmax/runs/2026-12-10g-symbol-history"
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"promptRevision": {
+		"version": "P3",
+		"appliesTo": ["retrieval-symbol-context"]
+	},
+	"disclosures": [
+		"This run exists because run d's retrieval-small-context arm was registered but its launch was interrupted before it started; run d is completed separately under its own registration. This run measures the newer caller-aware variant on the same historical corpus.",
+		"The true-positive candidate is the parent of real merged commit aeba9ece; the edits reproduce that commit exactly. The ground-truth invariant is the regression test added by Hono's later fix 79f23af6.",
+		"The control cm-11 applies only the id-predicate hunk of real commit 44f88432 to the same base tree.",
+		"No repeat is discarded; every completed repeat is present, including errors if any."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high",
+		"maxTokens": 32768
+	}
+}

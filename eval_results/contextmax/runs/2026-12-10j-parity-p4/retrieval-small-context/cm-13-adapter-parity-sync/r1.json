@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19903,
+      "cachedPromptTokens": 0,
+      "completionTokens": 2656,
+      "reasoningTokens": 2548,
+      "totalTokens": 22559
+    },
+    "latencyMs": 48432,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "treeFiles": 8,
+    "treeTokens": 18214,
+    "promptSha256": "a7ac3dbcea51cd20113bab41daec1661cb73f3e7927a3a71b7343bf97ed64fde",
+    "retrievalSeeds": [
+      ".github/workflows/no-response.yml",
+      "src/helper/accepts/accepts.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "src/adapter/bun/websocket.ts",
+      "src/client/types.ts",
+      "src/helper/css/common.ts",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/accept.ts",
+      "src/utils/headers.ts",
+      "src/helper/websocket/index.ts",
+      "src/adapter/bun/server.ts",
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "I could not verify the changed behavior: neither changed adapter file is present in the serialized tree, and no caller of the changed binary-content-type helpers appears in the provided files. Without being able to read the merged implementations, I cannot confirm whether the lambda-edge regex replacement preserves prior classifications for inputs such as application/jsonfoo or application/xmlfoo, and I have no exact tree text to cite for a concrete break.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19903,
+      "completionTokens": 2656,
+      "totalTokens": 22559,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 2548
+    },
+    "latencyMs": 48432,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi18six_fjyzwi",
+    "finishReason": "stop",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "rawContent": "{\n  \"verdict\": \"uncertain\",\n  \"summary\": \"I could not verify the changed behavior: neither changed adapter file is present in the serialized tree, and no caller of the changed binary-content-type helpers appears in the provided files. Without being able to read the merged implementations, I cannot confirm whether the lambda-edge regex replacement preserves prior classifications for inputs such as application/jsonfoo or application/xmlfoo, and I have no exact tree text to cite for a concrete break.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

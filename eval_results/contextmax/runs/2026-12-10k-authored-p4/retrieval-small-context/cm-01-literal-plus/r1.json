@@ -1,0 +1,79 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 16613,
+      "cachedPromptTokens": 0,
+      "completionTokens": 2986,
+      "reasoningTokens": 2899,
+      "totalTokens": 19599
+    },
+    "latencyMs": 16827,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "7e7677757172769feee62d9423b409fbf64578b0f98569ed7306e64a75bc39a3",
+    "treeFiles": 11,
+    "treeTokens": 13686,
+    "promptSha256": "0ec90db3c7226f494fca550b524f2b487d5e2215ae8588a94545048be1ee4434",
+    "retrievalSeeds": [
+      "pnpm-workspace.yaml",
+      "src/jsx/hooks/string.test.tsx",
+      "src/utils/url.ts",
+      "adapters/cloudflare-workers/src/serve-static.ts",
+      "adapters/deno/src/deno.d.ts",
+      "src/adapter/cloudflare-workers/serve-static.ts",
+      "src/adapter/cloudflare-workers/utils.ts"
+    ],
+    "retrievalExpanded": [
+      "src/jsx/index.ts",
+      "adapters/cloudflare-workers/src/utils.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only in-tree caller, `_decodeURI` in src/utils/url.ts, already replaces '+' with space before calling `tryDecodeURIComponent`, so query parsing behavior is unchanged. The exported helper now maps '+' to space only when the input contains no '%', which is a public-API compatibility note rather than a reproducible in-tree break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 16613,
+      "completionTokens": 2986,
+      "totalTokens": 19599,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 2899
+    },
+    "latencyMs": 16827,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi193zw_q3pcst",
+    "finishReason": "stop",
+    "treeSha256": "7e7677757172769feee62d9423b409fbf64578b0f98569ed7306e64a75bc39a3",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The only in-tree caller, `_decodeURI` in src/utils/url.ts, already replaces '+' with space before calling `tryDecodeURIComponent`, so query parsing behavior is unchanged. The exported helper now maps '+' to space only when the input contains no '%', which is a public-API compatibility note rather than a reproducible in-tree break.\",\"findings\":[]}"
+  },
+  "replays": []
+}

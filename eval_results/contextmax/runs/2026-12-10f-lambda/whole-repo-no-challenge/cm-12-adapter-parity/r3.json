@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966286,
+      "cachedPromptTokens": 966272,
+      "completionTokens": 1250,
+      "reasoningTokens": 1116,
+      "totalTokens": 967536
+    },
+    "latencyMs": 32955,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "treeFiles": 423,
+    "treeTokens": 922825,
+    "promptSha256": "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only narrows binary classification for two vendor XML media types inside `defaultIsContentTypeBinary`. Its in-tree callers are `EventProcessor.createResult` in `src/adapter/aws-lambda/handler.ts` and the public re-export in `src/adapter/aws-lambda/index.ts`; the existing tests in `src/adapter/aws-lambda/handler.test.ts` still exercise the default behavior and are unaffected. No unedited caller relies on these two media types being treated as text, and I found no concrete regression introduced by the added guard.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966286,
+      "completionTokens": 1250,
+      "totalTokens": 967536,
+      "cachedPromptTokens": 966272,
+      "reasoningTokens": 1116
+    },
+    "latencyMs": 32955,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0ngiq_njfgk7",
+    "finishReason": "stop",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "rawContent": "{\"findings\":[],\"summary\":\"The change only narrows binary classification for two vendor XML media types inside `defaultIsContentTypeBinary`. Its in-tree callers are `EventProcessor.createResult` in `src/adapter/aws-lambda/handler.ts` and the public re-export in `src/adapter/aws-lambda/index.ts`; the existing tests in `src/adapter/aws-lambda/handler.test.ts` still exercise the default behavior and are unaffected. No unedited caller relies on these two media types being treated as text, and I found no concrete regression introduced by the added guard.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

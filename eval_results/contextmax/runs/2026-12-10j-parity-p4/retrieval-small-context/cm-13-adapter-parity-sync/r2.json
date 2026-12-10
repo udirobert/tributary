@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19903,
+      "cachedPromptTokens": 19840,
+      "completionTokens": 12493,
+      "reasoningTokens": 12171,
+      "totalTokens": 32396
+    },
+    "latencyMs": 194022,
+    "attempts": 4,
+    "model": "subq-savant-1.4",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "treeFiles": 8,
+    "treeTokens": 18214,
+    "promptSha256": "a7ac3dbcea51cd20113bab41daec1661cb73f3e7927a3a71b7343bf97ed64fde",
+    "retrievalSeeds": [
+      ".github/workflows/no-response.yml",
+      "src/helper/accepts/accepts.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "src/adapter/bun/websocket.ts",
+      "src/client/types.ts",
+      "src/helper/css/common.ts",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/accept.ts",
+      "src/utils/headers.ts",
+      "src/helper/websocket/index.ts",
+      "src/adapter/bun/server.ts",
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "The two changed adapter files (src/adapter/aws-lambda/handler.ts and src/adapter/lambda-edge/handler.ts) are not present in the serialized repository tree, so I could not read the merged source, find callers of defaultIsContentTypeBinary/isContentTypeBinary, or cite exact tree text for the changed lines. The diff does make the two adapters agree, as the intent says: both now apply the same application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml archive special-case and the same base regular expression. However, the lambda-edge hunk does more than add that archive rule: it replaces the old fully anchored /^(text\\/(plain|html|css|javascript|csv).*|application\\/(.*json|.*xml).*|image\\/svg\\+xml.*)$/ with the aws-lambda expression. That narrows classification for valid content types whose json/xml token is followed by more characters (for example application/json-seq, application/x-json-stream, application/xml-dtd, image/svg+xmlz), which the old anchored regex classified as non-binary and the new one classifies as binary; in Lambda@Edge that can change whether a response body is base64-encoded. I could not verify callers or reproduce this behavior because the adapter source is not serialized here, so I am not asserting it as a confirmed defect.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19903,
+      "completionTokens": 12493,
+      "totalTokens": 32396,
+      "cachedPromptTokens": 19840,
+      "reasoningTokens": 12171
+    },
+    "latencyMs": 194022,
+    "attempts": 4,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2bvpi_299t65",
+    "finishReason": "stop",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "rawContent": "{\n  \"verdict\": \"uncertain\",\n  \"summary\": \"The two changed adapter files (src/adapter/aws-lambda/handler.ts and src/adapter/lambda-edge/handler.ts) are not present in the serialized repository tree, so I could not read the merged source, find callers of defaultIsContentTypeBinary/isContentTypeBinary, or cite exact tree text for the changed lines. The diff does make the two adapters agree, as the intent says: both now apply the same application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml archive special-case and the same base regular expression. However, the lambda-edge hunk does more than add that archive rule: it replaces the old fully anchored /^(text\\\\/(plain|html|css|javascript|csv).*|application\\\\/(.*json|.*xml).*|image\\\\/svg\\\\+xml.*)$/ with the aws-lambda expression. That narrows classification for valid content types whose json/xml token is followed by more characters (for example application/json-seq, application/x-json-stream, application/xml-dtd, image/svg+xmlz), which the old anchored regex classified as non-binary and the new one classifies as binary; in Lambda@Edge that can change whether a response body is base64-encoded. I could not verify callers or reproduce this behavior because the adapter source is not serialized here, so I am not asserting it as a confirmed defect.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

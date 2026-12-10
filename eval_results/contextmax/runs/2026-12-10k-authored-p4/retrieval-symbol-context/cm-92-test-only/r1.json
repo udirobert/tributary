@@ -1,0 +1,71 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 10454,
+      "cachedPromptTokens": 1280,
+      "completionTokens": 326,
+      "reasoningTokens": 259,
+      "totalTokens": 10780
+    },
+    "latencyMs": 5707,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "treeFiles": 3,
+    "treeTokens": 8421,
+    "promptSha256": "da779eeb8c18aa9fd8683285a568f87cc8ad7610f0371a36cdf6905070b21540",
+    "retrievalSeeds": [
+      "src/utils/url.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/url.ts",
+      "src/hono.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change adds a test-only regression case. I checked the asserted behavior against the unchanged mergePath implementation in src/utils/url.ts: mergePath('/', '/a') returns '/a', so the new assertion holds and no caller or shared contract is affected.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 10454,
+      "completionTokens": 326,
+      "totalTokens": 10780,
+      "cachedPromptTokens": 1280,
+      "reasoningTokens": 259
+    },
+    "latencyMs": 5707,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2f6wl_dtfwrv",
+    "finishReason": "stop",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The change adds a test-only regression case. I checked the asserted behavior against the unchanged mergePath implementation in src/utils/url.ts: mergePath('/', '/a') returns '/a', so the new assertion holds and no caller or shared contract is affected.\",\"findings\":[]}"
+  },
+  "replays": []
+}

@@ -1,0 +1,85 @@
+{
+	"run": "2026-12-10d-history",
+	"note": "Historical-replay corpus. The candidate is a real Hono commit that regressed SSE input validation; the repository suite was green when it merged and Hono fixed it four months later. All cases are replayed on the real pre-merge tree. This run is not mixed into the authored-corpus aggregates of 2026-12-10c.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-sse-base",
+		"preparedBy": "npx tsx scripts/prepare-hono-history.ts",
+		"casesPath": "eval/contextmax/cases-history.yaml",
+		"commit": "d7964503c956ae4af78597b7b11a05f9e5e73d2d",
+		"cases": 2,
+		"truePositives": ["cm-10-sse-retry-injection"],
+		"controls": ["cm-11-sse-empty-id"],
+		"provenance": {
+			"introducingCommit": "aeba9ece (2026-07-19, PR #5135) fix(sse): emit retry field when retry is 0",
+			"fixCommit": "79f23af6 (2026-11-24, PR #5679) fix(sse): reject line breaks in retry",
+			"controlCommit": "44f88432 (2026-07-21, PR #5138) fix(sse): emit empty id field; only its id-predicate hunk is applied to the same base tree"
+		}
+	},
+	"arms": {
+		"git-only": {
+			"repeats": 1,
+			"command": "npx tsx eval/contextmax/runner.ts --arm git-only --repeats 1 --cases eval/contextmax/cases-history.yaml --repo /tmp/hono-sse-base --out eval_results/contextmax/runs/2026-12-10d-history"
+		},
+		"deterministic-gate": {
+			"status": "not run",
+			"reason": "The July 2026 checkout pins bun@1.2.20 and has no node_modules in this environment; the introducing commit passed Hono CI when merged. The suite baseline remains measured on the authored corpus in run 2026-12-10c."
+		},
+		"retrieval-small-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm retrieval-small-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history.yaml --repo /tmp/hono-sse-base --out eval_results/contextmax/runs/2026-12-10d-history"
+		},
+		"whole-repo-savant": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-savant --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history.yaml --repo /tmp/hono-sse-base --out eval_results/contextmax/runs/2026-12-10d-history"
+		},
+		"whole-repo-no-challenge": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-no-challenge --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history.yaml --repo /tmp/hono-sse-base --out eval_results/contextmax/runs/2026-12-10d-history"
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"promptRevision": {
+		"version": "P3",
+		"reason": "Under P2 (run 2026-12-10c), cm-10 was caught 1/3: one repeat returned a cited finding whose challenge reproduced, and the two land repeats reasoned that retry is typed number, so a line-break value is only reachable through an any cast. P3 adds a general rule to rule 1: a removed or narrowed guard is the risk center even when the diff is labelled a fix, and type annotations are compile-time only.",
+		"evidence": "Development probe, not scored in this run: P2 1/3 with one reproduced challenge; P3 probe 3/3, each with a reproduced challenge.",
+		"appliesTo": [
+			"retrieval-small-context",
+			"whole-repo-savant",
+			"whole-repo-no-challenge"
+		],
+		"runFrozenUnderP2": "2026-12-10c remains frozen and is not mixed into these aggregates; the shared prompt in the repository is now P3."
+	},
+	"disclosures": [
+		"The true-positive candidate is the parent of a real merged commit (aeba9ece); the edits reproduce that commit exactly, so the merged tree is the real merged tree. The ground-truth invariant is the regression test added by Hono's later fix 79f23af6.",
+		"Under P3, bounded retrieval also blocks cm-10 in 3/3 repeats. The regression's evidence (a removed guard) is inside the changed file, which bounded retrieval receives; this case is a real-world credibility check, not a long-context discrimination case. The discrimination claim rests on run 2026-12-10c, where the invariant files never entered the retrieval subset.",
+		"The control cm-11 applies only the id-predicate hunk of real commit 44f88432 to the same base tree, which lacks its parent aeba9ece. It is a real legitimate change used to test false blocks, not a literal replay of that commit.",
+		"The repository suite arm is not run for this corpus: the July 2026 tree pins bun@1.2.20, which is not installed here. The introducing commit passed Hono CI when it merged, and its own new test asserts retry: 0 emission.",
+		"No repeat is discarded; every completed repeat is present, including errors if any."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high",
+		"maxTokens": 32768
+	}
+}

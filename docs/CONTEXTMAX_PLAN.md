@@ -506,26 +506,26 @@ If 4 fails, fix the prompt/schema or drop the false-blocking case from the produ
 
 Format: 1080×1920, captions burned in, screen capture at 1440p and crop; no mockups.
 
-| Time   | Beat                                                                                                              |
-| ------ | ----------------------------------------------------------------------------------------------------------------- |
-| 0–3s   | Hook: "Git says this merge is clean." Green merge on screen.                                                      |
-| 3–8s   | "Tests pass. The deterministic gate is green."                                                                    |
-| 8–15s  | Retrieval view: ~14k tokens, edited files only, verdict "safe".                                                   |
-| 15–25s | Whole-repo view: ~0.9M tokens on Hono (2.1M+ on the scale run), finding cites the unedited caller at `path:line`. |
-| 25–35s | Challenge runs on the merged tree: fails. Same challenge on trunk: passes.                                        |
-| 35–45s | Trunk refuses to move. The dashboard shows the exact reason.                                                      |
-| 45–52s | Fixed patch; challenge green; trunk moves.                                                                        |
-| 52–60s | Headline table + repo URL + `@subquadratic`.                                                                      |
+| Time   | Beat                                                                                                                   |
+| ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| 0–3s   | Hook: "Git says this merge is clean." Green merge on screen.                                                           |
+| 3–8s   | "Tests pass. The deterministic gate is green."                                                                         |
+| 8–15s  | The arm table as measured: git 0, bounded arms per case, Savant per case, controls untouched. No cherry-picked window. |
+| 15–25s | Whole-repo view: complete tree in one request; the finding cites the unedited sibling at `path:line`.                  |
+| 25–35s | Challenge runs on the merged tree: fails. Same challenge on trunk: passes.                                             |
+| 35–45s | Trunk refuses to move. The dashboard shows the exact reason.                                                           |
+| 45–52s | Fixed patch; challenge green; trunk moves.                                                                             |
+| 52–60s | Headline table + repo URL + `@subquadratic`.                                                                           |
 
 The hero visual is the **confluence view**, not a chat transcript: claims, merge order, findings, citations, challenge state, and the exact moment trunk refuses.
 
 ### 8.2 X post draft
 
-> Git merged it. Tests passed. The whole-repo model refused it.
+> Git merged it. Hono's own tests passed. The merge still broke a contract nobody's tests covered: one Lambda response adapter changed, its sibling — same content-type contract, no import path between them — left disagreeing.
 >
-> We gave SubQ Savant the complete ~0.9M-token tree and a clean diff (2.1M+ on the scale run). It found the unedited caller the diff broke. We turned the finding into a test, the test reproduced the break, and the trunk stayed still.
+> We made SubQ Savant review the tree two ways: once with retrieved context (~20k tokens), once as the whole 1.04M-token repository. The small review found the sibling, cited it exactly, and wrote a test that exits 0 on trunk and non-zero on the merged tree. The whole-tree review called the same divergence a compatibility note. We published both, plus every repeat and every prompt revision.
 >
-> A retrieval-only pass saw ~14k tokens and said safe.
+> The point is not bigger context. It is that a finding only blocks when a machine-checkable challenge reproduces the break — model prose never moves trunk.
 >
 > @subquadratic #BuiltWithSavant #contest
 >

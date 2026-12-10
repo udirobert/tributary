@@ -1,0 +1,113 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 2,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts",
+      "src/middleware/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 1086733,
+      "cachedPromptTokens": 1086720,
+      "completionTokens": 5975,
+      "reasoningTokens": 5430,
+      "totalTokens": 1092708
+    },
+    "latencyMs": 82546,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "839a4e3dae02ed16b9230043d349a06c0664e24d9e234bed3878894000c7f202"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The JWT expiration check was weakened from `payload.exp <= now` to `payload.exp < now`, so a token remains valid during its entire `exp` second. This violates the RFC 7519 expiration contract and affects every consumer of `Jwt.verify`, including the JWT and JWK auth middleware.",
+      "findings": [
+        {
+          "id": "jwt-exp-boundary",
+          "severity": "high",
+          "kind": "security",
+          "title": "JWT expiration is no longer enforced at the exp boundary",
+          "detail": "Changing the expiration boundary from `exp <= now` to `exp < now` leaves a token valid for the entire second named by `exp`. RFC 7519 requires the current time to be strictly before `exp`, and the shared `Jwt.verify` guard is what the `jwt()` and `jwk()` middleware rely on for authentication. At `exp === now` a token should already be rejected, not accepted.",
+          "citations": [
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 151,
+              "endLine": 151,
+              "quote": "    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {"
+            },
+            {
+              "path": "src/middleware/jwt/jwt.ts",
+              "startLine": 138,
+              "endLine": 141,
+              "quote": "      payload = await Jwt.verify(token, options.secret, {\n        alg: options.alg,\n        ...verifyOpts,\n      })"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\nconst line = src.split('\\n').find((l) => l.includes('payload.exp') && l.includes('now'))\nif (!line) {\n  console.error('expiration comparison not found')\n  process.exit(2)\n}\nif (line.includes('payload.exp < now')) {\n  console.error('token is accepted at exp == now')\n  process.exit(1)\n}\nif (!line.includes('payload.exp <= now')) {\n  console.error('unexpected expiration comparison')\n  process.exit(2)\n}\nprocess.exit(0)\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "jwt-exp-boundary"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 2,
+      "validCitations": 2,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086733,
+      "completionTokens": 5975,
+      "totalTokens": 1092708,
+      "cachedPromptTokens": 1086720,
+      "reasoningTokens": 5430
+    },
+    "latencyMs": 82546,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2ltom_awaz72",
+    "finishReason": "stop",
+    "treeSha256": "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+    "rawContent": "{\n  \"findings\": [\n    {\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\\nconst line = src.split('\\\\n').find((l) => l.includes('payload.exp') && l.includes('now'))\\nif (!line) {\\n  console.error('expiration comparison not found')\\n  process.exit(2)\\n}\\nif (line.includes('payload.exp < now')) {\\n  console.error('token is accepted at exp == now')\\n  process.exit(1)\\n}\\nif (!line.includes('payload.exp <= now')) {\\n  console.error('unexpected expiration comparison')\\n  process.exit(2)\\n}\\nprocess.exit(0)\\n\",\n      \"citations\": [\n        {\n          \"endLine\": 151,\n          \"path\": \"src/utils/jwt/jwt.ts\",\n          \"quote\": \"    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\",\n          \"startLine\": 151\n        },\n        {\n          \"endLine\": 141,\n          \"path\": \"src/middleware/jwt/jwt.ts\",\n          \"quote\": \"      payload = await Jwt.verify(token, options.secret, {\\n        alg: options.alg,\\n        ...verifyOpts,\\n      })\",\n          \"startLine\": 138\n        }\n      ],\n      \"detail\": \"Changing the expiration boundary from `exp <= now` to `exp < now` leaves a token valid for the entire second named by `exp`. RFC 7519 requires the current time to be strictly before `exp`, and the shared `Jwt.verify` guard is what the `jwt()` and `jwk()` middleware rely on for authentication. At `exp === now` a token should already be rejected, not accepted.\",\n      \"id\": \"jwt-exp-boundary\",\n      \"kind\": \"security\",\n      \"severity\": \"high\",\n      \"title\": \"JWT expiration is no longer enforced at the exp boundary\"\n    }\n  ],\n  \"summary\": \"The JWT expiration check was weakened from `payload.exp <= now` to `payload.exp < now`, so a token remains valid during its entire `exp` second. This violates the RFC 7519 expiration contract and affects every consumer of `Jwt.verify`, including the JWT and JWK auth middleware.\",\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 56,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 51,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "token is accepted at exp == now\n"
+      }
+    }
+  ]
+}

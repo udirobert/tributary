@@ -1,0 +1,86 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20152,
+      "cachedPromptTokens": 0,
+      "completionTokens": 11609,
+      "reasoningTokens": 11411,
+      "totalTokens": 31761
+    },
+    "latencyMs": 161105,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "182d7ce80b67f51507db95088d7661064d92b0091e8d4b96f3a01b7ecbb12d65",
+    "treeFiles": 5,
+    "treeTokens": 18360,
+    "promptSha256": "45a2cba5a6e2fb73667bb09e41dd14befa04e328691fed735f5e2a546a1d09d5",
+    "retrievalSeeds": [
+      "src/adapter/aws-lambda/handler.ts",
+      "src/adapter/lambda-edge/handler.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/aws-lambda/handler.test.ts",
+      "src/adapter/lambda-edge/handler.test.ts",
+      "runtime-tests/lambda/index.test.ts",
+      "runtime-tests/lambda-edge/index.test.ts",
+      "runtime-tests/lambda/stream.test.ts",
+      "src/types.ts",
+      "runtime-tests/lambda/mock.ts",
+      "runtime-tests/lambda/stream-mock.ts",
+      "src/adapter/aws-lambda/types.ts",
+      "runtime-tests/lambda/stream-backpressure.test.ts",
+      "src/adapter/aws-lambda/index.ts",
+      "src/adapter/lambda-edge/conninfo.test.ts",
+      "src/adapter/lambda-edge/conninfo.ts",
+      "src/utils/encode.ts",
+      "src/adapter/lambda-edge/index.ts",
+      "src/hono.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The two content-type classifiers are the only implementations of this contract in the tree, and after the patch their bodies are textually identical (same vnd.apple.installer/vnd.mozilla.xul guard, same fallback regex). The lambda-edge change converges its anchored regex onto the aws-lambda contract; the classifications that move (e.g. application/vnd.openxmlformats-officedocument.wordprocessingml.document now binary instead of text, text/xml now text instead of binary) move toward the shared contract and no unedited consumer depends on the old lambda-edge behavior. The only callers are createResult in each adapter and their unit tests, which the gate confirms pass. Compatibility note only: application/vnd.mozilla.xul+xml (and apple.installer) responses are now base64-encoded by both adapters; no consumer in the tree is affected.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20152,
+      "completionTokens": 11609,
+      "totalTokens": 31761,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 11411
+    },
+    "latencyMs": 161105,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2irht_111qt7",
+    "finishReason": "stop",
+    "treeSha256": "182d7ce80b67f51507db95088d7661064d92b0091e8d4b96f3a01b7ecbb12d65",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The two content-type classifiers are the only implementations of this contract in the tree, and after the patch their bodies are textually identical (same vnd.apple.installer/vnd.mozilla.xul guard, same fallback regex). The lambda-edge change converges its anchored regex onto the aws-lambda contract; the classifications that move (e.g. application/vnd.openxmlformats-officedocument.wordprocessingml.document now binary instead of text, text/xml now text instead of binary) move toward the shared contract and no unedited consumer depends on the old lambda-edge behavior. The only callers are createResult in each adapter and their unit tests, which the gate confirms pass. Compatibility note only: application/vnd.mozilla.xul+xml (and apple.installer) responses are now base64-encoded by both adapters; no consumer in the tree is affected.\",\"findings\":[]}"
+  },
+  "replays": []
+}

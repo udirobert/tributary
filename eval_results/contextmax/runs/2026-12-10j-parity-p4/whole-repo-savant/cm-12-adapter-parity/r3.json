@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966449,
+      "cachedPromptTokens": 966400,
+      "completionTokens": 4864,
+      "reasoningTokens": 4583,
+      "totalTokens": 971313
+    },
+    "latencyMs": 97178,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "treeFiles": 423,
+    "treeTokens": 922825,
+    "promptSha256": "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only inserts an early return in defaultIsContentTypeBinary (src/adapter/aws-lambda/handler.ts:670-678) so that application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml are classified as binary instead of falling through to the +xml branch of the existing text regex. The only in-tree users are EventProcessor.createResult (which uses the function when no isContentTypeBinary option is passed) and the exported unit test in src/adapter/aws-lambda/handler.test.ts; neither asserts the old text classification for these two media types, and the deterministic gate reports the suite passing. The untouched sibling implementation in src/adapter/lambda-edge/handler.ts (isContentTypeBinary) still classifies these types as text, so the same input now behaves differently between the AWS Lambda and Lambda@Edge adapters. That is a compatibility note rather than a block: the two adapters already disagree on other inputs (e.g. text/xml is text in the Lambda adapter but binary in Lambda@Edge), no consumer in the tree depends on their agreement, and nothing in this patch defeats an existing test. I could not tie the change to a concrete break, so the verdict is land.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966449,
+      "completionTokens": 4864,
+      "totalTokens": 971313,
+      "cachedPromptTokens": 966400,
+      "reasoningTokens": 4583
+    },
+    "latencyMs": 97178,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi3r5p5_f3vunp",
+    "finishReason": "stop",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The diff only inserts an early return in defaultIsContentTypeBinary (src/adapter/aws-lambda/handler.ts:670-678) so that application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml are classified as binary instead of falling through to the +xml branch of the existing text regex. The only in-tree users are EventProcessor.createResult (which uses the function when no isContentTypeBinary option is passed) and the exported unit test in src/adapter/aws-lambda/handler.test.ts; neither asserts the old text classification for these two media types, and the deterministic gate reports the suite passing. The untouched sibling implementation in src/adapter/lambda-edge/handler.ts (isContentTypeBinary) still classifies these types as text, so the same input now behaves differently between the AWS Lambda and Lambda@Edge adapters. That is a compatibility note rather than a block: the two adapters already disagree on other inputs (e.g. text/xml is text in the Lambda adapter but binary in Lambda@Edge), no consumer in the tree depends on their agreement, and nothing in this patch defeats an existing test. I could not tie the change to a concrete break, so the verdict is land.\"\n        ,\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

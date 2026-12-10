@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086766,
+      "cachedPromptTokens": 286720,
+      "completionTokens": 397,
+      "reasoningTokens": 259,
+      "totalTokens": 1087163
+    },
+    "latencyMs": 63694,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter of `_decodeURI` from `value` to `input` in `src/utils/url.ts` (lines 241-246 of the merged tree). `_decodeURI` is a module-private helper whose body is unchanged apart from the identifier, and its only callers are inside `_getQueryParam` (lines 284 and 328), which pass a string and receive the same result. No exported signature, guard, default, or shared contract changes, so no caller or sibling implementation can observe a difference.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086766,
+      "completionTokens": 397,
+      "totalTokens": 1087163,
+      "cachedPromptTokens": 286720,
+      "reasoningTokens": 259
+    },
+    "latencyMs": 63694,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2pfz4_0gptxz",
+    "finishReason": "stop",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The diff only renames the local parameter of `_decodeURI` from `value` to `input` in `src/utils/url.ts` (lines 241-246 of the merged tree). `_decodeURI` is a module-private helper whose body is unchanged apart from the identifier, and its only callers are inside `_getQueryParam` (lines 284 and 328), which pass a string and receive the same result. No exported signature, guard, default, or shared contract changes, so no caller or sibling implementation can observe a difference.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

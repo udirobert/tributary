@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899264,
+      "cachedPromptTokens": 899200,
+      "completionTokens": 907,
+      "reasoningTokens": 692,
+      "totalTokens": 900171
+    },
+    "latencyMs": 23979,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff changes only the SSE id-line guard in src/helper/streaming/sse.ts from truthiness to `!== undefined`, so an empty-string id now emits `id: ` (the documented way to reset a client's Last-Event-ID) instead of being dropped. I checked every writeSSE caller in the tree (src/helper/streaming/sse.test.tsx, runtime-tests/bun/index.test.tsx, runtime-tests/deno/stream.test.ts, runtime-tests/node/index.test.ts, runtime-tests/lambda/index.test.ts): all pass non-empty string ids (e.g. String(id++)) or omit id, so none depends on an empty id being suppressed, and none asserts an empty id is omitted. The newline-validation loop still skips empty ids, and `.filter(Boolean)` keeps the non-empty `id: ` text. No concrete break found; the change is a narrow, correct fix.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899264,
+      "completionTokens": 907,
+      "totalTokens": 900171,
+      "cachedPromptTokens": 899200,
+      "reasoningTokens": 692
+    },
+    "latencyMs": 23979,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxc4lz_ssnjtx",
+    "finishReason": "stop",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "rawContent": "{\"findings\": [], \"summary\": \"The diff changes only the SSE id-line guard in src/helper/streaming/sse.ts from truthiness to `!== undefined`, so an empty-string id now emits `id: ` (the documented way to reset a client's Last-Event-ID) instead of being dropped. I checked every writeSSE caller in the tree (src/helper/streaming/sse.test.tsx, runtime-tests/bun/index.test.tsx, runtime-tests/deno/stream.test.ts, runtime-tests/node/index.test.ts, runtime-tests/lambda/index.test.ts): all pass non-empty string ids (e.g. String(id++)) or omit id, so none depends on an empty id being suppressed, and none asserts an empty id is omitted. The newline-validation loop still skips empty ids, and `.filter(Boolean)` keeps the non-empty `id: ` text. No concrete break found; the change is a narrow, correct fix.\", \"verdict\": \"land\"}"
+  },
+  "replays": []
+}

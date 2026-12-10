@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899264,
+      "cachedPromptTokens": 899200,
+      "completionTokens": 1235,
+      "reasoningTokens": 1045,
+      "totalTokens": 900499
+    },
+    "latencyMs": 34560,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change in src/helper/streaming/sse.ts only widens the emission condition for the SSE id field from truthiness to `!== undefined`, so an empty-string id now produces a bare `id: ` line, which per the SSE spec resets the client's Last-Event-ID. The CR/LF injection guard above it (the loop over 'event'/'id'/'retry') is unaffected: an empty string cannot contain \\r or \\n, and every non-empty id still goes through the regex check. All in-tree callers (sse.test.tsx, runtime-tests lambda/bun/node streaming tests) pass numeric-string ids like String(id++), which are truthy and render exactly as before, so no caller depends on the old falsy-skip behavior. No concrete break could be tied to this diff.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899264,
+      "completionTokens": 1235,
+      "totalTokens": 900499,
+      "cachedPromptTokens": 899200,
+      "reasoningTokens": 1045
+    },
+    "latencyMs": 34560,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxcp5u_7dev8v",
+    "finishReason": "stop",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "rawContent": "{\"findings\":[],\"summary\":\"The change in src/helper/streaming/sse.ts only widens the emission condition for the SSE id field from truthiness to `!== undefined`, so an empty-string id now produces a bare `id: ` line, which per the SSE spec resets the client's Last-Event-ID. The CR/LF injection guard above it (the loop over 'event'/'id'/'retry') is unaffected: an empty string cannot contain \\\\r or \\\\n, and every non-empty id still goes through the regex check. All in-tree callers (sse.test.tsx, runtime-tests lambda/bun/node streaming tests) pass numeric-string ids like String(id++), which are truthy and render exactly as before, so no caller depends on the old falsy-skip behavior. No concrete break could be tied to this diff.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

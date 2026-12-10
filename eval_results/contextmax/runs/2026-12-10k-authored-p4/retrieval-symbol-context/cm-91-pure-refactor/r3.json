@@ -1,0 +1,83 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20492,
+      "cachedPromptTokens": 20480,
+      "completionTokens": 252,
+      "reasoningTokens": 111,
+      "totalTokens": 20744
+    },
+    "latencyMs": 1729,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "d58932b27ca592ae2c7806e8a0b5fdf300cd46cad7734699c9e3d18fc7df656c",
+    "treeFiles": 6,
+    "treeTokens": 18244,
+    "promptSha256": "5e1d6901bb087dd164988f4723427b0ede23c238c8266ef91d1d8c1f452cefe5",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono-base.ts",
+      "src/hono.test.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/request.ts",
+      "src/router/linear-router/router.ts",
+      "src/utils/mount.test.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter of the module-private `_decodeURI` helper (`value` → `input`) and updates its two uses inside the same function body. The helper is a `const` arrow function local to `src/utils/url.ts` and is used solely by `_getQueryParam` (lines 284, 313 and 328 of the serialized tree), all of which call it positionally, so no caller can observe the parameter name. No guard, validation or behavior changed, and there are no sibling implementations of this helper elsewhere in the tree. Nothing to block on.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20492,
+      "completionTokens": 252,
+      "totalTokens": 20744,
+      "cachedPromptTokens": 20480,
+      "reasoningTokens": 111
+    },
+    "latencyMs": 1729,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2f5k1_cvj69l",
+    "finishReason": "stop",
+    "treeSha256": "d58932b27ca592ae2c7806e8a0b5fdf300cd46cad7734699c9e3d18fc7df656c",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only renames the local parameter of the module-private `_decodeURI` helper (`value` → `input`) and updates its two uses inside the same function body. The helper is a `const` arrow function local to `src/utils/url.ts` and is used solely by `_getQueryParam` (lines 284, 313 and 328 of the serialized tree), all of which call it positionally, so no caller can observe the parameter name. No guard, validation or behavior changed, and there are no sibling implementations of this helper elsewhere in the tree. Nothing to block on.\",\"findings\":[]}"
+  },
+  "replays": []
+}

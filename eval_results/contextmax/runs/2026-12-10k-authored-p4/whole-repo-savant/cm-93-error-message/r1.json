@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086709,
+      "cachedPromptTokens": 0,
+      "completionTokens": 1021,
+      "reasoningTokens": 810,
+      "totalTokens": 1087730
+    },
+    "latencyMs": 97003,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only widens the thrown Error message in `_serialize` from 'Invalid cookie name' to 'Invalid cookie name: <name>'. The only consumers of that message in the tree are the assertions in `src/utils/cookie.test.ts` ('Should throw Error for invalid cookie name'), which use `toThrowError('Invalid cookie name')` -- substring matching -- so they still pass. Every caller of `_serialize` (serialize, serializeSigned, helper/cookie index, adapters) only propagates or lets the error escape to the app error handler; none parses the message. The included name can contain CR/LF (that is exactly why it is invalid), but it is only interpolated into an Error message, not into a header or response, and the pattern matches existing repo messages such as `mount(): Duplicate path parameter ...` and `Invalid rule: ...`. No unedited caller or sibling implementation is affected.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086709,
+      "completionTokens": 1021,
+      "totalTokens": 1087730,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 810
+    },
+    "latencyMs": 97003,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2rpzq_e8tmai",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\"findings\":[],\"summary\":\"The change only widens the thrown Error message in `_serialize` from 'Invalid cookie name' to 'Invalid cookie name: <name>'. The only consumers of that message in the tree are the assertions in `src/utils/cookie.test.ts` ('Should throw Error for invalid cookie name'), which use `toThrowError('Invalid cookie name')` -- substring matching -- so they still pass. Every caller of `_serialize` (serialize, serializeSigned, helper/cookie index, adapters) only propagates or lets the error escape to the app error handler; none parses the message. The included name can contain CR/LF (that is exactly why it is invalid), but it is only interpolated into an Error message, not into a header or response, and the pattern matches existing repo messages such as `mount(): Duplicate path parameter ...` and `Invalid rule: ...`. No unedited caller or sibling implementation is affected.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

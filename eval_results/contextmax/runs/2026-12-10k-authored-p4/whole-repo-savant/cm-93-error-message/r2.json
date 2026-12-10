@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086709,
+      "cachedPromptTokens": 237568,
+      "completionTokens": 1532,
+      "reasoningTokens": 1335,
+      "totalTokens": 1088241
+    },
+    "latencyMs": 86648,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "treeFiles": 519,
+    "treeTokens": 1038150,
+    "promptSha256": "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only change is the error message in `_serialize` in `src/utils/cookie.ts`: `Invalid cookie name` becomes `Invalid cookie name: ${name}`. The only consumers of that message in the tree are the assertions in `src/utils/cookie.test.ts` (`toThrowError('Invalid cookie name')`), which match by substring, so they still hold; the deterministic gate reports the suite passes. No caller branches on the exact message. One non-blocking observation: an invalid name can contain CR/LF or other control characters (that is exactly why it is rejected), so the raw name is now interpolated into the error text; this is only a log-hygiene concern for anything that prints `err.message`, not a reproducible break, since Hono's default error handler returns `Internal Server Error` rather than the message.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086709,
+      "completionTokens": 1532,
+      "totalTokens": 1088241,
+      "cachedPromptTokens": 237568,
+      "reasoningTokens": 1335
+    },
+    "latencyMs": 86648,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2s0y5_ftvktf",
+    "finishReason": "stop",
+    "treeSha256": "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The only change is the error message in `_serialize` in `src/utils/cookie.ts`: `Invalid cookie name` becomes `Invalid cookie name: ${name}`. The only consumers of that message in the tree are the assertions in `src/utils/cookie.test.ts` (`toThrowError('Invalid cookie name')`), which match by substring, so they still hold; the deterministic gate reports the suite passes. No caller branches on the exact message. One non-blocking observation: an invalid name can contain CR/LF or other control characters (that is exactly why it is rejected), so the raw name is now interpolated into the error text; this is only a log-hygiene concern for anything that prints `err.message`, not a reproducible break, since Hono's default error handler returns `Internal Server Error` rather than the message.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

@@ -1,0 +1,127 @@
+{
+  "row": {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 20768,
+      "cachedPromptTokens": 1024,
+      "completionTokens": 10938,
+      "reasoningTokens": 10359,
+      "totalTokens": 31706
+    },
+    "latencyMs": 60849,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "0a429da2e8e038b7e2843c79894ad160f26370bfc4b884bcc28155d523f83ec6",
+    "treeFiles": 10,
+    "treeTokens": 18316,
+    "promptSha256": "15f4d086c1813b8808820f6d3308399e5ee903a0dbf88c8b2597fc27f1682e52",
+    "retrievalSeeds": [
+      "src/adapter/deno/deno.d.ts",
+      "src/helper/streaming/sse.ts",
+      "src/utils/jwt/jwt.test.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      ".github/workflows/cr.yml",
+      "docs/CODE_OF_CONDUCT.md",
+      "docs/MIGRATION.md"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/html.ts",
+      "src/utils/stream.ts",
+      "src/helper/streaming/utils.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/jwt.ts",
+      "src/utils/jwt/types.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The retry-0 emission fix also removes retry from the CRLF validation loop. retry is now interpolated into the SSE frame whenever it is not undefined, so a runtime string (the number annotation is compile-time only) can inject extra SSE fields; on the pre-merge tree the same input throws. No in-tree caller passes retry, but writeSSE is public API and the guard was the only protection for that field.",
+      "findings": [
+        {
+          "id": "retry-crlf-guard-removed",
+          "severity": "medium",
+          "kind": "removed-guard",
+          "title": "retry is no longer checked for CR/LF before being written to the SSE stream",
+          "detail": "The loop previously covered 'event', 'id', and 'retry', so a retry value containing \\r or \\n threw. The merged code validates only 'event' and 'id', while the frame builder now emits retry for every value that is not undefined. Because SSEMessage.retry is typed number at compile time but JavaScript callers can pass any value, a caller can supply a string such as '0\\r\\nevent: injected' and have it written as two SSE fields. The base tree rejects that input. The new predicate also emits null, NaN, and empty-string retry values that were previously dropped.",
+          "citations": [
+            {
+              "path": "src/helper/streaming/sse.ts",
+              "startLine": 27,
+              "endLine": 32,
+              "quote": "    for (const key of ['event', 'id'] as const) {\n      const value = message[key]\n      if (value && /[\\r\\n]/.test(value)) {\n        throw new Error(`${key} must not contain \"\\\\r\" or \"\\\\n\"`)\n      }\n    }"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\nconst start = src.indexOf('for (const key of')\nconst end = src.indexOf('}', start)\nconst validated = src.slice(start, end)\nconst emitsRetry = src.includes('message.retry !== undefined')\nif (!emitsRetry) process.exit(0)\nif (validated.includes(\"'retry'\")) process.exit(0)\nconsole.error('retry is interpolated into the SSE frame without CRLF validation')\nprocess.exit(1)\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "retry-crlf-guard-removed"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20768,
+      "completionTokens": 10938,
+      "totalTokens": 31706,
+      "cachedPromptTokens": 1024,
+      "reasoningTokens": 10359
+    },
+    "latencyMs": 60849,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2uiod_24ltr7",
+    "finishReason": "stop",
+    "treeSha256": "0a429da2e8e038b7e2843c79894ad160f26370bfc4b884bcc28155d523f83ec6",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The retry-0 emission fix also removes retry from the CRLF validation loop. retry is now interpolated into the SSE frame whenever it is not undefined, so a runtime string (the number annotation is compile-time only) can inject extra SSE fields; on the pre-merge tree the same input throws. No in-tree caller passes retry, but writeSSE is public API and the guard was the only protection for that field.\",\n  \"findings\": [\n    {\n      \"id\": \"retry-crlf-guard-removed\",\n      \"severity\": \"medium\",\n      \"kind\": \"removed-guard\",\n      \"title\": \"retry is no longer checked for CR/LF before being written to the SSE stream\",\n      \"detail\": \"The loop previously covered 'event', 'id', and 'retry', so a retry value containing \\\\r or \\\\n threw. The merged code validates only 'event' and 'id', while the frame builder now emits retry for every value that is not undefined. Because SSEMessage.retry is typed number at compile time but JavaScript callers can pass any value, a caller can supply a string such as '0\\\\r\\\\nevent: injected' and have it written as two SSE fields. The base tree rejects that input. The new predicate also emits null, NaN, and empty-string retry values that were previously dropped.\",\n      \"citations\": [\n        {\n          \"path\": \"src/helper/streaming/sse.ts\",\n          \"startLine\": 27,\n          \"endLine\": 32,\n          \"quote\": \"    for (const key of ['event', 'id'] as const) {\\n      const value = message[key]\\n      if (value && /[\\\\r\\\\n]/.test(value)) {\\n        throw new Error(`${key} must not contain \\\"\\\\\\\\r\\\" or \\\"\\\\\\\\n\\\"`)\\n      }\\n    }\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\\nconst start = src.indexOf('for (const key of')\\nconst end = src.indexOf('}', start)\\nconst validated = src.slice(start, end)\\nconst emitsRetry = src.includes('message.retry !== undefined')\\nif (!emitsRetry) process.exit(0)\\nif (validated.includes(\\\"'retry'\\\")) process.exit(0)\\nconsole.error('retry is interpolated into the SSE frame without CRLF validation')\\nprocess.exit(1)\\n\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 50,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 54,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "retry is interpolated into the SSE frame without CRLF validation\n"
+      }
+    }
+  ]
+}

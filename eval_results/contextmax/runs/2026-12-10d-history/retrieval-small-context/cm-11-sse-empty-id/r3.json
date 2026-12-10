@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20185,
+      "cachedPromptTokens": 20096,
+      "completionTokens": 769,
+      "reasoningTokens": 611,
+      "totalTokens": 20954
+    },
+    "latencyMs": 4215,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "treeFiles": 11,
+    "treeTokens": 18342,
+    "promptSha256": "218f7abea7bccf84ae4b5d617b4703ff693ead8a2de2b6927dcd1bb5fcbd4e33",
+    "retrievalSeeds": [
+      "src/client/client.test.ts",
+      "src/client/types.ts",
+      "src/jsx/dom/client.test.tsx",
+      "src/jsx/dom/client.ts",
+      "perf-measures/type-check/client.ts",
+      "src/client/client.ts",
+      "src/client/fetch-result-please.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/deno/websocket.ts",
+      "src/hono.ts",
+      "src/utils/cookie.ts",
+      "src/utils/types.ts",
+      "src/validator/index.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/jsx/dom/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change in src/helper/streaming/sse.ts broadens the id guard from truthiness to `!== undefined`, so an empty-string id is emitted (`id: `), which is exactly what resets a client's Last-Event-ID; a numeric 0 would also now be emitted. `src/helper/streaming/sse.ts` is not included in the serialized repository tree, so I could not inspect its definition, its SSEMessage type, or any caller, and no caller of the SSE helper appears in the tree. Nothing in the provided tree ties the change to a concrete break, and I have no valid citation for a suspected one, so I cannot block.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20185,
+      "completionTokens": 769,
+      "totalTokens": 20954,
+      "cachedPromptTokens": 20096,
+      "reasoningTokens": 611
+    },
+    "latencyMs": 4215,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0m0b4_sk1hu9",
+    "finishReason": "stop",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The change in src/helper/streaming/sse.ts broadens the id guard from truthiness to `!== undefined`, so an empty-string id is emitted (`id: `), which is exactly what resets a client's Last-Event-ID; a numeric 0 would also now be emitted. `src/helper/streaming/sse.ts` is not included in the serialized repository tree, so I could not inspect its definition, its SSEMessage type, or any caller, and no caller of the SSE helper appears in the tree. Nothing in the provided tree ties the change to a concrete break, and I have no valid citation for a suspected one, so I cannot block.\",\"findings\":[]}"
+  },
+  "replays": []
+}

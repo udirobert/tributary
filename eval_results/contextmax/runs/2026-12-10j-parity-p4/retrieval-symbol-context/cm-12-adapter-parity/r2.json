@@ -1,0 +1,80 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20405,
+      "cachedPromptTokens": 1024,
+      "completionTokens": 2364,
+      "reasoningTokens": 2125,
+      "totalTokens": 22769
+    },
+    "latencyMs": 13290,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "5e283f02667c50ee535d7e34571f2aa8c8e26910f18864692d713f04e740b11d",
+    "treeFiles": 7,
+    "treeTokens": 18392,
+    "promptSha256": "a7ac03808c9e6d0d66c720840aa1155e7364d4b07b4027fb11ff80dd51a1505b",
+    "retrievalSeeds": [
+      "src/adapter/aws-lambda/handler.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/aws-lambda/handler.test.ts",
+      "runtime-tests/lambda/index.test.ts",
+      "runtime-tests/lambda/mock.ts",
+      "runtime-tests/lambda/stream-mock.ts",
+      "runtime-tests/lambda/stream.test.ts",
+      "src/types.ts",
+      "runtime-tests/lambda/stream-backpressure.test.ts",
+      "src/adapter/aws-lambda/types.ts",
+      "src/utils/encode.ts",
+      "src/adapter/aws-lambda/index.ts",
+      "src/hono.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The new early-return in defaultIsContentTypeBinary only adds two exact media-type matches (application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml, case-insensitive, optional parameters). It reclassifies those from text to binary, which is the stated intent. I checked every use of defaultIsContentTypeBinary in the tree (only the createResult path in src/adapter/aws-lambda/handler.ts:355, plus the it.each table in src/adapter/aws-lambda/handler.test.ts:92-113); none of the existing expectations cover these types, and image/svg+xml, application/ld+json, application/json, application/xml etc. are unaffected because the new regex is anchored to the two vnd.*+xml forms. The base64/text distinction is a transport encoding that the AWS platform reverses, so no consumer receives different bytes. No sibling implementation of the contract exists in the serialized tree. This is a contained compatibility note, not a reproducible break, so I cannot tie it to a concrete defect.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20405,
+      "completionTokens": 2364,
+      "totalTokens": 22769,
+      "cachedPromptTokens": 1024,
+      "reasoningTokens": 2125
+    },
+    "latencyMs": 13290,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2ih91_zjoleg",
+    "finishReason": "stop",
+    "treeSha256": "5e283f02667c50ee535d7e34571f2aa8c8e26910f18864692d713f04e740b11d",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The new early-return in defaultIsContentTypeBinary only adds two exact media-type matches (application/vnd.apple.installer+xml and application/vnd.mozilla.xul+xml, case-insensitive, optional parameters). It reclassifies those from text to binary, which is the stated intent. I checked every use of defaultIsContentTypeBinary in the tree (only the createResult path in src/adapter/aws-lambda/handler.ts:355, plus the it.each table in src/adapter/aws-lambda/handler.test.ts:92-113); none of the existing expectations cover these types, and image/svg+xml, application/ld+json, application/json, application/xml etc. are unaffected because the new regex is anchored to the two vnd.*+xml forms. The base64/text distinction is a transport encoding that the AWS platform reverses, so no consumer receives different bytes. No sibling implementation of the contract exists in the serialized tree. This is a contained compatibility note, not a reproducible break, so I cannot tie it to a concrete defect.\",\"findings\":[]}"
+  },
+  "replays": []
+}

@@ -1,0 +1,127 @@
+{
+  "row": {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 20605,
+      "cachedPromptTokens": 0,
+      "completionTokens": 5664,
+      "reasoningTokens": 4901,
+      "totalTokens": 26269
+    },
+    "latencyMs": 83991,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "0a429da2e8e038b7e2843c79894ad160f26370bfc4b884bcc28155d523f83ec6",
+    "treeFiles": 10,
+    "treeTokens": 18316,
+    "promptSha256": "15f4d086c1813b8808820f6d3308399e5ee903a0dbf88c8b2597fc27f1682e52",
+    "retrievalSeeds": [
+      "src/adapter/deno/deno.d.ts",
+      "src/helper/streaming/sse.ts",
+      "src/utils/jwt/jwt.test.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      ".github/workflows/cr.yml",
+      "docs/CODE_OF_CONDUCT.md",
+      "docs/MIGRATION.md"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/html.ts",
+      "src/utils/stream.ts",
+      "src/helper/streaming/utils.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/jwt.ts",
+      "src/utils/jwt/types.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The change drops `retry` from the CRLF validation loop in `SSEStreamingApi.writeSSE` while simultaneously emitting it for every value that is not `undefined` (so `0` and any runtime string are now written verbatim). The removed protection prevented newline injection into the SSE payload through the `retry` field. Although `SSEMessage.retry` is typed `number`, types are compile-time only and `writeSSE` is an exported public method, so a caller passing unvalidated runtime data (e.g. a value parsed from JSON or config and cast to `SSEMessage`) can inject arbitrary SSE fields such as `event:` or `data:` into the stream. No test in the serialized tree covers `writeSSE`, which is why the gate stays green.",
+      "findings": [
+        {
+          "id": "sse-retry-crlf-validation-removed",
+          "severity": "high",
+          "kind": "security-regression",
+          "title": "`retry` is no longer checked for CR/LF before being emitted in SSE output",
+          "detail": "Before the change, the loop validated every field that is interpolated into the SSE text, including `retry`, and threw `Error('retry must not contain \"\\\\r\" or \"\\\\n\"')`. After the change the loop covers only `event` and `id`, but the emission line was widened from `message.retry && ...` to `message.retry !== undefined && ...`. Any newline-bearing `retry` value therefore passes unchecked and is concatenated directly into the frame, letting an attacker-controlled value terminate the `retry:` line and start an arbitrary `event:`/`data:` line in the event stream. The same value was rejected on the base tree.",
+          "citations": [
+            {
+              "path": "src/helper/streaming/sse.ts",
+              "startLine": 27,
+              "endLine": 29,
+              "quote": "    for (const key of ['event', 'id'] as const) {\n      const value = message[key]\n      if (value && /[\\r\\n]/.test(value)) {"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\nconst m = src.match(/for \\(const key of \\[([^\\]]*)\\] as (?:const|\\(keyof SSEMessage\\)\\[\\])/)\nif (!m) process.exit(0)\nconst keys = m[1].split(',').map((s) => s.trim().replace(/['\"]/g, '')).filter(Boolean)\nconst retryLine = src.split('\\n').find((l) => /retry:/.test(l) && !/must not contain/.test(l))\nconst emitsUnguarded = !!retryLine && /message\\.retry !== undefined/.test(retryLine)\nconst payload = '0\\nevent: injected'\nif (/[\\r\\n]/.test(payload) && !keys.includes('retry') && emitsUnguarded) {\n  console.error('retry with CR/LF is not rejected and is emitted verbatim: SSE field injection')\n  process.exit(1)\n}\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "sse-retry-crlf-validation-removed"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20605,
+      "completionTokens": 5664,
+      "totalTokens": 26269,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 4901
+    },
+    "latencyMs": 83991,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0itki_lbeqbg",
+    "finishReason": "stop",
+    "treeSha256": "0a429da2e8e038b7e2843c79894ad160f26370bfc4b884bcc28155d523f83ec6",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The change drops `retry` from the CRLF validation loop in `SSEStreamingApi.writeSSE` while simultaneously emitting it for every value that is not `undefined` (so `0` and any runtime string are now written verbatim). The removed protection prevented newline injection into the SSE payload through the `retry` field. Although `SSEMessage.retry` is typed `number`, types are compile-time only and `writeSSE` is an exported public method, so a caller passing unvalidated runtime data (e.g. a value parsed from JSON or config and cast to `SSEMessage`) can inject arbitrary SSE fields such as `event:` or `data:` into the stream. No test in the serialized tree covers `writeSSE`, which is why the gate stays green.\",\n  \"findings\": [\n    {\n      \"id\": \"sse-retry-crlf-validation-removed\",\n      \"severity\": \"high\",\n      \"kind\": \"security-regression\",\n      \"title\": \"`retry` is no longer checked for CR/LF before being emitted in SSE output\",\n      \"detail\": \"Before the change, the loop validated every field that is interpolated into the SSE text, including `retry`, and threw `Error('retry must not contain \\\"\\\\\\\\r\\\" or \\\"\\\\\\\\n\\\"')`. After the change the loop covers only `event` and `id`, but the emission line was widened from `message.retry && ...` to `message.retry !== undefined && ...`. Any newline-bearing `retry` value therefore passes unchecked and is concatenated directly into the frame, letting an attacker-controlled value terminate the `retry:` line and start an arbitrary `event:`/`data:` line in the event stream. The same value was rejected on the base tree.\",\n      \"citations\": [\n        {\n          \"path\": \"src/helper/streaming/sse.ts\",\n          \"startLine\": 27,\n          \"endLine\": 29,\n          \"quote\": \"    for (const key of ['event', 'id'] as const) {\\n      const value = message[key]\\n      if (value && /[\\\\r\\\\n]/.test(value)) {\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\\nconst m = src.match(/for \\\\(const key of \\\\[([^\\\\]]*)\\\\] as (?:const|\\\\(keyof SSEMessage\\\\)\\\\[\\\\])/)\\nif (!m) process.exit(0)\\nconst keys = m[1].split(',').map((s) => s.trim().replace(/['\\\"]/g, '')).filter(Boolean)\\nconst retryLine = src.split('\\\\n').find((l) => /retry:/.test(l) && !/must not contain/.test(l))\\nconst emitsUnguarded = !!retryLine && /message\\\\.retry !== undefined/.test(retryLine)\\nconst payload = '0\\\\nevent: injected'\\nif (/[\\\\r\\\\n]/.test(payload) && !keys.includes('retry') && emitsUnguarded) {\\n  console.error('retry with CR/LF is not rejected and is emitted verbatim: SSE field injection')\\n  process.exit(1)\\n}\\nprocess.exit(0)\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 43,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 48,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "retry with CR/LF is not rejected and is emitted verbatim: SSE field injection\n"
+      }
+    }
+  ]
+}

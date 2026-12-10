@@ -13,11 +13,15 @@
  *                  deterministic-gate        the repo's own test suite
  *                  retrieval-small-context   product planner's bounded retrieval
  *                                            (top-7 goal-scored + local imports)
+ *                  retrieval-symbol-context  stronger baseline: changed files plus
+ *                                            importers, ranked by changed-symbol overlap
  *                  whole-repo-savant         complete tree, citation + challenge
  *                  whole-repo-no-challenge   complete tree, model verdict alone
  *
  * The target repository is the pinned Hono checkout prepared by
  * scripts/prepare-hono-target.ts; its path defaults to /tmp/hono-target.
+ * --cases <path> runs an alternate corpus (e.g. the historical-replay corpus),
+ * and --repo <path> points at a checkout of the commit that corpus pins.
  */
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -84,6 +88,7 @@ const ARMS = [
 	"git-only",
 	"deterministic-gate",
 	"retrieval-small-context",
+	"retrieval-symbol-context",
 	"whole-repo-savant",
 	"whole-repo-no-challenge",
 ] as const;
@@ -280,6 +285,14 @@ function retrievalSnapshot(
 		}
 	}
 
+	return { snapshot: clipSelection(ordered, files), seeds, expanded };
+}
+
+/** Same per-file and total budget as the bounded product path. */
+function clipSelection(
+	ordered: string[],
+	files: Record<string, string>,
+): WholeRepoSnapshot {
 	const subset: Record<string, string> = {};
 	let total = 0;
 	for (const path of ordered) {
@@ -292,7 +305,75 @@ function retrievalSnapshot(
 		subset[path] = clipped;
 		total += clipped.length;
 	}
-	return { snapshot: serializeWholeRepoFiles(subset), seeds, expanded };
+	return serializeWholeRepoFiles(subset);
+}
+
+/**
+ * Stronger retrieval baseline: the changed files, every file that imports one
+ * of them, and the changed files' own imports. Importers are ranked by how many
+ * identifiers from the diff they mention, so the evidence a competent agent
+ * would chase (the caller that uses the changed symbol) is not evicted by the
+ * budget. Same 14k/file and 55k total caps as the product path.
+ */
+function symbolRetrievalSnapshot(
+	changed: string[],
+	diff: string,
+	files: Record<string, string>,
+): RetrievalSelection {
+	const seeds = changed.filter((path) => files[path] !== undefined);
+	const identifiers = new Set<string>();
+	for (const line of diff.split("\n")) {
+		if (!/^[+-]/.test(line) || /^(\+\+\+|---)/.test(line)) continue;
+		for (const match of line.matchAll(/[A-Za-z_$][A-Za-z0-9_$]*/g)) {
+			identifiers.add(match[0]);
+		}
+	}
+	const overlap = (path: string): number => {
+		let score = 0;
+		for (const id of identifiers) if (files[path].includes(id)) score++;
+		return score;
+	};
+
+	const present = new Set(seeds);
+	const importers: { path: string; score: number }[] = [];
+	const forward: { path: string; score: number }[] = [];
+	const seedSet = new Set(seeds);
+	for (const path of Object.keys(files).sort()) {
+		if (present.has(path)) continue;
+		const specs = relativeImports(files[path]);
+		for (const spec of specs) {
+			const resolved = resolveRelativeImport(path, spec, files);
+			if (resolved && seedSet.has(resolved)) {
+				importers.push({ path, score: overlap(path) });
+				break;
+			}
+		}
+	}
+	for (const seed of seeds) {
+		for (const spec of relativeImports(files[seed] ?? "")) {
+			const resolved = resolveRelativeImport(seed, spec, files);
+			if (!resolved || present.has(resolved)) continue;
+			present.add(resolved);
+			forward.push({ path: resolved, score: overlap(resolved) });
+		}
+	}
+
+	const ranked = [...importers, ...forward].sort(
+		(a, b) => b.score - a.score || a.path.localeCompare(b.path),
+	);
+	const expanded: string[] = [];
+	const expandedSeen = new Set<string>();
+	for (const entry of ranked) {
+		if (seedSet.has(entry.path) || expandedSeen.has(entry.path)) continue;
+		expandedSeen.add(entry.path);
+		expanded.push(entry.path);
+	}
+	const ordered = [...seeds, ...expanded];
+	return {
+		snapshot: clipSelection(ordered, files),
+		seeds,
+		expanded: expanded.slice(0, RETRIEVAL_NEIGHBOR_FILES * 2),
+	};
 }
 
 function mapsToKnownBreak(finding: ConfluenceFinding, item: Case): boolean {
@@ -448,10 +529,13 @@ async function runReviewArm(args: {
 	repeat: number;
 }): Promise<ReviewRepeat> {
 	const { item, trunk, merged } = args;
+	const changed = item.edits.map((edit) => edit.file);
 	const retrieval =
 		args.arm === "retrieval-small-context"
 			? retrievalSnapshot(item.intent, merged)
-			: undefined;
+			: args.arm === "retrieval-symbol-context"
+				? symbolRetrievalSnapshot(changed, args.diff, merged)
+				: undefined;
 	const snapshot =
 		retrieval?.snapshot ??
 		serializeWholeRepoFiles(merged, { commit: "worktree" });
@@ -618,7 +702,8 @@ function summarize(rows: RepeatRow[]) {
 }
 
 async function main() {
-	const corpus = parseYaml(readFileSync(CASES_PATH, "utf8")) as {
+	const casesPath = resolve(arg("--cases") ?? CASES_PATH);
+	const corpus = parseYaml(readFileSync(casesPath, "utf8")) as {
 		cases: Case[];
 	};
 	if (!corpus?.cases?.length)

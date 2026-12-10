@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899264,
+      "cachedPromptTokens": 622592,
+      "completionTokens": 794,
+      "reasoningTokens": 712,
+      "totalTokens": 900058
+    },
+    "latencyMs": 49968,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change only affects SSE id serialization in `SSEStreamingApi.writeSSE`. The existing callers/tests in the tree do not rely on an empty or zero id being omitted, and emitting an empty `id:` field is the intended SSE mechanism for resetting Last-Event-ID. No concrete break found.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899264,
+      "completionTokens": 794,
+      "totalTokens": 900058,
+      "cachedPromptTokens": 622592,
+      "reasoningTokens": 712
+    },
+    "latencyMs": 49968,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxkbf3_j46q7b",
+    "finishReason": "stop",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "rawContent": "{\"findings\":[],\"summary\":\"The change only affects SSE id serialization in `SSEStreamingApi.writeSSE`. The existing callers/tests in the tree do not rely on an empty or zero id being omitted, and emitting an empty `id:` field is the intended SSE mechanism for resetting Last-Event-ID. No concrete break found.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

@@ -1,0 +1,321 @@
+[
+  {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 20605,
+      "cachedPromptTokens": 0,
+      "completionTokens": 5664,
+      "reasoningTokens": 4901,
+      "totalTokens": 26269
+    },
+    "latencyMs": 83991,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "0a429da2e8e038b7e2843c79894ad160f26370bfc4b884bcc28155d523f83ec6",
+    "treeFiles": 10,
+    "treeTokens": 18316,
+    "promptSha256": "15f4d086c1813b8808820f6d3308399e5ee903a0dbf88c8b2597fc27f1682e52",
+    "retrievalSeeds": [
+      "src/adapter/deno/deno.d.ts",
+      "src/helper/streaming/sse.ts",
+      "src/utils/jwt/jwt.test.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      ".github/workflows/cr.yml",
+      "docs/CODE_OF_CONDUCT.md",
+      "docs/MIGRATION.md"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/html.ts",
+      "src/utils/stream.ts",
+      "src/helper/streaming/utils.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/jwt.ts",
+      "src/utils/jwt/types.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 2,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts",
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 20605,
+      "cachedPromptTokens": 20480,
+      "completionTokens": 9234,
+      "reasoningTokens": 8521,
+      "totalTokens": 29839
+    },
+    "latencyMs": 136833,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "0a429da2e8e038b7e2843c79894ad160f26370bfc4b884bcc28155d523f83ec6",
+    "treeFiles": 10,
+    "treeTokens": 18316,
+    "promptSha256": "15f4d086c1813b8808820f6d3308399e5ee903a0dbf88c8b2597fc27f1682e52",
+    "retrievalSeeds": [
+      "src/adapter/deno/deno.d.ts",
+      "src/helper/streaming/sse.ts",
+      "src/utils/jwt/jwt.test.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      ".github/workflows/cr.yml",
+      "docs/CODE_OF_CONDUCT.md",
+      "docs/MIGRATION.md"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/html.ts",
+      "src/utils/stream.ts",
+      "src/helper/streaming/utils.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/jwt.ts",
+      "src/utils/jwt/types.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 20605,
+      "cachedPromptTokens": 20480,
+      "completionTokens": 6305,
+      "reasoningTokens": 5691,
+      "totalTokens": 26910
+    },
+    "latencyMs": 98838,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "0a429da2e8e038b7e2843c79894ad160f26370bfc4b884bcc28155d523f83ec6",
+    "treeFiles": 10,
+    "treeTokens": 18316,
+    "promptSha256": "15f4d086c1813b8808820f6d3308399e5ee903a0dbf88c8b2597fc27f1682e52",
+    "retrievalSeeds": [
+      "src/adapter/deno/deno.d.ts",
+      "src/helper/streaming/sse.ts",
+      "src/utils/jwt/jwt.test.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      ".github/workflows/cr.yml",
+      "docs/CODE_OF_CONDUCT.md",
+      "docs/MIGRATION.md"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/html.ts",
+      "src/utils/stream.ts",
+      "src/helper/streaming/utils.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/jwt.ts",
+      "src/utils/jwt/types.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20185,
+      "cachedPromptTokens": 896,
+      "completionTokens": 663,
+      "reasoningTokens": 532,
+      "totalTokens": 20848
+    },
+    "latencyMs": 4000,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "treeFiles": 11,
+    "treeTokens": 18342,
+    "promptSha256": "218f7abea7bccf84ae4b5d617b4703ff693ead8a2de2b6927dcd1bb5fcbd4e33",
+    "retrievalSeeds": [
+      "src/client/client.test.ts",
+      "src/client/types.ts",
+      "src/jsx/dom/client.test.tsx",
+      "src/jsx/dom/client.ts",
+      "perf-measures/type-check/client.ts",
+      "src/client/client.ts",
+      "src/client/fetch-result-please.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/deno/websocket.ts",
+      "src/hono.ts",
+      "src/utils/cookie.ts",
+      "src/utils/types.ts",
+      "src/validator/index.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/jsx/dom/index.ts"
+    ]
+  },
+  {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20185,
+      "cachedPromptTokens": 20096,
+      "completionTokens": 1446,
+      "reasoningTokens": 1215,
+      "totalTokens": 21631
+    },
+    "latencyMs": 7455,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "treeFiles": 11,
+    "treeTokens": 18342,
+    "promptSha256": "218f7abea7bccf84ae4b5d617b4703ff693ead8a2de2b6927dcd1bb5fcbd4e33",
+    "retrievalSeeds": [
+      "src/client/client.test.ts",
+      "src/client/types.ts",
+      "src/jsx/dom/client.test.tsx",
+      "src/jsx/dom/client.ts",
+      "perf-measures/type-check/client.ts",
+      "src/client/client.ts",
+      "src/client/fetch-result-please.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/deno/websocket.ts",
+      "src/hono.ts",
+      "src/utils/cookie.ts",
+      "src/utils/types.ts",
+      "src/validator/index.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/jsx/dom/index.ts"
+    ]
+  },
+  {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20185,
+      "cachedPromptTokens": 20096,
+      "completionTokens": 769,
+      "reasoningTokens": 611,
+      "totalTokens": 20954
+    },
+    "latencyMs": 4215,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "treeFiles": 11,
+    "treeTokens": 18342,
+    "promptSha256": "218f7abea7bccf84ae4b5d617b4703ff693ead8a2de2b6927dcd1bb5fcbd4e33",
+    "retrievalSeeds": [
+      "src/client/client.test.ts",
+      "src/client/types.ts",
+      "src/jsx/dom/client.test.tsx",
+      "src/jsx/dom/client.ts",
+      "perf-measures/type-check/client.ts",
+      "src/client/client.ts",
+      "src/client/fetch-result-please.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/deno/websocket.ts",
+      "src/hono.ts",
+      "src/utils/cookie.ts",
+      "src/utils/types.ts",
+      "src/validator/index.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/jsx/dom/index.ts"
+    ]
+  }
+]

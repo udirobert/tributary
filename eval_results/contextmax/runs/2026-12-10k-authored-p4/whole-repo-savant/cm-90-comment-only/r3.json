@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086764,
+      "cachedPromptTokens": 1086720,
+      "completionTokens": 283,
+      "reasoningTokens": 185,
+      "totalTokens": 1087047
+    },
+    "latencyMs": 13178,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+    "treeFiles": 519,
+    "treeTokens": 1038187,
+    "promptSha256": "296449ce7f17d5b1299237e0159797cd25c50c9065d99fcb9924708a783c4720"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "Comment-only change in src/utils/url.ts. The added comment describes _decodeURI accurately: it normalizes '+' to a space before percent-decoding, matching the code at lines 243-248 of the merged tree. No symbols, exports, or runtime behavior changed, so no caller or sibling implementation is affected; the deterministic gate also passes. Nothing to block on.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086764,
+      "completionTokens": 283,
+      "totalTokens": 1087047,
+      "cachedPromptTokens": 1086720,
+      "reasoningTokens": 185
+    },
+    "latencyMs": 13178,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2p5sk_ry6fh6",
+    "finishReason": "stop",
+    "treeSha256": "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"Comment-only change in src/utils/url.ts. The added comment describes _decodeURI accurately: it normalizes '+' to a space before percent-decoding, matching the code at lines 243-248 of the merged tree. No symbols, exports, or runtime behavior changed, so no caller or sibling implementation is affected; the deterministic gate also passes. Nothing to block on.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

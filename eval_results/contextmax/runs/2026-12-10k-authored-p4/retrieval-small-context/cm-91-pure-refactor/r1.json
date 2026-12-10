@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19924,
+      "cachedPromptTokens": 0,
+      "completionTokens": 492,
+      "reasoningTokens": 348,
+      "totalTokens": 20416
+    },
+    "latencyMs": 8570,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "9f3e1a90e08f5a86b2ca93c63d97df5b4645bc95744686a29c1aa03f655995f0",
+    "treeFiles": 11,
+    "treeTokens": 18270,
+    "promptSha256": "0241fae13ec08f6555c6bc0b644b4622d6028c09995c62475000da8f6ea3a615",
+    "retrievalSeeds": [
+      "src/client/types.ts",
+      "src/router/reg-exp-router/node.ts",
+      "adapters/aws-lambda/src/types.ts",
+      "adapters/service-worker/src/handler.test.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "docs/CONTRIBUTING.md",
+      "runtime-tests/fastly/index.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/utils/types.ts",
+      "src/router/utils.ts",
+      "adapters/service-worker/src/handler.ts",
+      "adapters/service-worker/src/types.ts",
+      "src/helper/adapter/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the local parameter `value` to `input` inside the private `_decodeURI` helper (`src/utils/url.ts`), consistently at all three occurrences. It removes no guard and changes no return value: the function still replaces `+` with a space and delegates to `tryDecodeURIComponent`. No caller can observe the parameter name, and no sibling implementation of a shared contract is affected. Note: the changed file is not part of the serialized tree provided, so there is no citable tree text for it, but the rename is behavior-preserving by inspection and no finding is warranted.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19924,
+      "completionTokens": 492,
+      "totalTokens": 20416,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 348
+    },
+    "latencyMs": 8570,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi1ar81_0sy8c6",
+    "finishReason": "stop",
+    "treeSha256": "9f3e1a90e08f5a86b2ca93c63d97df5b4645bc95744686a29c1aa03f655995f0",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only renames the local parameter `value` to `input` inside the private `_decodeURI` helper (`src/utils/url.ts`), consistently at all three occurrences. It removes no guard and changes no return value: the function still replaces `+` with a space and delegates to `tryDecodeURIComponent`. No caller can observe the parameter name, and no sibling implementation of a shared contract is affected. Note: the changed file is not part of the serialized tree provided, so there is no citable tree text for it, but the rename is behavior-preserving by inspection and no finding is warranted.\",\"findings\":[]}"
+  },
+  "replays": []
+}

@@ -1,0 +1,54 @@
+{
+	"run": "2026-12-10i-whole-p3",
+	"note": "Prompt-version control run. Run 2026-12-10c measured the whole-repo arms under P2. The shared prompt is now P3 and the baseline arms on this corpus are being re-measured under P3 (runs 2026-12-10e-symbol and 2026-12-10h-retrieval-p3), so this run re-measures the whole-repo arms on the authored corpus under P3. Run c stays frozen under P2; the two tables are reported side by side and this run's table is the one used for the P3-consistent comparison.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-target",
+		"casesPath": "eval/contextmax/cases.yaml",
+		"commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+		"cases": 6,
+		"truePositives": ["cm-01-literal-plus", "cm-02-jwt-exp-boundary"],
+		"controls": ["cm-90-comment-only", "cm-91-pure-refactor", "cm-92-test-only", "cm-93-error-message"]
+	},
+	"arms": {
+		"whole-repo-savant": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-savant --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases.yaml --repo /tmp/hono-target --out eval_results/contextmax/runs/2026-12-10i-whole-p3"
+		},
+		"whole-repo-no-challenge": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-no-challenge --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases.yaml --repo /tmp/hono-target --out eval_results/contextmax/runs/2026-12-10i-whole-p3"
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"promptRevision": {
+		"version": "P3",
+		"appliesTo": ["whole-repo-savant", "whole-repo-no-challenge"]
+	},
+	"disclosures": [
+		"Identical corpus, protocol and arms as the whole-repo portion of run 2026-12-10c; only the prompt revision changes (P2 to P3). P3 adds a rule about removed or narrowed guards and compile-time-only types, so this run is expected to be at least as sensitive on cm-10-style cases; the authored cases were already detected under P2.",
+		"The P3 rule is stated generally (about removed guards and type annotations), not about any specific case, and was written before this run. It was motivated by the historical SSE case, which is not in this corpus.",
+		"No repeat is discarded; every completed repeat is present, including errors if any."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high",
+		"maxTokens": 32768
+	}
+}

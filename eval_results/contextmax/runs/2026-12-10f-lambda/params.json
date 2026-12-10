@@ -1,0 +1,95 @@
+{
+	"run": "2026-12-10f-lambda",
+	"note": "Second historical-replay slice. The candidate is a real Hono commit (#5424) that changed one Lambda response adapter while its sibling adapter, which implements the same contract with no import edge, was left stale; Hono synced it the next day (#5426). All cases are replayed on the real pre-merge tree. This run is not mixed into the aggregates of 2026-12-10c, 2026-12-10d-history or 2026-12-10e-symbol.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-lambda-base",
+		"preparedBy": "git worktree at 52febbcc30bc509d5e4987577e63906fe08fc471 (equivalent to npx tsx scripts/prepare-hono-history.ts --cases eval/contextmax/cases-history-lambda.yaml)",
+		"casesPath": "eval/contextmax/cases-history-lambda.yaml",
+		"commit": "52febbcc30bc509d5e4987577e63906fe08fc471",
+		"cases": 2,
+		"truePositives": ["cm-12-adapter-parity"],
+		"controls": ["cm-13-adapter-parity-sync"],
+		"validation": "npx tsx eval/contextmax/runner.ts --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base: cm-12 reproduced (challenge exits 0 on trunk, 1 on merged), cm-13 edit applied.",
+		"provenance": {
+			"introducingCommit": "0d86899d (2026-09-21, PR #5424) fix(aws-lambda): treat binary +xml archive media types as binary",
+			"fixCommit": "de310ac0 (2026-09-22, PR #5426) fix(lambda-edge): sync content type detection with aws-lambda",
+			"control": "combination of both commits' source hunks on the pre-#5424 tree, so the complete fix lands in one change"
+		}
+	},
+	"hypothesis": "The changed file is src/adapter/aws-lambda/handler.ts; the invariant is owned by src/adapter/lambda-edge/handler.ts, which has no import edge to the changed file in either direction. The caller-aware arm seeds the changed file and expands importers and forward imports, so the edge file enters its subset only if lexical identifier overlap ranks it; the whole-repo arm always sees it. If the bounded arms also detect this case, that is disclosed and the long-context discrimination claim narrows again.",
+	"arms": {
+		"git-only": {
+			"repeats": 1,
+			"command": "npx tsx eval/contextmax/runner.ts --arm git-only --repeats 1 --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base --out eval_results/contextmax/runs/2026-12-10f-lambda"
+		},
+		"deterministic-gate": {
+			"status": "not run",
+			"reason": "The September 2026 checkout pins bun@1.2.20 and has no node_modules in this environment; the introducing commit passed Hono CI when merged. The suite baseline remains measured on the authored corpus in run 2026-12-10c."
+		},
+		"retrieval-small-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm retrieval-small-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base --out eval_results/contextmax/runs/2026-12-10f-lambda"
+		},
+		"retrieval-symbol-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm retrieval-symbol-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base --out eval_results/contextmax/runs/2026-12-10f-lambda"
+		},
+		"whole-repo-savant": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-savant --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base --out eval_results/contextmax/runs/2026-12-10f-lambda"
+		},
+		"whole-repo-no-challenge": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-no-challenge --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base --out eval_results/contextmax/runs/2026-12-10f-lambda"
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"promptRevision": {
+		"version": "P3",
+		"appliesTo": [
+			"retrieval-small-context",
+			"retrieval-symbol-context",
+			"whole-repo-savant",
+			"whole-repo-no-challenge"
+		]
+	},
+	"disclosures": [
+		"The true-positive candidate reproduces the source hunk of real merged commit 0d86899d; its test-file hunk is omitted because this corpus does not run the target suite. The merged tree is the real merged source tree for the two adapter files.",
+		"On trunk the two adapters already disagree for application/vnd.openxmlformats-officedocument.wordprocessingml.document, because the edge regex matches any 'xml' substring. The challenge therefore probes only types on which the pre-merge adapters agree (the apple/mozilla +xml types plus core text/binary types), so it passes on trunk and fails on the merged candidate. The follow-up fix de310ac0 also repaired that pre-existing divergence, which is additional ground truth but not asserted here.",
+		"The control cm-13 is not a literal replay of a single commit: it combines the source hunks of #5424 and #5426 on the pre-#5424 tree so the complete, correct fix lands together. It tests that the correct fix is not blocked.",
+		"Run 2026-12-10e-symbol showed the caller-aware retrieval arm detecting both authored true positives 3/3, so bounded retrieval now matches whole-repo on every authored case. This run is the remaining measured test of a non-import invariant; if bounded arms detect it too, the discrimination claim narrows further and will be stated that way.",
+		"The repository suite arm is not run for this corpus: the September 2026 tree pins bun@1.2.20, which is not installed here; the introducing commit passed Hono CI when merged.",
+		"No repeat is discarded; every completed repeat is present, including errors if any.",
+		"Operator error: two --resume processes ran the whole-repo-no-challenge arm's cm-13 case concurrently between 21:25 and 21:34, so that arm's original summary mixed rows from both processes. All five logged completions are preserved verbatim in no-challenge-resume.log (r1 land twice; r2 land once and block once; r3 block once). The row files hold one sample per repeat (r1 land, r2 block, r3 block) and summary/aggregate were rebuilt from those files with a resume pass that made no API calls. No sample was chosen by its outcome: every pairing of the recorded repeats except the all-land pairing still contains at least one control block, so the arm's false-block conclusion does not depend on which duplicate is kept. This applies only to the verdict-only ablation arm, which cannot block in the product path."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high",
+		"maxTokens": 32768
+	}
+}

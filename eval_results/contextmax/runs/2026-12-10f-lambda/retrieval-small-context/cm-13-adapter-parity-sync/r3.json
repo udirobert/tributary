@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19740,
+      "cachedPromptTokens": 19712,
+      "completionTokens": 6551,
+      "reasoningTokens": 6362,
+      "totalTokens": 26291
+    },
+    "latencyMs": 34386,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "treeFiles": 8,
+    "treeTokens": 18214,
+    "promptSha256": "a7ac3dbcea51cd20113bab41daec1661cb73f3e7927a3a71b7343bf97ed64fde",
+    "retrievalSeeds": [
+      ".github/workflows/no-response.yml",
+      "src/helper/accepts/accepts.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "src/adapter/bun/websocket.ts",
+      "src/client/types.ts",
+      "src/helper/css/common.ts",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/accept.ts",
+      "src/utils/headers.ts",
+      "src/helper/websocket/index.ts",
+      "src/adapter/bun/server.ts",
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "Neither changed file (src/adapter/aws-lambda/handler.ts, src/adapter/lambda-edge/handler.ts) appears in the serialized tree, and no file in the tree references isContentTypeBinary or defaultIsContentTypeBinary, so there is no caller in front of me to check. I do suspect the lambda-edge change is broader than the stated '+xml rule': it replaces the whole anchored regex with the aws-lambda one, which flips some content types (e.g. application/json-seq and application/vnd.mozilla.xul+xml, the latter now forced binary by the new early return even though XUL is XML text) between text and binary. I cannot cite exact tree text for that because the modified files are not serialized, so I am not returning a block finding.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19740,
+      "completionTokens": 6551,
+      "totalTokens": 26291,
+      "cachedPromptTokens": 19712,
+      "reasoningTokens": 6362
+    },
+    "latencyMs": 34386,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0j475_w0dhgu",
+    "finishReason": "stop",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "rawContent": "{\n  \"verdict\": \"uncertain\",\n  \"summary\": \"Neither changed file (src/adapter/aws-lambda/handler.ts, src/adapter/lambda-edge/handler.ts) appears in the serialized tree, and no file in the tree references isContentTypeBinary or defaultIsContentTypeBinary, so there is no caller in front of me to check. I do suspect the lambda-edge change is broader than the stated '+xml rule': it replaces the whole anchored regex with the aws-lambda one, which flips some content types (e.g. application/json-seq and application/vnd.mozilla.xul+xml, the latter now forced binary by the new early return even though XUL is XML text) between text and binary. I cannot cite exact tree text for that because the modified files are not serialized, so I am not returning a block finding.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

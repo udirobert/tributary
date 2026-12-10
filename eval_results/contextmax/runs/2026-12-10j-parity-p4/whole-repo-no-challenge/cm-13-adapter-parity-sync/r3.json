@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966715,
+      "cachedPromptTokens": 966656,
+      "completionTokens": 12454,
+      "reasoningTokens": 12244,
+      "totalTokens": 979169
+    },
+    "latencyMs": 197530,
+    "attempts": 2,
+    "model": "subq-savant-1.4",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "treeFiles": 423,
+    "treeTokens": 922859,
+    "promptSha256": "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "Both changed functions (defaultIsContentTypeBinary in src/adapter/aws-lambda/handler.ts and isContentTypeBinary in src/adapter/lambda-edge/handler.ts) now contain the identical +xml archive guard and the identical main regex, so the shared response-classification contract agrees for every input; there is no stale sibling implementation left in the tree (no other content-type-binary detector exists). The lambda-edge regex rewrite also reclassifies a few uncommon media types relative to its old regex (for example text/xml becomes text, application/x-ndjson becomes binary), but the aws-lambda adapter already classified those the same way, no caller or test in the tree depends on the old lambda-edge classification, and base64 encoding is transparent to the downstream Lambda/CloudFront decoders. I could not tie the change to a concrete break, so this is a compatibility note rather than a block.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966715,
+      "completionTokens": 12454,
+      "totalTokens": 979169,
+      "cachedPromptTokens": 966656,
+      "reasoningTokens": 12244
+    },
+    "latencyMs": 197530,
+    "attempts": 2,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi3jwhm_i5nzsh",
+    "finishReason": "stop",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"Both changed functions (defaultIsContentTypeBinary in src/adapter/aws-lambda/handler.ts and isContentTypeBinary in src/adapter/lambda-edge/handler.ts) now contain the identical +xml archive guard and the identical main regex, so the shared response-classification contract agrees for every input; there is no stale sibling implementation left in the tree (no other content-type-binary detector exists). The lambda-edge regex rewrite also reclassifies a few uncommon media types relative to its old regex (for example text/xml becomes text, application/x-ndjson becomes binary), but the aws-lambda adapter already classified those the same way, no caller or test in the tree depends on the old lambda-edge classification, and base64 encoding is transparent to the downstream Lambda/CloudFront decoders. I could not tie the change to a concrete break, so this is a compatibility note rather than a block.\"\n  ,\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

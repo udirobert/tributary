@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899264,
+      "cachedPromptTokens": 899200,
+      "completionTokens": 533,
+      "reasoningTokens": 350,
+      "totalTokens": 899797
+    },
+    "latencyMs": 21549,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only change is in `SSEStreamingApi.writeSSE` (src/helper/streaming/sse.ts): the id line is now gated on `message.id !== undefined` instead of truthiness, so an empty-string id emits a bare `id: ` field (the intended Last-Event-ID reset) while `undefined` still omits it, exactly as before. The CR/LF guard loop above it is unchanged and still rejects ids containing line breaks. Every caller in the tree (sse.test.tsx, runtime-tests/node, runtime-tests/bun, runtime-tests/lambda, runtime-tests/deno) passes either a non-empty string id or none, so their expected output is unaffected; no caller relies on an empty-string id being dropped. No concrete break found.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899264,
+      "completionTokens": 533,
+      "totalTokens": 899797,
+      "cachedPromptTokens": 899200,
+      "reasoningTokens": 350
+    },
+    "latencyMs": 21549,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxlfr9_35mtas",
+    "finishReason": "stop",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "rawContent": "{\"findings\":[],\"summary\":\"The only change is in `SSEStreamingApi.writeSSE` (src/helper/streaming/sse.ts): the id line is now gated on `message.id !== undefined` instead of truthiness, so an empty-string id emits a bare `id: ` field (the intended Last-Event-ID reset) while `undefined` still omits it, exactly as before. The CR/LF guard loop above it is unchanged and still rejects ids containing line breaks. Every caller in the tree (sse.test.tsx, runtime-tests/node, runtime-tests/bun, runtime-tests/lambda, runtime-tests/deno) passes either a non-empty string id or none, so their expected output is unaffected; no caller relies on an empty-string id being dropped. No concrete break found.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

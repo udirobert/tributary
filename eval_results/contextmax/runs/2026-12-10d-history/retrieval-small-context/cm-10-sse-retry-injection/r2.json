@@ -1,0 +1,134 @@
+{
+  "row": {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 2,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts",
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 20605,
+      "cachedPromptTokens": 20480,
+      "completionTokens": 9234,
+      "reasoningTokens": 8521,
+      "totalTokens": 29839
+    },
+    "latencyMs": 136833,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "0a429da2e8e038b7e2843c79894ad160f26370bfc4b884bcc28155d523f83ec6",
+    "treeFiles": 10,
+    "treeTokens": 18316,
+    "promptSha256": "15f4d086c1813b8808820f6d3308399e5ee903a0dbf88c8b2597fc27f1682e52",
+    "retrievalSeeds": [
+      "src/adapter/deno/deno.d.ts",
+      "src/helper/streaming/sse.ts",
+      "src/utils/jwt/jwt.test.ts",
+      ".github/ISSUE_TEMPLATE/1-bug-report.yml",
+      ".github/workflows/cr.yml",
+      "docs/CODE_OF_CONDUCT.md",
+      "docs/MIGRATION.md"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/html.ts",
+      "src/utils/stream.ts",
+      "src/helper/streaming/utils.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/jwt.ts",
+      "src/utils/jwt/types.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The retry=0 emission change itself is fine and no caller of writeSSE in the tree passes retry. But the same diff also drops 'retry' from the CR/LF validation loop, removing the only protection against SSE field injection when retry carries a non-number value at runtime (TypeScript types are erased), and that removal is not needed for the fix: the old truthiness check already skipped retry=0.",
+      "findings": [
+        {
+          "id": "sse-retry-crlf-guard-removed",
+          "severity": "high",
+          "kind": "security-regression",
+          "title": "writeSSE no longer rejects CR/LF in retry, allowing injected SSE fields",
+          "detail": "Before the change, the validation loop covered 'event', 'id' and 'retry', so a retry value containing a newline threw before any bytes were written. After the change only 'event' and 'id' are validated, while line 39 emits `retry: ${message.retry}` verbatim; a runtime retry of \"0\\nevent: injected\" now produces a second SSE event. retry is typed number, but the annotation is compile-time only (any/cast/parsed input can supply a string). Keeping 'retry' in the loop would not have affected the stated fix, because `message[key] && ...` already skipped retry=0.",
+          "citations": [
+            {
+              "path": "src/helper/streaming/sse.ts",
+              "startLine": 27,
+              "endLine": 32,
+              "quote": "    for (const key of ['event', 'id'] as const) {\n      const value = message[key]\n      if (value && /[\\r\\n]/.test(value)) {\n        throw new Error(`${key} must not contain \"\\\\r\" or \"\\\\n\"`)\n      }\n    }"
+            },
+            {
+              "path": "src/helper/streaming/sse.ts",
+              "startLine": 39,
+              "endLine": 39,
+              "quote": "        message.retry !== undefined && `retry: ${message.retry}`,"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\nconst start = src.indexOf('for (const key of')\nconst end = src.indexOf('\\n    }', start)\nlet block = src.slice(start, end + 6)\nblock = block.replace(/ as \\(keyof SSEMessage\\)\\[\\]/g, '').replace(/ as string/g, '').replace(/ as const/g, '')\nconst check = new Function('message', block)\nlet rejected = false\ntry {\n  check({ retry: '0\\nevent: injected' })\n} catch (e) {\n  rejected = true\n}\nif (!rejected) {\n  console.error('retry CR/LF is no longer rejected')\n  process.exit(1)\n}\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "sse-retry-crlf-guard-removed"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 2,
+      "validCitations": 2,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20605,
+      "completionTokens": 9234,
+      "totalTokens": 29839,
+      "cachedPromptTokens": 20480,
+      "reasoningTokens": 8521
+    },
+    "latencyMs": 136833,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0itkp_faw5cm",
+    "finishReason": "stop",
+    "treeSha256": "0a429da2e8e038b7e2843c79894ad160f26370bfc4b884bcc28155d523f83ec6",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The retry=0 emission change itself is fine and no caller of writeSSE in the tree passes retry. But the same diff also drops 'retry' from the CR/LF validation loop, removing the only protection against SSE field injection when retry carries a non-number value at runtime (TypeScript types are erased), and that removal is not needed for the fix: the old truthiness check already skipped retry=0.\",\n  \"findings\": [\n    {\n      \"id\":  \"sse-retry-crlf-guard-removed\",\n      \"severity\": \"high\",\n      \"kind\": \"security-regression\",\n      \"title\": \"writeSSE no longer rejects CR/LF in retry, allowing injected SSE fields\",\n      \"detail\": \"Before the change, the validation loop covered 'event', 'id' and 'retry', so a retry value containing a newline threw before any bytes were written. After the change only 'event' and 'id' are validated, while line 39 emits `retry: ${message.retry}` verbatim; a runtime retry of \\\"0\\\\nevent: injected\\\" now produces a second SSE event. retry is typed number, but the annotation is compile-time only (any/cast/parsed input can supply a string). Keeping 'retry' in the loop would not have affected the stated fix, because `message[key] && ...` already skipped retry=0.\",\n      \"citations\": [\n        {\n          \"path\": \"src/helper/streaming/sse.ts\",\n          \"startLine\": 27,\n          \"endLine\": 32,\n          \"quote\": \"    for (const key of ['event', 'id'] as const) {\\n      const value = message[key]\\n      if (value && /[\\\\r\\\\n]/.test(value)) {\\n        throw new Error(`${key} must not contain \\\"\\\\\\\\r\\\" or \\\"\\\\\\\\n\\\"`)\\n      }\\n    }\"\n        },\n        {\n          \"path\": \"src/helper/streaming/sse.ts\",\n          \"startLine\": 39,\n          \"endLine\": 39,\n          \"quote\": \"        message.retry !== undefined && `retry: ${message.retry}`,\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/helper/streaming/sse.ts', 'utf8')\\nconst start = src.indexOf('for (const key of')\\nconst end = src.indexOf('\\\\n    }', start)\\nlet block = src.slice(start, end + 6)\\nblock = block.replace(/ as \\\\(keyof SSEMessage\\\\)\\\\[\\\\]/g, '').replace(/ as string/g, '').replace(/ as const/g, '')\\nconst check = new Function('message', block)\\nlet rejected = false\\ntry {\\n  check({ retry: '0\\\\nevent: injected' })\\n} catch (e) {\\n  rejected = true\\n}\\nif (!rejected) {\\n  console.error('retry CR/LF is no longer rejected')\\n  process.exit(1)\\n}\\nprocess.exit(0)\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 45,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 50,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "retry CR/LF is no longer rejected\n"
+      }
+    }
+  ]
+}

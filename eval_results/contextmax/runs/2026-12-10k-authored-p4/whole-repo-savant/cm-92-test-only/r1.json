@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086758,
+      "cachedPromptTokens": 0,
+      "completionTokens": 506,
+      "reasoningTokens": 382,
+      "totalTokens": 1087264
+    },
+    "latencyMs": 38166,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "treeFiles": 519,
+    "treeTokens": 1038183,
+    "promptSha256": "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The patch only adds a regression test (`mergePath('/', '/a') === '/a'`) to `src/utils/url.test.ts`; no production code, exports, or behavior change, so there is no caller or sibling contract to re-check. The assertion holds against `mergePath` in `src/utils/url.ts` (root base collapses to a single leading slash, matching the existing case `expect(mergePath('/', '/api')).toBe('/api')` in `src/client/utils.test.ts`). No break introduced.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086758,
+      "completionTokens": 506,
+      "totalTokens": 1087264,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 382
+    },
+    "latencyMs": 38166,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2qwib_4xtry2",
+    "finishReason": "stop",
+    "treeSha256": "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+    "rawContent": "{\"findings\":[],\"summary\":\"The patch only adds a regression test (`mergePath('/', '/a') === '/a'`) to `src/utils/url.test.ts`; no production code, exports, or behavior change, so there is no caller or sibling contract to re-check. The assertion holds against `mergePath` in `src/utils/url.ts` (root base collapses to a single leading slash, matching the existing case `expect(mergePath('/', '/api')).toBe('/api')` in `src/client/utils.test.ts`). No break introduced.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

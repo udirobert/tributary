@@ -1,0 +1,76 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20025,
+      "cachedPromptTokens": 19968,
+      "completionTokens": 919,
+      "reasoningTokens": 801,
+      "totalTokens": 20944
+    },
+    "latencyMs": 18773,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "treeFiles": 6,
+    "treeTokens": 18054,
+    "promptSha256": "dc24504e60602be463fb1ed539d4930b91d3523e90945a0bce91743d30e932d6",
+    "retrievalSeeds": [
+      "src/utils/cookie.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/client.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/cookie.test.ts",
+      "src/client/client.ts",
+      "src/utils/url.ts",
+      "src/helper/cookie/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only widens the message of the Error thrown for an invalid cookie name in `_serialize`. The callers in the tree (`serialize`/`serializeSigned` in src/utils/cookie.ts and the cookie-header builder in src/client/client.ts) either propagate the exception or let it escape; none inspects the message text, and the test file visible in the tree does not assert on it. The throw still happens at exactly the same point, so no caller's contract changes.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20025,
+      "completionTokens": 919,
+      "totalTokens": 20944,
+      "cachedPromptTokens": 19968,
+      "reasoningTokens": 801
+    },
+    "latencyMs": 18773,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2fh3g_gs05i6",
+    "finishReason": "stop",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff only widens the message of the Error thrown for an invalid cookie name in `_serialize`. The callers in the tree (`serialize`/`serializeSigned` in src/utils/cookie.ts and the cookie-header builder in src/client/client.ts) either propagate the exception or let it escape; none inspects the message text, and the test file visible in the tree does not assert on it. The throw still happens at exactly the same point, so no caller's contract changes.\",\"findings\":[]}"
+  },
+  "replays": []
+}

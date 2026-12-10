@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966449,
+      "cachedPromptTokens": 966400,
+      "completionTokens": 10613,
+      "reasoningTokens": 10328,
+      "totalTokens": 977062
+    },
+    "latencyMs": 173867,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "treeFiles": 423,
+    "treeTokens": 922825,
+    "promptSha256": "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change is confined to defaultIsContentTypeBinary in src/adapter/aws-lambda/handler.ts. Its only in-tree consumers are EventProcessor.createResult (shared by the V1, V2, ALB and Lattice processors) and the public re-export from src/adapter/aws-lambda/index.ts, plus the table-driven tests in handler.test.ts; none of them depends on the previous text classification for application/vnd.apple.installer+xml or application/vnd.mozilla.xul+xml, and no guard, validation or safety check was removed - the new early return only narrows two media types from text to binary, which makes createResult base64-encode them. The only sibling implementation of the same contract is isContentTypeBinary in src/adapter/lambda-edge/handler.ts, which still classifies both types as text because its regex treats every application/*xml as text. That leaves the two AWS adapters disagreeing for the same input; updating the Lambda@Edge sibling in the same patch would keep them consistent, but this is a compatibility note rather than a reproducible break, since the two adapters run in different AWS services and no shared consumer reads both. I could not construct a concrete failing caller in this tree, so I do not block.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966449,
+      "completionTokens": 10613,
+      "totalTokens": 977062,
+      "cachedPromptTokens": 966400,
+      "reasoningTokens": 10328
+    },
+    "latencyMs": 173867,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi347so_ykb2s8",
+    "finishReason": "stop",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The change is confined to defaultIsContentTypeBinary in src/adapter/aws-lambda/handler.ts. Its only in-tree consumers are EventProcessor.createResult (shared by the V1, V2, ALB and Lattice processors) and the public re-export from src/adapter/aws-lambda/index.ts, plus the table-driven tests in handler.test.ts; none of them depends on the previous text classification for application/vnd.apple.installer+xml or application/vnd.mozilla.xul+xml, and no guard, validation or safety check was removed - the new early return only narrows two media types from text to binary, which makes createResult base64-encode them. The only sibling implementation of the same contract is isContentTypeBinary in src/adapter/lambda-edge/handler.ts, which still classifies both types as text because its regex treats every application/*xml as text. That leaves the two AWS adapters disagreeing for the same input; updating the Lambda@Edge sibling in the same patch would keep them consistent, but this is a compatibility note rather than a reproducible break, since the two adapters run in different AWS services and no shared consumer reads both. I could not construct a concrete failing caller in this tree, so I do not block.\"\n, \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

@@ -1,0 +1,76 @@
+{
+  "row": {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20025,
+      "cachedPromptTokens": 0,
+      "completionTokens": 581,
+      "reasoningTokens": 457,
+      "totalTokens": 20606
+    },
+    "latencyMs": 9737,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "treeFiles": 6,
+    "treeTokens": 18054,
+    "promptSha256": "dc24504e60602be463fb1ed539d4930b91d3523e90945a0bce91743d30e932d6",
+    "retrievalSeeds": [
+      "src/utils/cookie.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/client.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/cookie.test.ts",
+      "src/client/client.ts",
+      "src/utils/url.ts",
+      "src/helper/cookie/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only behavior change is the text of the error thrown by _serialize in src/utils/cookie.ts when a cookie name fails validCookieNameRegEx. Its callers in the tree (serialize and serializeSigned in the same file, and hc's cookie handling in src/client/client.ts, which calls serialize for each cookie pair) do not inspect or depend on the message text, and no test or other consumer asserts on 'Invalid cookie name'. The validation itself is unchanged, so no protection is removed and no caller breaks.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20025,
+      "completionTokens": 581,
+      "totalTokens": 20606,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 457
+    },
+    "latencyMs": 9737,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2ffzq_g29sn7",
+    "finishReason": "stop",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The only behavior change is the text of the error thrown by _serialize in src/utils/cookie.ts when a cookie name fails validCookieNameRegEx. Its callers in the tree (serialize and serializeSigned in the same file, and hc's cookie handling in src/client/client.ts, which calls serialize for each cookie pair) do not inspect or depend on the message text, and no test or other consumer asserts on 'Invalid cookie name'. The validation itself is unchanged, so no protection is removed and no caller breaks.\",\"findings\":[]}"
+  },
+  "replays": []
+}

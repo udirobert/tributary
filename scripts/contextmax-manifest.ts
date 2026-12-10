@@ -150,6 +150,13 @@ function main() {
 	const corpusDir = arg("--repo") ?? "/tmp/hono-target";
 	const challengesDir = resolve(process.cwd(), "eval/contextmax/challenges");
 	const paramsPath = join(runDir, "params.json");
+	const invocation = existsSync(paramsPath)
+		? (JSON.parse(readFileSync(paramsPath, "utf8")) as {
+				corpus?: { casesPath?: string };
+			})
+		: undefined;
+	const casesPath =
+		invocation?.corpus?.casesPath ?? "eval/contextmax/cases.yaml";
 
 	const arms: Record<string, unknown> = {};
 	for (const name of readdirSync(runDir).sort()) {
@@ -172,9 +179,7 @@ function main() {
 		corpus: {
 			path: corpusDir,
 			commit: sh(corpusDir, "rev-parse", "HEAD"),
-			casesYamlSha256: sha256(
-				resolve(process.cwd(), "eval/contextmax/cases.yaml"),
-			),
+			casesYamlSha256: sha256(resolve(process.cwd(), casesPath)),
 			challenges: Object.fromEntries(
 				walk(challengesDir).map((file) => [
 					file.slice(challengesDir.length + 1),
@@ -182,9 +187,7 @@ function main() {
 				]),
 			),
 		},
-		invocation: existsSync(paramsPath)
-			? JSON.parse(readFileSync(paramsPath, "utf8"))
-			: undefined,
+		invocation,
 		arms,
 	};
 

@@ -1,0 +1,83 @@
+{
+  "row": {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20504,
+      "cachedPromptTokens": 0,
+      "completionTokens": 229,
+      "reasoningTokens": 113,
+      "totalTokens": 20733
+    },
+    "latencyMs": 3285,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+    "treeFiles": 5,
+    "treeTokens": 18252,
+    "promptSha256": "e9902adfc0cc641daabe67fcda8f06bea7551c5da0615d7d80ef5b4621850766",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono.test.ts",
+      "src/request.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/hono-base.ts",
+      "src/utils/mount.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff adds only two comment lines above `_decodeURI` in src/utils/url.ts; no code, signature, export, or behavior changes, so no caller can be affected. Every use of the helper (`_getQueryParam` name/value decoding, and the optimized key path at src/utils/url.ts line 286) still sees the same function, and the described '+'→space normalization matches the existing body. Nothing to challenge: the merged and base trees are behaviorally identical.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20504,
+      "completionTokens": 229,
+      "totalTokens": 20733,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 113
+    },
+    "latencyMs": 3285,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxfpzp_7zckl6",
+    "finishReason": "stop",
+    "treeSha256": "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The diff adds only two comment lines above `_decodeURI` in src/utils/url.ts; no code, signature, export, or behavior changes, so no caller can be affected. Every use of the helper (`_getQueryParam` name/value decoding, and the optimized key path at src/utils/url.ts line 286) still sees the same function, and the described '+'→space normalization matches the existing body. Nothing to challenge: the merged and base trees are behaviorally identical.\",\"findings\":[]}"
+  },
+  "replays": []
+}

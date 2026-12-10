@@ -1,0 +1,60 @@
+{
+	"run": "2026-12-10k-authored-p4",
+	"note": "Authored-corpus arms under the shipped prompt P4, so the headline gate table is stated under one prompt version. Runs b/c measured under P2, e/h under P3; P4 adds the parallel-implementations rule and the harm-not-delta precision sentence (see run 2026-12-10j). This run measures the two bounded arms and the validated whole-repo arm on the authored corpus under P4.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-target",
+		"casesPath": "eval/contextmax/cases.yaml",
+		"commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+		"cases": 6,
+		"truePositives": ["cm-01-literal-plus", "cm-02-jwt-exp-boundary"],
+		"controls": ["cm-90-comment-only", "cm-91-pure-refactor", "cm-92-test-only", "cm-93-error-message"]
+	},
+	"arms": {
+		"retrieval-small-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000
+		},
+		"retrieval-symbol-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000
+		},
+		"whole-repo-savant": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"promptRevision": {
+		"version": "P4",
+		"appliesTo": ["retrieval-small-context", "retrieval-symbol-context", "whole-repo-savant"]
+	},
+	"disclosures": [
+		"Run 2026-12-10c (P2) remains the frozen gate run; this run is the P4-consistent table. Cases, edits, challenges, budget and repeat count are identical to run c; only the prompt differs.",
+		"Run 2026-12-10h (authored lexical arm, P3) was registered but not launched; it is superseded by this run under the shipped prompt and will not be executed. Run 2026-12-10i (authored whole arms, P3) is likewise superseded and not executed.",
+		"The P4 rules respond to measured misses on the adapter-parity corpus (run 2026-12-10f, P3), not to these authored cases; no authored case is named in the rules.",
+		"No repeat is discarded; every completed repeat is present, including errors if any."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high",
+		"maxTokens": 32768
+	}
+}

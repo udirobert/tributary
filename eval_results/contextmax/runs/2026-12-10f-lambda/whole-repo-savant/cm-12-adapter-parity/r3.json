@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966286,
+      "cachedPromptTokens": 966272,
+      "completionTokens": 901,
+      "reasoningTokens": 715,
+      "totalTokens": 967187
+    },
+    "latencyMs": 18854,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "treeFiles": 423,
+    "treeTokens": 922825,
+    "promptSha256": "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds an early `return true` for `application/vnd.apple.installer+xml` and `application/vnd.mozilla.xul+xml` in `defaultIsContentTypeBinary`. Its only consumers are `EventProcessor.createResult` (which uses it as the default when the `isContentTypeBinary` option is not supplied) and the public re-export from `src/adapter/aws-lambda/index.ts`; no caller in the tree relies on those two media types being treated as text, and no existing test asserts their previous classification. The added pattern handles parameters and case (with `/i` and `\\s*(?:;|$)`), and a user-supplied `isContentTypeBinary` still overrides it. I found no concrete, reproducible break introduced by the change.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966286,
+      "completionTokens": 901,
+      "totalTokens": 967187,
+      "cachedPromptTokens": 966272,
+      "reasoningTokens": 715
+    },
+    "latencyMs": 18854,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0ww8w_865us0",
+    "finishReason": "stop",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "rawContent": "{\"findings\": [], \"summary\": \"The diff only adds an early `return true` for `application/vnd.apple.installer+xml` and `application/vnd.mozilla.xul+xml` in `defaultIsContentTypeBinary`. Its only consumers are `EventProcessor.createResult` (which uses it as the default when the `isContentTypeBinary` option is not supplied) and the public re-export from `src/adapter/aws-lambda/index.ts`; no caller in the tree relies on those two media types being treated as text, and no existing test asserts their previous classification. The added pattern handles parameters and case (with `/i` and `\\\\s*(?:;|$)`), and a user-supplied `isContentTypeBinary` still overrides it. I found no concrete, reproducible break introduced by the change.\", \"verdict\": \"land\"}"
+  },
+  "replays": []
+}

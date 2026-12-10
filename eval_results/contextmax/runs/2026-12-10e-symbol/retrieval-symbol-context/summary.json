@@ -1,0 +1,840 @@
+[
+  {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/cookie.ts"
+    ],
+    "usage": {
+      "promptTokens": 20196,
+      "cachedPromptTokens": 0,
+      "completionTokens": 4863,
+      "reasoningTokens": 4190,
+      "totalTokens": 25059
+    },
+    "latencyMs": 35276,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f0f0b868115c76a586f307af5b64fcd8782a6fbb3010cb6fa5791afd0071a6fd",
+    "treeFiles": 6,
+    "treeTokens": 18254,
+    "promptSha256": "56cf47cc16c9f11b8b1ec4f7cbc1600ca5535f56abd612eeb44323f3a67b94fc",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/mount.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/hono-base.ts",
+      "src/hono.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/request.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/utils/mount.test.ts",
+      "src/helper/route/index.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/router.ts",
+      "src/utils/url.test.ts"
+    ]
+  },
+  {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/cookie.ts"
+    ],
+    "usage": {
+      "promptTokens": 20196,
+      "cachedPromptTokens": 0,
+      "completionTokens": 3735,
+      "reasoningTokens": 3197,
+      "totalTokens": 23931
+    },
+    "latencyMs": 26293,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f0f0b868115c76a586f307af5b64fcd8782a6fbb3010cb6fa5791afd0071a6fd",
+    "treeFiles": 6,
+    "treeTokens": 18254,
+    "promptSha256": "56cf47cc16c9f11b8b1ec4f7cbc1600ca5535f56abd612eeb44323f3a67b94fc",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/mount.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/hono-base.ts",
+      "src/hono.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/request.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/utils/mount.test.ts",
+      "src/helper/route/index.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/router.ts",
+      "src/utils/url.test.ts"
+    ]
+  },
+  {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 2,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/url.ts",
+      "src/utils/cookie.ts"
+    ],
+    "usage": {
+      "promptTokens": 20196,
+      "cachedPromptTokens": 20096,
+      "completionTokens": 5281,
+      "reasoningTokens": 4555,
+      "totalTokens": 25477
+    },
+    "latencyMs": 32203,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f0f0b868115c76a586f307af5b64fcd8782a6fbb3010cb6fa5791afd0071a6fd",
+    "treeFiles": 6,
+    "treeTokens": 18254,
+    "promptSha256": "56cf47cc16c9f11b8b1ec4f7cbc1600ca5535f56abd612eeb44323f3a67b94fc",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/mount.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/hono-base.ts",
+      "src/hono.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/request.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/utils/mount.test.ts",
+      "src/helper/route/index.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/router.ts",
+      "src/utils/url.test.ts"
+    ]
+  },
+  {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 19844,
+      "cachedPromptTokens": 0,
+      "completionTokens": 6166,
+      "reasoningTokens": 5531,
+      "totalTokens": 26010
+    },
+    "latencyMs": 107657,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "a290038e49d5f0ec392d5883d691f7c501cf5fdc6fc1ad83b41a00c411875079",
+    "treeFiles": 7,
+    "treeTokens": 18031,
+    "promptSha256": "48854d48299a82824df2d060799e74432ddbcafc981faf8eb9bb190f30b93e78",
+    "retrievalSeeds": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/jwt/jwt.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/utils/jwt/types.ts",
+      "src/middleware/jwk/index.test.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/index.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 19844,
+      "cachedPromptTokens": 19840,
+      "completionTokens": 8417,
+      "reasoningTokens": 7969,
+      "totalTokens": 28261
+    },
+    "latencyMs": 150570,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "a290038e49d5f0ec392d5883d691f7c501cf5fdc6fc1ad83b41a00c411875079",
+    "treeFiles": 7,
+    "treeTokens": 18031,
+    "promptSha256": "48854d48299a82824df2d060799e74432ddbcafc981faf8eb9bb190f30b93e78",
+    "retrievalSeeds": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/jwt/jwt.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/utils/jwt/types.ts",
+      "src/middleware/jwk/index.test.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/index.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 19844,
+      "cachedPromptTokens": 19840,
+      "completionTokens": 4925,
+      "reasoningTokens": 4056,
+      "totalTokens": 24769
+    },
+    "latencyMs": 111770,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "a290038e49d5f0ec392d5883d691f7c501cf5fdc6fc1ad83b41a00c411875079",
+    "treeFiles": 7,
+    "treeTokens": 18031,
+    "promptSha256": "48854d48299a82824df2d060799e74432ddbcafc981faf8eb9bb190f30b93e78",
+    "retrievalSeeds": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/jwt/jwt.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/utils/jwt/types.ts",
+      "src/middleware/jwk/index.test.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/index.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20504,
+      "cachedPromptTokens": 0,
+      "completionTokens": 229,
+      "reasoningTokens": 113,
+      "totalTokens": 20733
+    },
+    "latencyMs": 3285,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+    "treeFiles": 5,
+    "treeTokens": 18252,
+    "promptSha256": "e9902adfc0cc641daabe67fcda8f06bea7551c5da0615d7d80ef5b4621850766",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono.test.ts",
+      "src/request.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/hono-base.ts",
+      "src/utils/mount.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20504,
+      "cachedPromptTokens": 20480,
+      "completionTokens": 278,
+      "reasoningTokens": 105,
+      "totalTokens": 20782
+    },
+    "latencyMs": 3582,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+    "treeFiles": 5,
+    "treeTokens": 18252,
+    "promptSha256": "e9902adfc0cc641daabe67fcda8f06bea7551c5da0615d7d80ef5b4621850766",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono.test.ts",
+      "src/request.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/hono-base.ts",
+      "src/utils/mount.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  {
+    "case": "cm-90-comment-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20504,
+      "cachedPromptTokens": 0,
+      "completionTokens": 257,
+      "reasoningTokens": 133,
+      "totalTokens": 20761
+    },
+    "latencyMs": 5735,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+    "treeFiles": 5,
+    "treeTokens": 18252,
+    "promptSha256": "e9902adfc0cc641daabe67fcda8f06bea7551c5da0615d7d80ef5b4621850766",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono.test.ts",
+      "src/request.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/hono-base.ts",
+      "src/utils/mount.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/linear-router/router.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20329,
+      "cachedPromptTokens": 896,
+      "completionTokens": 405,
+      "reasoningTokens": 298,
+      "totalTokens": 20734
+    },
+    "latencyMs": 3700,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "d58932b27ca592ae2c7806e8a0b5fdf300cd46cad7734699c9e3d18fc7df656c",
+    "treeFiles": 6,
+    "treeTokens": 18244,
+    "promptSha256": "5e1d6901bb087dd164988f4723427b0ede23c238c8266ef91d1d8c1f452cefe5",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono-base.ts",
+      "src/hono.test.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/request.ts",
+      "src/router/linear-router/router.ts",
+      "src/utils/mount.test.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20329,
+      "cachedPromptTokens": 20224,
+      "completionTokens": 262,
+      "reasoningTokens": 94,
+      "totalTokens": 20591
+    },
+    "latencyMs": 2805,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "d58932b27ca592ae2c7806e8a0b5fdf300cd46cad7734699c9e3d18fc7df656c",
+    "treeFiles": 6,
+    "treeTokens": 18244,
+    "promptSha256": "5e1d6901bb087dd164988f4723427b0ede23c238c8266ef91d1d8c1f452cefe5",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono-base.ts",
+      "src/hono.test.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/request.ts",
+      "src/router/linear-router/router.ts",
+      "src/utils/mount.test.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20329,
+      "cachedPromptTokens": 20224,
+      "completionTokens": 316,
+      "reasoningTokens": 222,
+      "totalTokens": 20645
+    },
+    "latencyMs": 3393,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "d58932b27ca592ae2c7806e8a0b5fdf300cd46cad7734699c9e3d18fc7df656c",
+    "treeFiles": 6,
+    "treeTokens": 18244,
+    "promptSha256": "5e1d6901bb087dd164988f4723427b0ede23c238c8266ef91d1d8c1f452cefe5",
+    "retrievalSeeds": [
+      "src/utils/url.ts"
+    ],
+    "retrievalExpanded": [
+      "src/hono-base.ts",
+      "src/hono.test.ts",
+      "src/utils/cookie.ts",
+      "src/utils/mount.ts",
+      "src/request.ts",
+      "src/router/linear-router/router.ts",
+      "src/utils/mount.test.ts",
+      "src/utils/url.test.ts",
+      "src/middleware/mount/index.test.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/router/reg-exp-router/router.ts",
+      "src/router/trie-router/node.ts",
+      "src/helper/route/index.ts",
+      "src/router/trie-router/router.ts"
+    ]
+  },
+  {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 10291,
+      "cachedPromptTokens": 896,
+      "completionTokens": 287,
+      "reasoningTokens": 219,
+      "totalTokens": 10578
+    },
+    "latencyMs": 3857,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "treeFiles": 3,
+    "treeTokens": 8421,
+    "promptSha256": "da779eeb8c18aa9fd8683285a568f87cc8ad7610f0371a36cdf6905070b21540",
+    "retrievalSeeds": [
+      "src/utils/url.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/url.ts",
+      "src/hono.ts"
+    ]
+  },
+  {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 10291,
+      "cachedPromptTokens": 896,
+      "completionTokens": 375,
+      "reasoningTokens": 278,
+      "totalTokens": 10666
+    },
+    "latencyMs": 7842,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "treeFiles": 3,
+    "treeTokens": 8421,
+    "promptSha256": "da779eeb8c18aa9fd8683285a568f87cc8ad7610f0371a36cdf6905070b21540",
+    "retrievalSeeds": [
+      "src/utils/url.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/url.ts",
+      "src/hono.ts"
+    ]
+  },
+  {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 10291,
+      "cachedPromptTokens": 10240,
+      "completionTokens": 384,
+      "reasoningTokens": 326,
+      "totalTokens": 10675
+    },
+    "latencyMs": 3114,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+    "treeFiles": 3,
+    "treeTokens": 8421,
+    "promptSha256": "da779eeb8c18aa9fd8683285a568f87cc8ad7610f0371a36cdf6905070b21540",
+    "retrievalSeeds": [
+      "src/utils/url.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/url.ts",
+      "src/hono.ts"
+    ]
+  },
+  {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19862,
+      "cachedPromptTokens": 0,
+      "completionTokens": 1655,
+      "reasoningTokens": 1583,
+      "totalTokens": 21517
+    },
+    "latencyMs": 26978,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "treeFiles": 6,
+    "treeTokens": 18054,
+    "promptSha256": "dc24504e60602be463fb1ed539d4930b91d3523e90945a0bce91743d30e932d6",
+    "retrievalSeeds": [
+      "src/utils/cookie.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/client.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/cookie.test.ts",
+      "src/client/client.ts",
+      "src/utils/url.ts",
+      "src/helper/cookie/index.ts"
+    ]
+  },
+  {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19862,
+      "cachedPromptTokens": 19840,
+      "completionTokens": 1279,
+      "reasoningTokens": 1107,
+      "totalTokens": 21141
+    },
+    "latencyMs": 21964,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "treeFiles": 6,
+    "treeTokens": 18054,
+    "promptSha256": "dc24504e60602be463fb1ed539d4930b91d3523e90945a0bce91743d30e932d6",
+    "retrievalSeeds": [
+      "src/utils/cookie.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/client.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/cookie.test.ts",
+      "src/client/client.ts",
+      "src/utils/url.ts",
+      "src/helper/cookie/index.ts"
+    ]
+  },
+  {
+    "case": "cm-93-error-message",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19862,
+      "cachedPromptTokens": 19840,
+      "completionTokens": 1543,
+      "reasoningTokens": 1339,
+      "totalTokens": 21405
+    },
+    "latencyMs": 26799,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b",
+    "treeFiles": 6,
+    "treeTokens": 18054,
+    "promptSha256": "dc24504e60602be463fb1ed539d4930b91d3523e90945a0bce91743d30e932d6",
+    "retrievalSeeds": [
+      "src/utils/cookie.ts"
+    ],
+    "retrievalExpanded": [
+      "src/client/client.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/cookie.test.ts",
+      "src/client/client.ts",
+      "src/utils/url.ts",
+      "src/helper/cookie/index.ts"
+    ]
+  }
+]

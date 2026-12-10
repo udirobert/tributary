@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-91-pure-refactor",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 1086766,
+      "cachedPromptTokens": 1086720,
+      "completionTokens": 310,
+      "reasoningTokens": 213,
+      "totalTokens": 1087076
+    },
+    "latencyMs": 15964,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "treeFiles": 519,
+    "treeTokens": 1038147,
+    "promptSha256": "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only renames the parameter of the local helper _decodeURI in src/utils/url.ts (value -> input) and updates its three uses inside the same function; the helper is private to that file and its only caller, _getQueryParam, passes a string and receives the same string back. No behavior, type, or contract changes, and no caller elsewhere in the tree is affected.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 1086766,
+      "completionTokens": 310,
+      "totalTokens": 1087076,
+      "cachedPromptTokens": 1086720,
+      "reasoningTokens": 213
+    },
+    "latencyMs": 15964,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2qt76_djbliy",
+    "finishReason": "stop",
+    "treeSha256": "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+    "rawContent": "{\"findings\":[],\"summary\":\"The diff only renames the parameter of the local helper _decodeURI in src/utils/url.ts (value -> input) and updates its three uses inside the same function; the helper is private to that file and its only caller, _getQueryParam, passes a string and receives the same string back. No behavior, type, or contract changes, and no caller elsewhere in the tree is affected.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

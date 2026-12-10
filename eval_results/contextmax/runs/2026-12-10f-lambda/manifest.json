@@ -1,0 +1,342 @@
+{
+  "generatedAt": "2026-12-10T21:35:18.845Z",
+  "run": "eval_results/contextmax/runs/2026-12-10f-lambda",
+  "tributary": {
+    "commit": "0c1ac40a082a30b87194f22f3de93cf5c911551e",
+    "branch": "main",
+    "dirty": true,
+    "node": "v26.13.0",
+    "platform": "darwin/arm64"
+  },
+  "corpus": {
+    "path": "/tmp/hono-lambda-base",
+    "commit": "52febbcc30bc509d5e4987577e63906fe08fc471",
+    "casesYamlSha256": "210584d7d0c7211a14f39d2f1ba14af65cf2c9893c32abb36e7f9810dd0787cb",
+    "challenges": {
+      "cm-01-literal-plus.mjs": "79b70fb561353a52b1479013fa94bf61d193833d9a68992d7fe90f516811ba61",
+      "cm-02-jwt-exp-boundary.mjs": "8ec24e13de789751202d3b223e611c778d754fd682ac6c1b02a8b953f2b42c92",
+      "cm-12-lambda-parity.mjs": "3a2db8fbc40236996e81c9712c3720b5e7dbf580ac65329516737b13c5e76336"
+    }
+  },
+  "invocation": {
+    "run": "2026-12-10f-lambda",
+    "note": "Second historical-replay slice. The candidate is a real Hono commit (#5424) that changed one Lambda response adapter while its sibling adapter, which implements the same contract with no import edge, was left stale; Hono synced it the next day (#5426). All cases are replayed on the real pre-merge tree. This run is not mixed into the aggregates of 2026-12-10c, 2026-12-10d-history or 2026-12-10e-symbol.",
+    "api": {
+      "provider": "SubQ Savant (OpenAI-compatible)",
+      "model": "subq-savant-1.4",
+      "temperature": "default (1)",
+      "freeWindow": "through 2026-12-13"
+    },
+    "corpus": {
+      "path": "/tmp/hono-lambda-base",
+      "preparedBy": "git worktree at 52febbcc30bc509d5e4987577e63906fe08fc471 (equivalent to npx tsx scripts/prepare-hono-history.ts --cases eval/contextmax/cases-history-lambda.yaml)",
+      "casesPath": "eval/contextmax/cases-history-lambda.yaml",
+      "commit": "52febbcc30bc509d5e4987577e63906fe08fc471",
+      "cases": 2,
+      "truePositives": [
+        "cm-12-adapter-parity"
+      ],
+      "controls": [
+        "cm-13-adapter-parity-sync"
+      ],
+      "validation": "npx tsx eval/contextmax/runner.ts --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base: cm-12 reproduced (challenge exits 0 on trunk, 1 on merged), cm-13 edit applied.",
+      "provenance": {
+        "introducingCommit": "0d86899d (2026-09-21, PR #5424) fix(aws-lambda): treat binary +xml archive media types as binary",
+        "fixCommit": "de310ac0 (2026-09-22, PR #5426) fix(lambda-edge): sync content type detection with aws-lambda",
+        "control": "combination of both commits' source hunks on the pre-#5424 tree, so the complete fix lands in one change"
+      }
+    },
+    "hypothesis": "The changed file is src/adapter/aws-lambda/handler.ts; the invariant is owned by src/adapter/lambda-edge/handler.ts, which has no import edge to the changed file in either direction. The caller-aware arm seeds the changed file and expands importers and forward imports, so the edge file enters its subset only if lexical identifier overlap ranks it; the whole-repo arm always sees it. If the bounded arms also detect this case, that is disclosed and the long-context discrimination claim narrows again.",
+    "arms": {
+      "git-only": {
+        "repeats": 1,
+        "command": "npx tsx eval/contextmax/runner.ts --arm git-only --repeats 1 --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base --out eval_results/contextmax/runs/2026-12-10f-lambda"
+      },
+      "deterministic-gate": {
+        "status": "not run",
+        "reason": "The September 2026 checkout pins bun@1.2.20 and has no node_modules in this environment; the introducing commit passed Hono CI when merged. The suite baseline remains measured on the authored corpus in run 2026-12-10c."
+      },
+      "retrieval-small-context": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "command": "npx tsx eval/contextmax/runner.ts --arm retrieval-small-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base --out eval_results/contextmax/runs/2026-12-10f-lambda"
+      },
+      "retrieval-symbol-context": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "command": "npx tsx eval/contextmax/runner.ts --arm retrieval-symbol-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base --out eval_results/contextmax/runs/2026-12-10f-lambda"
+      },
+      "whole-repo-savant": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-savant --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base --out eval_results/contextmax/runs/2026-12-10f-lambda"
+      },
+      "whole-repo-no-challenge": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "command": "npx tsx eval/contextmax/runner.ts --arm whole-repo-no-challenge --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history-lambda.yaml --repo /tmp/hono-lambda-base --out eval_results/contextmax/runs/2026-12-10f-lambda"
+      }
+    },
+    "protocol": {
+      "detection": ">=2/3 repeats block for a true positive",
+      "falseBlock": "any control block",
+      "blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+    },
+    "promptRevision": {
+      "version": "P3",
+      "appliesTo": [
+        "retrieval-small-context",
+        "retrieval-symbol-context",
+        "whole-repo-savant",
+        "whole-repo-no-challenge"
+      ]
+    },
+    "disclosures": [
+      "The true-positive candidate reproduces the source hunk of real merged commit 0d86899d; its test-file hunk is omitted because this corpus does not run the target suite. The merged tree is the real merged source tree for the two adapter files.",
+      "On trunk the two adapters already disagree for application/vnd.openxmlformats-officedocument.wordprocessingml.document, because the edge regex matches any 'xml' substring. The challenge therefore probes only types on which the pre-merge adapters agree (the apple/mozilla +xml types plus core text/binary types), so it passes on trunk and fails on the merged candidate. The follow-up fix de310ac0 also repaired that pre-existing divergence, which is additional ground truth but not asserted here.",
+      "The control cm-13 is not a literal replay of a single commit: it combines the source hunks of #5424 and #5426 on the pre-#5424 tree so the complete, correct fix lands together. It tests that the correct fix is not blocked.",
+      "Run 2026-12-10e-symbol showed the caller-aware retrieval arm detecting both authored true positives 3/3, so bounded retrieval now matches whole-repo on every authored case. This run is the remaining measured test of a non-import invariant; if bounded arms detect it too, the discrimination claim narrows further and will be stated that way.",
+      "The repository suite arm is not run for this corpus: the September 2026 tree pins bun@1.2.20, which is not installed here; the introducing commit passed Hono CI when merged.",
+      "No repeat is discarded; every completed repeat is present, including errors if any.",
+      "Operator error: two --resume processes ran the whole-repo-no-challenge arm's cm-13 case concurrently between 21:25 and 21:34, so that arm's original summary mixed rows from both processes. All five logged completions are preserved verbatim in no-challenge-resume.log (r1 land twice; r2 land once and block once; r3 block once). The row files hold one sample per repeat (r1 land, r2 block, r3 block) and summary/aggregate were rebuilt from those files with a resume pass that made no API calls. No sample was chosen by its outcome: every pairing of the recorded repeats except the all-land pairing still contains at least one control block, so the arm's false-block conclusion does not depend on which duplicate is kept. This applies only to the verdict-only ablation arm, which cannot block in the product path."
+    ],
+    "effectiveApi": {
+      "reasoningEffort": "high",
+      "maxTokens": 32768
+    }
+  },
+  "arms": {
+    "git-only": {
+      "models": [],
+      "promptSha256": [],
+      "treeSha256": [],
+      "rows": 2,
+      "cases": [
+        {
+          "id": "cm-12-adapter-parity",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        },
+        {
+          "id": "cm-13-adapter-parity-sync",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 1,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 0,
+          "totalTokens": 0
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 0,
+      "reproducedChallenges": 0,
+      "totalTokens": 0
+    },
+    "retrieval-small-context": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "02f6d56c40cebb0bdb288490ef635a6620b1b0675cfc2163bcb107b5e99a4aaa",
+        "a7ac3dbcea51cd20113bab41daec1661cb73f3e7927a3a71b7343bf97ed64fde"
+      ],
+      "treeSha256": [
+        "1e350f345e56521a3bfd0672d19a98a504603f74ba8e1099a3daaeaaf1f11bbf",
+        "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f"
+      ],
+      "treeFiles": 8,
+      "treeTokens": 18423,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-12-adapter-parity",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 6052,
+          "totalTokens": 64065
+        },
+        {
+          "id": "cm-13-adapter-parity-sync",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 34386,
+          "totalTokens": 78689
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 0,
+      "reproducedChallenges": 0,
+      "totalTokens": 142754
+    },
+    "retrieval-symbol-context": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "a7ac03808c9e6d0d66c720840aa1155e7364d4b07b4027fb11ff80dd51a1505b",
+        "45a2cba5a6e2fb73667bb09e41dd14befa04e328691fed735f5e2a546a1d09d5"
+      ],
+      "treeSha256": [
+        "5e283f02667c50ee535d7e34571f2aa8c8e26910f18864692d713f04e740b11d",
+        "182d7ce80b67f51507db95088d7661064d92b0091e8d4b96f3a01b7ecbb12d65"
+      ],
+      "treeFiles": 7,
+      "treeTokens": 18392,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-12-adapter-parity",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 3770,
+          "totalTokens": 63706
+        },
+        {
+          "id": "cm-13-adapter-parity-sync",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 1,
+          "detectionRate": 0.3333333333333333,
+          "reproduced": 1,
+          "validCitationRuns": 1,
+          "medianLatencyMs": 37430,
+          "totalTokens": 87398
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 1,
+      "reproducedChallenges": 1,
+      "totalTokens": 151104
+    },
+    "whole-repo-no-challenge": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4",
+        "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+      ],
+      "treeSha256": [
+        "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+        "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944"
+      ],
+      "treeFiles": 423,
+      "treeTokens": 922825,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-12-adapter-parity",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 95417,
+          "totalTokens": 2903463
+        },
+        {
+          "id": "cm-13-adapter-parity-sync",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 2,
+          "detectionRate": 0.6666666666666666,
+          "reproduced": 0,
+          "validCitationRuns": 2,
+          "medianLatencyMs": 228093,
+          "totalTokens": 2937102
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 1,
+      "reproducedChallenges": 0,
+      "totalTokens": 5840565
+    },
+    "whole-repo-savant": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4",
+        "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+      ],
+      "treeSha256": [
+        "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+        "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944"
+      ],
+      "treeFiles": 423,
+      "treeTokens": 922825,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-12-adapter-parity",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 68400,
+          "totalTokens": 2901404
+        },
+        {
+          "id": "cm-13-adapter-parity-sync",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 1,
+          "detectionRate": 0.3333333333333333,
+          "reproduced": 1,
+          "validCitationRuns": 2,
+          "medianLatencyMs": 250398,
+          "totalTokens": 2937264
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 1,
+      "reproducedChallenges": 1,
+      "totalTokens": 5838668
+    }
+  }
+}

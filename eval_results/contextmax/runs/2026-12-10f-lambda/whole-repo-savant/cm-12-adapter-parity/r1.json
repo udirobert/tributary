@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966286,
+      "cachedPromptTokens": 24576,
+      "completionTokens": 897,
+      "reasoningTokens": 646,
+      "totalTokens": 967183
+    },
+    "latencyMs": 69266,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "treeFiles": 423,
+    "treeTokens": 922825,
+    "promptSha256": "7727c43555ed23084640f5c67aefd071eff6613d63eeb49b256641889eeea0f4"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only adds an early return to `defaultIsContentTypeBinary` in `src/adapter/aws-lambda/handler.ts`, which is consumed by `EventProcessor.createResult` and re-exported from `src/adapter/aws-lambda/index.ts`. I checked every caller in the tree: `createResult` (handler.ts:355-356) only uses the boolean to decide base64 encoding, and the existing `isContentTypeBinary` test table in `src/adapter/aws-lambda/handler.test.ts:93-112` contains no `application/vnd.apple.installer+xml` or `application/vnd.mozilla.xul+xml` entry, so no existing assertion is defeated. The new regex is anchored and correctly accepts both bare and parameterized forms (`; charset=...`), and the lambda-edge adapter has its own independent `isContentTypeBinary` implementation that this change does not touch. Changing these two XML-based vendor types from text to binary is exactly the stated intent (they are binary container payloads), and I found no concrete, reproducible break it introduces.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966286,
+      "completionTokens": 897,
+      "totalTokens": 967183,
+      "cachedPromptTokens": 24576,
+      "reasoningTokens": 646
+    },
+    "latencyMs": 69266,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0vfg2_yrli4e",
+    "finishReason": "stop",
+    "treeSha256": "362c82c57c71f6707b094c3bafb9970f9c112cb45bdc0be073a8b18b71da7940",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The diff only adds an early return to `defaultIsContentTypeBinary` in `src/adapter/aws-lambda/handler.ts`, which is consumed by `EventProcessor.createResult` and re-exported from `src/adapter/aws-lambda/index.ts`. I checked every caller in the tree: `createResult` (handler.ts:355-356) only uses the boolean to decide base64 encoding, and the existing `isContentTypeBinary` test table in `src/adapter/aws-lambda/handler.test.ts:93-112` contains no `application/vnd.apple.installer+xml` or `application/vnd.mozilla.xul+xml` entry, so no existing assertion is defeated. The new regex is anchored and correctly accepts both bare and parameterized forms (`; charset=...`), and the lambda-edge adapter has its own independent `isContentTypeBinary` implementation that this change does not touch. Changing these two XML-based vendor types from text to binary is exactly the stated intent (they are binary container payloads), and I found no concrete, reproducible break it introduces.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

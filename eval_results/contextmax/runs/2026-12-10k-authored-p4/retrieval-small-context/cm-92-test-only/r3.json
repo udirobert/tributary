@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-92-test-only",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 21286,
+      "cachedPromptTokens": 1024,
+      "completionTokens": 1836,
+      "reasoningTokens": 1687,
+      "totalTokens": 23122
+    },
+    "latencyMs": 39041,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "a6dc09d2bde583d0aa23a8c2a269b198bafe85d16f566236a22ee66f9f471a3c",
+    "treeFiles": 9,
+    "treeTokens": 18419,
+    "promptSha256": "b6f856de3633351af6cae9bfa8cab0c7dc4f8b1056c5689669883582c19eaaba",
+    "retrievalSeeds": [
+      "src/utils/ipaddr.test.ts",
+      "runtime-tests/deno/.vscode/settings.json",
+      "src/utils/encode.test.ts",
+      "src/types.test.ts",
+      "src/utils/ipaddr.ts",
+      "adapters/aws-lambda/src/conninfo.test.ts",
+      "adapters/aws-lambda/src/handler.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/encode.ts",
+      "src/client/index.ts",
+      "src/context.ts",
+      "src/helper/factory/index.ts",
+      "src/helper/testing/index.ts",
+      "src/hono.ts",
+      "src/middleware/powered-by/index.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/utils/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change is test-only: it adds one `it(...)` case inside the existing `describe('mergePath')` block of src/utils/url.test.ts and touches no production code, so no caller or shared contract changes. Note that neither src/utils/url.test.ts nor src/utils/url.ts is present in the serialized whole-repo tree (the manifest lists only 9 files), so the assertion `mergePath('/', '/a')` could not be re-checked against the implementation here; I also could not cite the changed test text under rule 2. I found no concrete, reproducible break and no stale sibling implementation affected by this patch.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 21286,
+      "completionTokens": 1836,
+      "totalTokens": 23122,
+      "cachedPromptTokens": 1024,
+      "reasoningTokens": 1687
+    },
+    "latencyMs": 39041,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2c5iw_h87nit",
+    "finishReason": "stop",
+    "treeSha256": "a6dc09d2bde583d0aa23a8c2a269b198bafe85d16f566236a22ee66f9f471a3c",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"The change is test-only: it adds one `it(...)` case inside the existing `describe('mergePath')` block of src/utils/url.test.ts and touches no production code, so no caller or shared contract changes. Note that neither src/utils/url.test.ts nor src/utils/url.ts is present in the serialized whole-repo tree (the manifest lists only 9 files), so the assertion `mergePath('/', '/a')` could not be re-checked against the implementation here; I also could not cite the changed test text under rule 2. I found no concrete, reproducible break and no stale sibling implementation affected by this patch.\",\"findings\":[]}"
+  },
+  "replays": []
+}

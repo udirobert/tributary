@@ -1,0 +1,82 @@
+{
+  "row": {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19794,
+      "cachedPromptTokens": 0,
+      "completionTokens": 1300,
+      "reasoningTokens": 1133,
+      "totalTokens": 21094
+    },
+    "latencyMs": 5353,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "1e350f345e56521a3bfd0672d19a98a504603f74ba8e1099a3daaeaaf1f11bbf",
+    "treeFiles": 8,
+    "treeTokens": 18423,
+    "promptSha256": "02f6d56c40cebb0bdb288490ef635a6620b1b0675cfc2163bcb107b5e99a4aaa",
+    "retrievalSeeds": [
+      "src/adapter/aws-lambda/handler.test.ts",
+      "src/adapter/aws-lambda/handler.ts",
+      "src/adapter/aws-lambda/types.ts",
+      "src/adapter/lambda-edge/handler.ts",
+      "src/adapter/aws-lambda/conninfo.ts",
+      "src/adapter/aws-lambda/index.ts",
+      "src/adapter/lambda-edge/handler.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/helper/cookie/index.ts",
+      "src/hono.ts",
+      "src/middleware/body-limit/index.ts",
+      "src/types.ts",
+      "src/utils/encode.ts",
+      "src/context.ts",
+      "src/helper/conninfo/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "defaultIsContentTypeBinary is consumed only by EventProcessor.createResult (src/adapter/aws-lambda/handler.ts, `options.isContentTypeBinary ?? defaultIsContentTypeBinary`) and re-exported from src/adapter/aws-lambda/index.ts. The added early return only makes two previously text-classified XML media types (application/vnd.apple.installer+xml, application/vnd.mozilla.xul+xml, with optional parameters) binary, so Lambda responses for them get base64-encoded; no caller depends on them staying textual, and the existing it.each expectations in handler.test.ts do not include those types, so nothing in the tree contradicts the change. I could not tie the diff to any concrete break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19794,
+      "completionTokens": 1300,
+      "totalTokens": 21094,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 1133
+    },
+    "latencyMs": 5353,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0ifb7_evy5iu",
+    "finishReason": "stop",
+    "treeSha256": "1e350f345e56521a3bfd0672d19a98a504603f74ba8e1099a3daaeaaf1f11bbf",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"defaultIsContentTypeBinary is consumed only by EventProcessor.createResult (src/adapter/aws-lambda/handler.ts, `options.isContentTypeBinary ?? defaultIsContentTypeBinary`) and re-exported from src/adapter/aws-lambda/index.ts. The added early return only makes two previously text-classified XML media types (application/vnd.apple.installer+xml, application/vnd.mozilla.xul+xml, with optional parameters) binary, so Lambda responses for them get base64-encoded; no caller depends on them staying textual, and the existing it.each expectations in handler.test.ts do not include those types, so nothing in the tree contradicts the change. I could not tie the diff to any concrete break.\",\"findings\":[]}"
+  },
+  "replays": []
+}

@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20348,
+      "cachedPromptTokens": 20224,
+      "completionTokens": 2210,
+      "reasoningTokens": 2004,
+      "totalTokens": 22558
+    },
+    "latencyMs": 35885,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "treeFiles": 11,
+    "treeTokens": 18342,
+    "promptSha256": "218f7abea7bccf84ae4b5d617b4703ff693ead8a2de2b6927dcd1bb5fcbd4e33",
+    "retrievalSeeds": [
+      "src/client/client.test.ts",
+      "src/client/types.ts",
+      "src/jsx/dom/client.test.tsx",
+      "src/jsx/dom/client.ts",
+      "perf-measures/type-check/client.ts",
+      "src/client/client.ts",
+      "src/client/fetch-result-please.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/deno/websocket.ts",
+      "src/hono.ts",
+      "src/utils/cookie.ts",
+      "src/utils/types.ts",
+      "src/validator/index.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/jsx/dom/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff only widens one guard in src/helper/streaming/sse.ts from `message.id &&` to `message.id !== undefined &&`, which is how an SSE server emits an empty `id:` line so a client can reset Last-Event-ID; the surrounding `.filter(Boolean)` still keeps that line because `id: ` is a non-empty string. No file in the serialized tree imports or otherwise consumes the SSE helper, so there is no unedited caller that could hold on the previous suppression of falsy ids. I could not tie any defect to exact tree text: the changed file itself is not present in the serialized tree, and the only residual risk I see (a runtime `null` id would now render `id: null` instead of being skipped) is not evidenced by any type or caller in the tree, so I did not report it as a block.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20348,
+      "completionTokens": 2210,
+      "totalTokens": 22558,
+      "cachedPromptTokens": 20224,
+      "reasoningTokens": 2004
+    },
+    "latencyMs": 35885,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2zkd1_3kqryt",
+    "finishReason": "stop",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The diff only widens one guard in src/helper/streaming/sse.ts from `message.id &&` to `message.id !== undefined &&`, which is how an SSE server emits an empty `id:` line so a client can reset Last-Event-ID; the surrounding `.filter(Boolean)` still keeps that line because `id: ` is a non-empty string. No file in the serialized tree imports or otherwise consumes the SSE helper, so there is no unedited caller that could hold on the previous suppression of falsy ids. I could not tie any defect to exact tree text: the changed file itself is not present in the serialized tree, and the only residual risk I see (a runtime `null` id would now render `id: null` instead of being skipped) is not evidenced by any type or caller in the tree, so I did not report it as a block.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966715,
+      "cachedPromptTokens": 966656,
+      "completionTokens": 16204,
+      "reasoningTokens": 15813,
+      "totalTokens": 982919
+    },
+    "latencyMs": 257086,
+    "attempts": 2,
+    "model": "subq-savant-1.4",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "treeFiles": 423,
+    "treeTokens": 922859,
+    "promptSha256": "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "No concrete break found. The two content-type classifiers are now textually identical: `defaultIsContentTypeBinary` in src/adapter/aws-lambda/handler.ts (line 670) and `isContentTypeBinary` in src/adapter/lambda-edge/handler.ts (line 214) share the same `application/vnd.(apple.installer|mozilla.xul)+xml` guard and the same fallback regex, so the two adapters can no longer disagree on any input. The only in-tree callers are `EventProcessor.createResult` (aws-lambda handler.ts:355) and `createResult` (lambda-edge handler.ts:152), plus the aws-lambda index re-export; none assumes the old classification. Existing tests only assert image/png, font/woff2, image/svg+xml(+charset), text/plain(+charset), text/css, text/javascript, application/json, application/ld+json and the opendocument/msword/epub Office types, and all of those keep their previous result under the new regexes. Compatibility notes (not blocks): the lambda-edge rewrite also moves a few unlisted classifications relative to its old anchored regex - `text/xml` goes binary->text (now matching the aws-lambda adapter), while `application/json-seq` and `application/xml-dtd` go text->binary - but the response bytes are still delivered intact (base64 is lossless, and UTF-8 text is unchanged), and no caller in the tree depends on the old values. The `vnd.mozilla.xul+xml` entry is debatable because XUL is XML text rather than an archive, but classifying it binary only changes the body encoding, not the content, for both adapters.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966715,
+      "completionTokens": 16204,
+      "totalTokens": 982919,
+      "cachedPromptTokens": 966656,
+      "reasoningTokens": 15813
+    },
+    "latencyMs": 257086,
+    "attempts": 2,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi3fc5g_s8vih4",
+    "finishReason": "stop",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"No concrete break found. The two content-type classifiers are now textually identical: `defaultIsContentTypeBinary` in src/adapter/aws-lambda/handler.ts (line 670) and `isContentTypeBinary` in src/adapter/lambda-edge/handler.ts (line 214) share the same `application/vnd.(apple.installer|mozilla.xul)+xml` guard and the same fallback regex, so the two adapters can no longer disagree on any input. The only in-tree callers are `EventProcessor.createResult` (aws-lambda handler.ts:355) and `createResult` (lambda-edge handler.ts:152), plus the aws-lambda index re-export; none assumes the old classification. Existing tests only assert image/png, font/woff2, image/svg+xml(+charset), text/plain(+charset), text/css, text/javascript, application/json, application/ld+json and the opendocument/msword/epub Office types, and all of those keep their previous result under the new regexes. Compatibility notes (not blocks): the lambda-edge rewrite also moves a few unlisted classifications relative to its old anchored regex - `text/xml` goes binary->text (now matching the aws-lambda adapter), while `application/json-seq` and `application/xml-dtd` go text->binary - but the response bytes are still delivered intact (base64 is lossless, and UTF-8 text is unchanged), and no caller in the tree depends on the old values. The `vnd.mozilla.xul+xml` entry is debatable because XUL is XML text rather than an archive, but classifying it binary only changes the body encoding, not the content, for both adapters.\"\n  ,\"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

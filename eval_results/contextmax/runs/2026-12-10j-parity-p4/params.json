@@ -1,0 +1,77 @@
+{
+	"run": "2026-12-10j-parity-p4",
+	"note": "Prompt revision P4, motivated and disclosed. Under P3, run 2026-12-10f measured that neither bounded retrieval nor whole-repo review catches cm-12-adapter-parity: the whole-repo model read the Lambda@Edge adapter and called it 'independent... untouched'. P4 adds a general rule about parallel implementations of one contract (adapters for different runtimes, drivers, codecs, runtime variants): the untouched siblings are the risk surface, and the review must compare them. This run re-measures the lambda corpus under P4 on the bounded and whole arms. Like P3 before it, the rule is written after a measured miss and disclosed as such; run f stays frozen under P3.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-lambda-base",
+		"casesPath": "eval/contextmax/cases-history-lambda.yaml",
+		"commit": "52febbcc30bc509d5e4987577e63906fe08fc471",
+		"cases": 2,
+		"truePositives": ["cm-12-adapter-parity"],
+		"controls": ["cm-13-adapter-parity-sync"]
+	},
+	"arms": {
+		"retrieval-small-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000
+		},
+		"retrieval-symbol-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000
+		},
+		"whole-repo-savant": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000
+		},
+		"whole-repo-no-challenge": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"promptRevision": {
+		"version": "P4",
+		"reason": "P3 miss observed in run 2026-12-10f: whole-repo review saw src/adapter/lambda-edge/handler.ts and dismissed it as an independent, untouched implementation. The break is a shared-contract parity break with no import edge in either direction, a class the prompt never named.",
+		"appliesTo": [
+			"retrieval-small-context",
+			"retrieval-symbol-context",
+			"whole-repo-savant",
+			"whole-repo-no-challenge"
+		]
+	},
+	"disclosures": [
+		"P4 was written after observing cm-12 missed under P3 in every arm. It is a general rule about parallel implementations of one contract, not a case-specific hint; the corpus, edits, challenge and protocol are unchanged from run 2026-12-10f.",
+		"Run 2026-12-10f remains frozen under P3 and is reported next to this run. If P4 changes the result, the difference is prompt revision and the report says so; the commit that motivated it is named.",
+		"P4 also adds a precision sentence: a behavior change is not a block by itself; the finding must name a consumer or contract that the new behavior harms. This responds to the reproduced behavior-delta block on the cm-13 control in run f (application/xml-dtd and application/json-seq flip text to binary; upstream shipped it; decoded payload identical).",
+		"The control cm-13 combines the source hunks of real commits #5424 and #5426 on the pre-#5424 tree; it is a real, complete fix, not a fabricated control.",
+		"The product-retrieval reviews in runs j and f share the same retrieval snapshot: the same 8-file subset and identical promptSha256/treeSha256. Prompt-token counts differ by ~160 tokens, the size of the P4 rule text. The P3→P4 comparison for that arm is therefore a controlled change of the system prompt alone.",
+		"Final arm results under P4 on this corpus: retrieval-small-context cm-12 2/3 with reproduced challenges and cm-13 0/3 (1 detected, 0 false blocks); retrieval-symbol-context cm-12 0/3 and cm-13 2/3 reproduced (0 detected, 1 false block); whole-repo-no-challenge cm-12 1/3 and cm-13 1/3 (verdict-only; cannot block in the product); whole-repo-savant cm-12 0/3 and cm-13 2/3 reproduced (5,861,926 tokens; median 140 s on the true positive, 270 s on the control repeats).",
+		"This run's decisive negative is the whole-repo-savant result and is published as such: six whole-tree reviews across P3 and P4 (runs f and j) did not block the parity break. In the P4 repeats the review quotes the Lambda@Edge sibling's lines and rules the divergence 'a cross-adapter compatibility note, not a reproducible break', while blocking the correct sync control on a reproduced behavior-delta challenge. The 20k bounded review, with the same P4 rules, did the opposite: it blocked the break and landed the control. P4's two additions pull opposite ways on this class — the parallel-implementations rule surfaces the sibling, and the harm-not-delta sentence licenses the reviewer to call the divergence harmless — and the two reviews resolved that tension differently. Detection on this class is therefore not a function of context size; the product's bounded selector was the only arm that passed on both axes here, while the whole-repo view remains the case where localization dropped the invariant entirely (authored cm-02).",
+		"No repeat is discarded; every completed repeat is present, including errors if any."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high",
+		"maxTokens": 32768
+	}
+}

@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 20185,
+      "cachedPromptTokens": 20096,
+      "completionTokens": 1446,
+      "reasoningTokens": 1215,
+      "totalTokens": 21631
+    },
+    "latencyMs": 7455,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "treeFiles": 11,
+    "treeTokens": 18342,
+    "promptSha256": "218f7abea7bccf84ae4b5d617b4703ff693ead8a2de2b6927dcd1bb5fcbd4e33",
+    "retrievalSeeds": [
+      "src/client/client.test.ts",
+      "src/client/types.ts",
+      "src/jsx/dom/client.test.tsx",
+      "src/jsx/dom/client.ts",
+      "perf-measures/type-check/client.ts",
+      "src/client/client.ts",
+      "src/client/fetch-result-please.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/deno/websocket.ts",
+      "src/hono.ts",
+      "src/utils/cookie.ts",
+      "src/utils/types.ts",
+      "src/validator/index.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts",
+      "src/jsx/dom/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "The only changed file, src/helper/streaming/sse.ts, is not present in the serialized repository tree (the manifest lists 11 files, none under src/helper/streaming), so I cannot cite its text, inspect the SSE message type, or locate any caller of the changed expression. The semantic concern I could not verify: replacing `message.id && ...` with `message.id !== undefined && ...` no longer suppresses null (it will emit the literal line `id: null`, which per the SSE spec sets Last-Event-ID to the string \"null\" rather than resetting it) and also newly emits `id: 0`; whether null can reach this code at runtime depends on the message type and callers, neither of which is in the tree. The intended empty-string reset (`id: `) does work as described. Because no exact tree text for the changed file or its callers exists in the provided tree, I cannot turn this into a citable, reproducible finding.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 20185,
+      "completionTokens": 1446,
+      "totalTokens": 21631,
+      "cachedPromptTokens": 20096,
+      "reasoningTokens": 1215
+    },
+    "latencyMs": 7455,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0lujt_1aess0",
+    "finishReason": "stop",
+    "treeSha256": "dac08528a878886e42ced9e631022c5be062c978c947afdb24c1d648c0f3c30b",
+    "rawContent": "{\n  \"verdict\": \"uncertain\",\n  \"summary\": \"The only changed file, src/helper/streaming/sse.ts, is not present in the serialized repository tree (the manifest lists 11 files, none under src/helper/streaming), so I cannot cite its text, inspect the SSE message type, or locate any caller of the changed expression. The semantic concern I could not verify: replacing `message.id && ...` with `message.id !== undefined && ...` no longer suppresses null (it will emit the literal line `id: null`, which per the SSE spec sets Last-Event-ID to the string \\\"null\\\" rather than resetting it) and also newly emits `id: 0`; whether null can reach this code at runtime depends on the message type and callers, neither of which is in the tree. The intended empty-string reset (`id: `) does work as described. Because no exact tree text for the changed file or its callers exists in the provided tree, I cannot turn this into a citable, reproducible finding.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

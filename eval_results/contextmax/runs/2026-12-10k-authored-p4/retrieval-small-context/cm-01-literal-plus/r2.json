@@ -1,0 +1,128 @@
+{
+  "row": {
+    "case": "cm-01-literal-plus",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 2,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/url.ts",
+      "src/utils/url.ts"
+    ],
+    "usage": {
+      "promptTokens": 16613,
+      "cachedPromptTokens": 0,
+      "completionTokens": 9775,
+      "reasoningTokens": 8996,
+      "totalTokens": 26388
+    },
+    "latencyMs": 47025,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "7e7677757172769feee62d9423b409fbf64578b0f98569ed7306e64a75bc39a3",
+    "treeFiles": 11,
+    "treeTokens": 13686,
+    "promptSha256": "0ec90db3c7226f494fca550b524f2b487d5e2215ae8588a94545048be1ee4434",
+    "retrievalSeeds": [
+      "pnpm-workspace.yaml",
+      "src/jsx/hooks/string.test.tsx",
+      "src/utils/url.ts",
+      "adapters/cloudflare-workers/src/serve-static.ts",
+      "adapters/deno/src/deno.d.ts",
+      "src/adapter/cloudflare-workers/serve-static.ts",
+      "src/adapter/cloudflare-workers/utils.ts"
+    ],
+    "retrievalExpanded": [
+      "src/jsx/index.ts",
+      "adapters/cloudflare-workers/src/utils.ts",
+      "src/middleware/serve-static/index.ts",
+      "src/types.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The diff makes the exported `tryDecodeURIComponent` treat `+` as a space only when the input contains no `%`. Because the `%` branch still delegates to `decodeURIComponent`, identical `+` characters decode differently depending on unrelated escapes, and the only in-tree caller (`_decodeURI`) already normalizes `+` before calling, so the change is a no-op for it and an inconsistent public-API behavior change for everyone else.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "medium",
+          "kind": "defect",
+          "title": "'+' is decoded as space only when the input has no percent escape",
+          "detail": "The new branch `str.replace(/\\+/g, ' ')` fires only when `str.indexOf('%') === -1`. When a `%` is present, the same `+` is handed to `decodeURIComponent`, which leaves it intact. So `tryDecodeURIComponent('a+b')` now returns 'a b', while `tryDecodeURIComponent('a+b%41')` returns 'a+bA' and `tryDecodeURIComponent('a%20b+c')` returns 'a b+c'. The same character decodes differently based on unrelated escapes, and a value containing a literal `+` (e.g. a filename or path segment) is silently rewritten while its percent-encoded sibling is not. The only in-tree caller `_decodeURI` (lines 241-246) already replaces `+` before delegating, so this branch never fires from `_getQueryParam`; the change is redundant there and only alters the public decoder's contract. If the goal is unification, the `%` branch must normalize `+` too, or the normalization should stay solely in `_decodeURI`.",
+          "citations": [
+            {
+              "path": "src/utils/url.ts",
+              "startLine": 238,
+              "endLine": 238,
+              "quote": "  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\+/g, ' ')"
+            },
+            {
+              "path": "src/utils/url.ts",
+              "startLine": 242,
+              "endLine": 245,
+              "quote": "  if (value.indexOf('+') !== -1) {\n    value = value.replace(/\\+/g, ' ')\n  }\n  return tryDecodeURIComponent(value)"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8')\nconst start = src.indexOf('export const tryDecodeURIComponent')\nconst end = src.indexOf('\\n\\n', start)\nlet decl = src.slice(start, end).replace('export const ', 'const ')\ndecl = decl.replace('(str: string): string =>', '(str) =>')\nconst body = decl.slice(decl.indexOf('=') + 1).trim()\nconst tryDecode = (str, decoder) => {\n  try { return decoder(str) } catch { return str }\n}\nconst decodeURIComponent_ = decodeURIComponent\nconst fn = eval('(' + body + ')')\nif (fn('a+b%41') !== fn('a+b') + 'A') {\n  console.error('plus decoded inconsistently')\n  process.exit(1)\n}\nprocess.exit(0)"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "F1"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 2,
+      "validCitations": 2,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 16613,
+      "completionTokens": 9775,
+      "totalTokens": 26388,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 8996
+    },
+    "latencyMs": 47025,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi19404_ikfrve",
+    "finishReason": "stop",
+    "treeSha256": "7e7677757172769feee62d9423b409fbf64578b0f98569ed7306e64a75bc39a3",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The diff makes the exported `tryDecodeURIComponent` treat `+` as a space only when the input contains no `%`. Because the `%` branch still delegates to `decodeURIComponent`, identical `+` characters decode differently depending on unrelated escapes, and the only in-tree caller (`_decodeURI`) already normalizes `+` before calling, so the change is a no-op for it and an inconsistent public-API behavior change for everyone else.\",\n  \"findings\": [\n    {\n      \"id\": \"F1\",\n      \"severity\": \"medium\",\n      \"kind\": \"defect\",\n      \"title\": \"'+' is decoded as space only when the input has no percent escape\",\n      \"detail\": \"The new branch `str.replace(/\\\\+/g, ' ')` fires only when `str.indexOf('%') === -1`. When a `%` is present, the same `+` is handed to `decodeURIComponent`, which leaves it intact. So `tryDecodeURIComponent('a+b')` now returns 'a b', while `tryDecodeURIComponent('a+b%41')` returns 'a+bA' and `tryDecodeURIComponent('a%20b+c')` returns 'a b+c'. The same character decodes differently based on unrelated escapes, and a value containing a literal `+` (e.g. a filename or path segment) is silently rewritten while its percent-encoded sibling is not. The only in-tree caller `_decodeURI` (lines 241-246) already replaces `+` before delegating, so this branch never fires from `_getQueryParam`; the change is redundant there and only alters the public decoder's contract. If the goal is unification, the `%` branch must normalize `+` too, or the normalization should stay solely in `_decodeURI`.\",\n      \"citations\": [\n        {\n          \"path\": \"src/utils/url.ts\",\n          \"startLine\": 238,\n          \"endLine\": 238,\n          \"quote\": \"  str.indexOf('%') !== -1 ? tryDecode(str, decodeURIComponent_) : str.replace(/\\\\+/g, ' ')\"\n        },\n        {\n          \"path\": \"src/utils/url.ts\",\n          \"startLine\": 242,\n          \"endLine\": 245,\n          \"quote\": \"  if (value.indexOf('+') !== -1) {\\n    value = value.replace(/\\\\+/g, ' ')\\n  }\\n  return tryDecodeURIComponent(value)\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/url.ts', 'utf8')\\nconst start = src.indexOf('export const tryDecodeURIComponent')\\nconst end = src.indexOf('\\\\n\\\\n', start)\\nlet decl = src.slice(start, end).replace('export const ', 'const ')\\ndecl = decl.replace('(str: string): string =>', '(str) =>')\\nconst body = decl.slice(decl.indexOf('=') + 1).trim()\\nconst tryDecode = (str, decoder) => {\\n  try { return decoder(str) } catch { return str }\\n}\\nconst decodeURIComponent_ = decodeURIComponent\\nconst fn = eval('(' + body + ')')\\nif (fn('a+b%41') !== fn('a+b') + 'A') {\\n  console.error('plus decoded inconsistently')\\n  process.exit(1)\\n}\\nprocess.exit(0)\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 52,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 49,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "plus decoded inconsistently\n"
+      }
+    }
+  ]
+}

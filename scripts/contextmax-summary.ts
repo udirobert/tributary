@@ -18,6 +18,7 @@ const LABELS: Record<string, string> = {
 	"git-only": "git merge",
 	"deterministic-gate": "repo test suite",
 	"retrieval-small-context": "bounded retrieval",
+	"retrieval-symbol-context": "bounded retrieval (caller-aware)",
 	"whole-repo-no-challenge": "savant (verdict only)",
 	"whole-repo-savant": "savant (validated)",
 };

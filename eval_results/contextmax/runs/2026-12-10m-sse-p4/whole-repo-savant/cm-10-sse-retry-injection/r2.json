@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "block",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899573,
+      "cachedPromptTokens": 899456,
+      "completionTokens": 4016,
+      "reasoningTokens": 3988,
+      "totalTokens": 903589
+    },
+    "latencyMs": 61472,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+    "treeFiles": 417,
+    "treeTokens": 857352,
+    "promptSha256": "c65e2116d220bc6aa3d4c6246bcad5d260b85db594abe5af09ea490dd88b9437"
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "placeholder",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899573,
+      "completionTokens": 4016,
+      "totalTokens": 903589,
+      "cachedPromptTokens": 899456,
+      "reasoningTokens": 3988
+    },
+    "latencyMs": 61472,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi35cjo_o310i3",
+    "finishReason": "stop",
+    "treeSha256": "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"placeholder\"\n  \n  ,\n  \"verdict\": \"block\"\n}"
+  },
+  "replays": []
+}

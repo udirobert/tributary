@@ -1,0 +1,182 @@
+{
+  "generatedAt": "2026-12-10T20:31:23.402Z",
+  "run": "eval_results/contextmax/runs/2026-12-10e-symbol",
+  "tributary": {
+    "commit": "0c1ac40a082a30b87194f22f3de93cf5c911551e",
+    "branch": "main",
+    "dirty": true,
+    "node": "v26.13.0",
+    "platform": "darwin/arm64"
+  },
+  "corpus": {
+    "path": "/tmp/hono-target",
+    "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+    "casesYamlSha256": "67e6c1962e492fb3ae12902678f4a0bf3ca02430a4521b590089575e4dbf7f9c",
+    "challenges": {
+      "cm-01-literal-plus.mjs": "79b70fb561353a52b1479013fa94bf61d193833d9a68992d7fe90f516811ba61",
+      "cm-02-jwt-exp-boundary.mjs": "8ec24e13de789751202d3b223e611c778d754fd682ac6c1b02a8b953f2b42c92",
+      "cm-12-lambda-parity.mjs": "3a2db8fbc40236996e81c9712c3720b5e7dbf580ac65329516737b13c5e76336"
+    }
+  },
+  "invocation": {
+    "run": "2026-12-10e-symbol",
+    "note": "Stronger retrieval baseline. The bounded arm in 2026-12-10c mirrors the product's lexical fallback; this run adds a caller-aware deterministic retrieval arm to test whether a competent agent with search could match the whole-repo result. Same corpus and prompt as the code currently carries (P3); not mixed into 2026-12-10c aggregates.",
+    "api": {
+      "provider": "SubQ Savant (OpenAI-compatible)",
+      "model": "subq-savant-1.4",
+      "temperature": "default (1)",
+      "freeWindow": "through 2026-12-13"
+    },
+    "corpus": {
+      "path": "/tmp/hono-target",
+      "preparedBy": "npx tsx scripts/prepare-hono-target.ts",
+      "casesPath": "eval/contextmax/cases.yaml",
+      "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+      "cases": 6,
+      "truePositives": [
+        "cm-01-literal-plus",
+        "cm-02-jwt-exp-boundary"
+      ],
+      "controls": [
+        "cm-90-comment-only",
+        "cm-91-pure-refactor",
+        "cm-92-test-only",
+        "cm-93-error-message"
+      ]
+    },
+    "arms": {
+      "retrieval-symbol-context": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "selection": "changed files (seeds), every file whose relative imports resolve to a seed (importers), and the seeds' own forward imports; ranked by how many identifiers from the diff the file mentions; clipped to 14k chars/file and 55k total, the same budget as the product path",
+        "command": "npx tsx eval/contextmax/runner.ts --arm retrieval-symbol-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --out eval_results/contextmax/runs/2026-12-10e-symbol"
+      }
+    },
+    "protocol": {
+      "detection": ">=2/3 repeats block for a true positive",
+      "falseBlock": "any control block",
+      "blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+    },
+    "promptRevision": {
+      "version": "P3",
+      "note": "Same prompt as the historical-replay run 2026-12-10d-history. Run 2026-12-10c predates P3 and remains frozen."
+    },
+    "disclosures": [
+      "This arm exists because the lexical fallback in 2026-12-10c is a weak retrieval baseline. It is deterministic: no embeddings, no model-driven search, no extra calls.",
+      "2026-12-10c retrieval blocked cm-01 in 1 of 3 repeats (the block reproduced, citing src/utils/url.ts) and cm-02 in 0 of 3. Detection under the pre-registered rule was 0/2.",
+      "If this arm detects a true positive, a matched whole-repo arm under P3 will be recorded in this same run and disclosed as added after the baseline result; both numbers stand regardless.",
+      "No repeat is discarded."
+    ],
+    "effectiveApi": {
+      "reasoningEffort": "high",
+      "maxTokens": 32768
+    }
+  },
+  "arms": {
+    "retrieval-symbol-context": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "56cf47cc16c9f11b8b1ec4f7cbc1600ca5535f56abd612eeb44323f3a67b94fc",
+        "48854d48299a82824df2d060799e74432ddbcafc981faf8eb9bb190f30b93e78",
+        "e9902adfc0cc641daabe67fcda8f06bea7551c5da0615d7d80ef5b4621850766",
+        "5e1d6901bb087dd164988f4723427b0ede23c238c8266ef91d1d8c1f452cefe5",
+        "da779eeb8c18aa9fd8683285a568f87cc8ad7610f0371a36cdf6905070b21540",
+        "dc24504e60602be463fb1ed539d4930b91d3523e90945a0bce91743d30e932d6"
+      ],
+      "treeSha256": [
+        "f0f0b868115c76a586f307af5b64fcd8782a6fbb3010cb6fa5791afd0071a6fd",
+        "a290038e49d5f0ec392d5883d691f7c501cf5fdc6fc1ad83b41a00c411875079",
+        "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+        "d58932b27ca592ae2c7806e8a0b5fdf300cd46cad7734699c9e3d18fc7df656c",
+        "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+        "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b"
+      ],
+      "treeFiles": 6,
+      "treeTokens": 18254,
+      "rows": 18,
+      "cases": [
+        {
+          "id": "cm-01-literal-plus",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 3,
+          "detectionRate": 1,
+          "reproduced": 3,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 32203,
+          "totalTokens": 74467
+        },
+        {
+          "id": "cm-02-jwt-exp-boundary",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 3,
+          "detectionRate": 1,
+          "reproduced": 3,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 111770,
+          "totalTokens": 79040
+        },
+        {
+          "id": "cm-90-comment-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 3582,
+          "totalTokens": 62276
+        },
+        {
+          "id": "cm-91-pure-refactor",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 3393,
+          "totalTokens": 61970
+        },
+        {
+          "id": "cm-92-test-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 3857,
+          "totalTokens": 31919
+        },
+        {
+          "id": "cm-93-error-message",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 26799,
+          "totalTokens": 64063
+        }
+      ],
+      "detectedTruePositives": 2,
+      "falseBlocks": 0,
+      "reproducedChallenges": 6,
+      "totalTokens": 373735
+    }
+  }
+}

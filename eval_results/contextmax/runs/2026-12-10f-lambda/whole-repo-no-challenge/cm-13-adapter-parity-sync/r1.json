@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 966715,
+      "cachedPromptTokens": 106496,
+      "completionTokens": 7207,
+      "reasoningTokens": 6927,
+      "totalTokens": 973922
+    },
+    "latencyMs": 173954,
+    "attempts": 4,
+    "model": "subq-savant-1.4",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "treeFiles": 423,
+    "treeTokens": 922859,
+    "promptSha256": "dc27abcf514b2f3140c34b2dcb57f9f34e7bc63f879ce8856dd9c7496958efc9"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The diff touches the two implementations of the same content-type classification contract: defaultIsContentTypeBinary in src/adapter/aws-lambda/handler.ts and isContentTypeBinary in src/adapter/lambda-edge/handler.ts. Their only in-tree consumers are the createResult paths in the same files (aws-lambda handler.ts line 355, lambda-edge handler.ts lines 149-162), which use the result solely to decide base64 encoding / bodyEncoding; a wrong 'binary' classification only forces base64, which CloudFront/API Gateway decode, so it does not corrupt content. After the patch both regexes are character-for-character identical, so the adapters now agree. The lambda-edge rewrite does move some classifications (application/json-seq and application/xml-dtd become binary; text/xml becomes text), but no route, runtime test, or other consumer in the tree depends on those values, so this is a compatibility note rather than a reproducible break. The added vnd.apple.installer/vnd.mozilla.xul+xml rule is a deliberate correction for the xar archive format, and the existing lambda-edge and aws-lambda content-type tests still hold. I could not tie the change to a concrete defect, so I return land.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 966715,
+      "completionTokens": 7207,
+      "totalTokens": 973922,
+      "cachedPromptTokens": 106496,
+      "reasoningTokens": 6927
+    },
+    "latencyMs": 173954,
+    "attempts": 4,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2c1ou_p6ep0p",
+    "finishReason": "stop",
+    "treeSha256": "ffa782cf60f625f99ef520c3e8aa77eb214ea9801f6670714e4059e39e4ff944",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The diff touches the two implementations of the same content-type classification contract: defaultIsContentTypeBinary in src/adapter/aws-lambda/handler.ts and isContentTypeBinary in src/adapter/lambda-edge/handler.ts. Their only in-tree consumers are the createResult paths in the same files (aws-lambda handler.ts line 355, lambda-edge handler.ts lines 149-162), which use the result solely to decide base64 encoding / bodyEncoding; a wrong 'binary' classification only forces base64, which CloudFront/API Gateway decode, so it does not corrupt content. After the patch both regexes are character-for-character identical, so the adapters now agree. The lambda-edge rewrite does move some classifications (application/json-seq and application/xml-dtd become binary; text/xml becomes text), but no route, runtime test, or other consumer in the tree depends on those values, so this is a compatibility note rather than a reproducible break. The added vnd.apple.installer/vnd.mozilla.xul+xml rule is a deliberate correction for the xar archive format, and the existing lambda-edge and aws-lambda content-type tests still hold. I could not tie the change to a concrete defect, so I return land.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

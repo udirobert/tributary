@@ -1,0 +1,116 @@
+{
+  "generatedAt": "2026-12-10T20:48:40.078Z",
+  "run": "eval_results/contextmax/runs/2026-12-10g-symbol-history",
+  "tributary": {
+    "commit": "0c1ac40a082a30b87194f22f3de93cf5c911551e",
+    "branch": "main",
+    "dirty": true,
+    "node": "v26.13.0",
+    "platform": "darwin/arm64"
+  },
+  "corpus": {
+    "path": "/tmp/hono-sse-base",
+    "commit": "d7964503c956ae4af78597b7b11a05f9e5e73d2d",
+    "casesYamlSha256": "1823f8c5f7516e8fad5ac65264387c7afcc686e251820077a513d4471017d064",
+    "challenges": {
+      "cm-01-literal-plus.mjs": "79b70fb561353a52b1479013fa94bf61d193833d9a68992d7fe90f516811ba61",
+      "cm-02-jwt-exp-boundary.mjs": "8ec24e13de789751202d3b223e611c778d754fd682ac6c1b02a8b953f2b42c92",
+      "cm-12-lambda-parity.mjs": "3a2db8fbc40236996e81c9712c3720b5e7dbf580ac65329516737b13c5e76336"
+    }
+  },
+  "invocation": {
+    "run": "2026-12-10g-symbol-history",
+    "note": "Amendment run: the caller-aware retrieval arm (added in 2026-12-10e-symbol) measured on the historical-replay corpus of 2026-12-10d-history. It uses the same corpus, prompt revision and protocol as run d; it is a separate run so run d's aggregates stay frozen as launched.",
+    "api": {
+      "provider": "SubQ Savant (OpenAI-compatible)",
+      "model": "subq-savant-1.4",
+      "temperature": "default (1)",
+      "freeWindow": "through 2026-12-13"
+    },
+    "corpus": {
+      "path": "/tmp/hono-sse-base",
+      "casesPath": "eval/contextmax/cases-history.yaml",
+      "commit": "d7964503c956ae4af78597b7b11a05f9e5e73d2d",
+      "cases": 2
+    },
+    "arms": {
+      "retrieval-symbol-context": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000,
+        "command": "npx tsx eval/contextmax/runner.ts --arm retrieval-symbol-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases-history.yaml --repo /tmp/hono-sse-base --out eval_results/contextmax/runs/2026-12-10g-symbol-history"
+      }
+    },
+    "protocol": {
+      "detection": ">=2/3 repeats block for a true positive",
+      "falseBlock": "any control block",
+      "blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+    },
+    "promptRevision": {
+      "version": "P3",
+      "appliesTo": [
+        "retrieval-symbol-context"
+      ]
+    },
+    "disclosures": [
+      "This run exists because run d's retrieval-small-context arm was registered but its launch was interrupted before it started; run d is completed separately under its own registration. This run measures the newer caller-aware variant on the same historical corpus.",
+      "The true-positive candidate is the parent of real merged commit aeba9ece; the edits reproduce that commit exactly. The ground-truth invariant is the regression test added by Hono's later fix 79f23af6.",
+      "The control cm-11 applies only the id-predicate hunk of real commit 44f88432 to the same base tree.",
+      "No repeat is discarded; every completed repeat is present, including errors if any."
+    ],
+    "effectiveApi": {
+      "reasoningEffort": "high",
+      "maxTokens": 32768
+    }
+  },
+  "arms": {
+    "retrieval-symbol-context": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "c029bca72b0ba11c01f453b802ac270ca92389ba56e409c48c2eb02485e3122c",
+        "647adb749ce82ced0ce8b8a6f37a2fe09584a77b1eb29be3a645e5f1285c146c"
+      ],
+      "treeSha256": [
+        "793b5c7513fbd390001b033fdeb99529153731bdfdde166979cbf8081b0e9b17",
+        "f970521782ad09354c7e0f311c8b3cc26c11308e26d2d29dccdc8bdeb0ebcf7f"
+      ],
+      "treeFiles": 6,
+      "treeTokens": 8439,
+      "rows": 6,
+      "cases": [
+        {
+          "id": "cm-10-sse-retry-injection",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 3,
+          "detectionRate": 1,
+          "reproduced": 3,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 177087,
+          "totalTokens": 65690
+        },
+        {
+          "id": "cm-11-sse-empty-id",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 95162,
+          "totalTokens": 42157
+        }
+      ],
+      "detectedTruePositives": 1,
+      "falseBlocks": 0,
+      "reproducedChallenges": 3,
+      "totalTokens": 107847
+    }
+  }
+}

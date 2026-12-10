@@ -1,0 +1,86 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19989,
+      "cachedPromptTokens": 19968,
+      "completionTokens": 4227,
+      "reasoningTokens": 3841,
+      "totalTokens": 24216
+    },
+    "latencyMs": 17404,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "182d7ce80b67f51507db95088d7661064d92b0091e8d4b96f3a01b7ecbb12d65",
+    "treeFiles": 5,
+    "treeTokens": 18360,
+    "promptSha256": "45a2cba5a6e2fb73667bb09e41dd14befa04e328691fed735f5e2a546a1d09d5",
+    "retrievalSeeds": [
+      "src/adapter/aws-lambda/handler.ts",
+      "src/adapter/lambda-edge/handler.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/aws-lambda/handler.test.ts",
+      "src/adapter/lambda-edge/handler.test.ts",
+      "runtime-tests/lambda/index.test.ts",
+      "runtime-tests/lambda-edge/index.test.ts",
+      "runtime-tests/lambda/stream.test.ts",
+      "src/types.ts",
+      "runtime-tests/lambda/mock.ts",
+      "runtime-tests/lambda/stream-mock.ts",
+      "src/adapter/aws-lambda/types.ts",
+      "runtime-tests/lambda/stream-backpressure.test.ts",
+      "src/adapter/aws-lambda/index.ts",
+      "src/adapter/lambda-edge/conninfo.test.ts",
+      "src/adapter/lambda-edge/conninfo.ts",
+      "src/utils/encode.ts",
+      "src/adapter/lambda-edge/index.ts",
+      "src/hono.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "Both touched exports are the only symbols whose behavior changed, and every in-tree caller still holds. `defaultIsContentTypeBinary` (src/adapter/aws-lambda/handler.ts) is used by `EventProcessor.createResult` and by src/adapter/aws-lambda/handler.test.ts:92-113; the added guard only short-circuits `application/vnd.apple.installer+xml` and `application/vnd.mozilla.xul+xml` to binary and leaves the existing regex untouched, so the existing table (image/png, font/woff2, application/json, application/ld+json, application/vnd.oasis.opendocument.text, ...) is unaffected. `isContentTypeBinary` (src/adapter/lambda-edge/handler.ts) is used by `createResult` (line 152) and by src/adapter/lambda-edge/handler.test.ts:9-23; I re-evaluated every assertion in that table against the new regex (image/png true, font/woff2 true, image/svg+xml false, image/svg+xml; charset=UTF-8 false, text/plain false, text/plain; charset=UTF-8 false, text/css false, text/javascript false, application/json false, application/ld+json false) and all still hold. The replacement of the edge regex with the aws-lambda regex does shift classification for some non-tested MIME strings (e.g. the second alternative is unanchored and no longer restricted to `application/`, so `application/json-seq` or `application/xml-dtd` now classify as binary), but no caller or test in the tree relies on those, and the deterministic gate passes, so I cannot tie the change to a concrete, reproducible break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19989,
+      "completionTokens": 4227,
+      "totalTokens": 24216,
+      "cachedPromptTokens": 19968,
+      "reasoningTokens": 3841
+    },
+    "latencyMs": 17404,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0k3rj_834sz4",
+    "finishReason": "stop",
+    "treeSha256": "182d7ce80b67f51507db95088d7661064d92b0091e8d4b96f3a01b7ecbb12d65",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"Both touched exports are the only symbols whose behavior changed, and every in-tree caller still holds. `defaultIsContentTypeBinary` (src/adapter/aws-lambda/handler.ts) is used by `EventProcessor.createResult` and by src/adapter/aws-lambda/handler.test.ts:92-113; the added guard only short-circuits `application/vnd.apple.installer+xml` and `application/vnd.mozilla.xul+xml` to binary and leaves the existing regex untouched, so the existing table (image/png, font/woff2, application/json, application/ld+json, application/vnd.oasis.opendocument.text, ...) is unaffected. `isContentTypeBinary` (src/adapter/lambda-edge/handler.ts) is used by `createResult` (line 152) and by src/adapter/lambda-edge/handler.test.ts:9-23; I re-evaluated every assertion in that table against the new regex (image/png true, font/woff2 true, image/svg+xml false, image/svg+xml; charset=UTF-8 false, text/plain false, text/plain; charset=UTF-8 false, text/css false, text/javascript false, application/json false, application/ld+json false) and all still hold. The replacement of the edge regex with the aws-lambda regex does shift classification for some non-tested MIME strings (e.g. the second alternative is unanchored and no longer restricted to `application/`, so `application/json-seq` or `application/xml-dtd` now classify as binary), but no caller or test in the tree relies on those, and the deterministic gate passes, so I cannot tie the change to a concrete, reproducible break.\" ,\"findings\":[]}"
+  },
+  "replays": []
+}

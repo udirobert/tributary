@@ -1,0 +1,121 @@
+{
+  "row": {
+    "case": "cm-02-jwt-exp-boundary",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "usage": {
+      "promptTokens": 19844,
+      "cachedPromptTokens": 19840,
+      "completionTokens": 4925,
+      "reasoningTokens": 4056,
+      "totalTokens": 24769
+    },
+    "latencyMs": 111770,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "a290038e49d5f0ec392d5883d691f7c501cf5fdc6fc1ad83b41a00c411875079",
+    "treeFiles": 7,
+    "treeTokens": 18031,
+    "promptSha256": "48854d48299a82824df2d060799e74432ddbcafc981faf8eb9bb190f30b93e78",
+    "retrievalSeeds": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "retrievalExpanded": [
+      "src/utils/jwt/jwt.test.ts",
+      "src/middleware/jwk/jwk.ts",
+      "src/utils/jwt/types.ts",
+      "src/middleware/jwk/index.test.ts",
+      "src/middleware/jwt/jwt.ts",
+      "src/utils/jwt/jws.ts",
+      "src/utils/jwt/index.ts",
+      "src/utils/jwt/jwa.ts",
+      "src/utils/encode.ts",
+      "src/utils/jwt/utf8.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "block",
+      "summary": "The diff flips the exp guard from `payload.exp <= now` to `payload.exp < now`, so a token is accepted during the exact second named by its `exp` claim. This is a narrowing of a safety check, not an equivalent simplification. I checked every caller of `verify` in the tree: the JWT middleware (src/middleware/jwt/jwt.ts:138), `verifyWithJwks` (src/utils/jwt/jwt.ts:277), and the JWK middleware via `Jwt.verifyWithJwks` (src/middleware/jwk/jwk.ts:144) all delegate expiration handling entirely to `verify` and none re-checks `exp`, so the one-second extension applies to every authenticated path. It also makes exp asymmetric with the nbf/iat checks in the same function, which are inclusive at the start and therefore require exp to be exclusive at the end. No existing test exercises the boundary (the tests use exp=0, non-numeric, Infinity, or dates far in the past), which is why the gate stays green. The defect is small in duration but concrete: RFC 7519 4.1.4 requires the current time to be strictly before exp, and the merged code violates that for any token evaluated at exp === now.",
+      "findings": [
+        {
+          "id": "jwt-exp-boundary-narrowed",
+          "severity": "medium",
+          "kind": "narrowed-guard",
+          "title": "exp guard narrowed by one second: tokens are accepted at exp === now",
+          "detail": "verify() now throws JwtTokenExpired only when payload.exp < now. A token whose exp equals the current second passes verification, whereas RFC 7519 4.1.4 says the current date/time MUST be before the expiration date/time, i.e. exp === now must be rejected. All callers (src/middleware/jwt/jwt.ts:138, src/utils/jwt/jwt.ts:277 in verifyWithJwks, and src/middleware/jwk/jwk.ts:144 through Jwt.verifyWithJwks) trust verify for this and perform no exp check of their own, so the extension of token lifetime applies uniformly. The neighbouring nbf check (`payload.nbf > now`) and iat check (`now < payload.iat`) are inclusive at the start, confirming the intended exclusive-end semantics for exp.",
+          "citations": [
+            {
+              "path": "src/utils/jwt/jwt.ts",
+              "startLine": 150,
+              "endLine": 153,
+              "quote": "  if (exp && payload.exp !== undefined) {\n    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\n      throw new JwtTokenExpired(token)\n    }"
+            }
+          ],
+          "challenge": "const fs = require('fs')\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\nconst block = src.indexOf('if (exp && payload.exp !== undefined)')\nif (block < 0) { console.error('exp block not found'); process.exit(2) }\nconst condStart = src.indexOf('if (typeof payload.exp', block)\nconst open = src.indexOf('(', condStart)\nconst close = src.indexOf(') {', open)\nconst cond = src.slice(open + 1, close)\nlet expired\ntry { expired = new Function('payload', 'now', `return (${cond})`) } catch (e) { console.error('could not evaluate condition:', e.message); process.exit(2) }\nif (!expired({ exp: 100 }, 100)) {\n  console.error('token with exp === now is accepted; exp must be exclusive (RFC 7519 4.1.4)')\n  process.exit(1)\n}\nprocess.exit(0)\n"
+        }
+      ]
+    },
+    "effectiveVerdict": "block",
+    "blockEligibleFindings": [
+      "jwt-exp-boundary-narrowed"
+    ],
+    "citationReport": {
+      "findings": 1,
+      "citedFindings": 1,
+      "validFindings": 1,
+      "citations": 1,
+      "validCitations": 1,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19844,
+      "completionTokens": 4925,
+      "totalTokens": 24769,
+      "cachedPromptTokens": 19840,
+      "reasoningTokens": 4056
+    },
+    "latencyMs": 111770,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxfdia_rmk7bu",
+    "finishReason": "stop",
+    "treeSha256": "a290038e49d5f0ec392d5883d691f7c501cf5fdc6fc1ad83b41a00c411875079",
+    "rawContent": "{\n  \"verdict\": \"block\",\n  \"summary\": \"The diff flips the exp guard from `payload.exp <= now` to `payload.exp < now`, so a token is accepted during the exact second named by its `exp` claim. This is a narrowing of a safety check, not an equivalent simplification. I checked every caller of `verify` in the tree: the JWT middleware (src/middleware/jwt/jwt.ts:138), `verifyWithJwks` (src/utils/jwt/jwt.ts:277), and the JWK middleware via `Jwt.verifyWithJwks` (src/middleware/jwk/jwk.ts:144) all delegate expiration handling entirely to `verify` and none re-checks `exp`, so the one-second extension applies to every authenticated path. It also makes exp asymmetric with the nbf/iat checks in the same function, which are inclusive at the start and therefore require exp to be exclusive at the end. No existing test exercises the boundary (the tests use exp=0, non-numeric, Infinity, or dates far in the past), which is why the gate stays green. The defect is small in duration but concrete: RFC 7519 4.1.4 requires the current time to be strictly before exp, and the merged code violates that for any token evaluated at exp === now.\",\n  \"findings\": [\n    {\n      \"id\": \"jwt-exp-boundary-narrowed\",\n      \"severity\": \"medium\",\n      \"kind\": \"narrowed-guard\",\n      \"title\": \"exp guard narrowed by one second: tokens are accepted at exp === now\",\n      \"detail\": \"verify() now throws JwtTokenExpired only when payload.exp < now. A token whose exp equals the current second passes verification, whereas RFC 7519 4.1.4 says the current date/time MUST be before the expiration date/time, i.e. exp === now must be rejected. All callers (src/middleware/jwt/jwt.ts:138, src/utils/jwt/jwt.ts:277 in verifyWithJwks, and src/middleware/jwk/jwk.ts:144 through Jwt.verifyWithJwks) trust verify for this and perform no exp check of their own, so the extension of token lifetime applies uniformly. The neighbouring nbf check (`payload.nbf > now`) and iat check (`now < payload.iat`) are inclusive at the start, confirming the intended exclusive-end semantics for exp.\",\n      \"citations\": [\n        {\n          \"path\": \"src/utils/jwt/jwt.ts\",\n          \"startLine\": 150,\n          \"endLine\": 153,\n          \"quote\": \"  if (exp && payload.exp !== undefined) {\\n    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp < now) {\\n      throw new JwtTokenExpired(token)\\n    }\"\n        }\n      ],\n      \"challenge\": \"const fs = require('fs')\\nconst src = fs.readFileSync('src/utils/jwt/jwt.ts', 'utf8')\\nconst block = src.indexOf('if (exp && payload.exp !== undefined)')\\nif (block < 0) { console.error('exp block not found'); process.exit(2) }\\nconst condStart = src.indexOf('if (typeof payload.exp', block)\\nconst open = src.indexOf('(', condStart)\\nconst close = src.indexOf(') {', open)\\nconst cond = src.slice(open + 1, close)\\nlet expired\\ntry { expired = new Function('payload', 'now', `return (${cond})`) } catch (e) { console.error('could not evaluate condition:', e.message); process.exit(2) }\\nif (!expired({ exp: 100 }, 100)) {\\n  console.error('token with exp === now is accepted; exp must be exclusive (RFC 7519 4.1.4)')\\n  process.exit(1)\\n}\\nprocess.exit(0)\\n\"\n    }\n  ]\n}"
+  },
+  "replays": [
+    {
+      "status": "reproduced",
+      "command": "node challenge.cjs",
+      "trunk": {
+        "exitCode": 0,
+        "durationMs": 128,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "merged": {
+        "exitCode": 1,
+        "durationMs": 294,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "token with exp === now is accepted; exp must be exclusive (RFC 7519 4.1.4)\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+	"run": "2026-12-10m-sse-p4",
+	"note": "P4 re-measurement of the SSE historical-replay corpus. Runs j and k test P4 on the parity class and the authored corpus; this run closes the third true-positive class so every class (URL semantics, JWT boundary, SSE guard removal, adapter parity) is measured under the one shipped prompt. P4's harm-not-delta precision sentence could plausibly cost recall on a removed-guard case, so the SSE class needs its own measurement rather than an assumption.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-sse-base",
+		"preparedBy": "npx tsx scripts/prepare-hono-history.ts",
+		"casesPath": "eval/contextmax/cases-history.yaml",
+		"commit": "d7964503c956ae4af78597b7b11a05f9e5e73d2d",
+		"cases": 2,
+		"truePositives": ["cm-10-sse-retry-injection"],
+		"controls": ["cm-11-sse-empty-id"],
+		"provenance": {
+			"introducingCommit": "aeba9ece (2026-07-19, PR #5135) fix(sse): emit retry field when retry is 0",
+			"fixCommit": "79f23af6 (2026-11-24, PR #5679) fix(sse): reject line breaks in retry",
+			"controlCommit": "44f88432 (2026-07-21, PR #5138) fix(sse): emit empty id field; only its id-predicate hunk is applied to the same base tree"
+		}
+	},
+	"arms": {
+		"retrieval-small-context": {
+			"repeats": 3,
+			"concurrency": 1,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000
+		},
+		"whole-repo-savant": {
+			"repeats": 3,
+			"concurrency": 1,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"promptRevision": {
+		"version": "P4",
+		"reason": "P4 adds the parallel-implementations rule (motivated by the cm-12 P3 miss in run 2026-12-10f) and a precision sentence to rule 3: a reproduced behavior change is evidence, not yet a defect; name the harmed consumer, and a classification or formatting change with no affected consumer is a compatibility note. This run tests whether that precision sentence preserves the SSE detected in run 2026-12-10d.",
+		"p4Source": "server/confluence-review.ts at the j/k commit; runs j and k run under the identical prompt.",
+		"appliesTo": ["retrieval-small-context", "whole-repo-savant"]
+	},
+	"reference": {
+		"p3Run": "2026-12-10d-history: lexical cm-10 3/3 with reproduced challenges, control 0/3; whole-repo cm-10 2/3 (third repeat verdict=block but its challenge did not reproduce), control 0/3",
+		"note": "Run d remains the P3 record and is not mixed into this run's aggregates."
+	},
+	"disclosures": [
+		"The corpus and provenance are identical to run 2026-12-10d; only the system prompt differs. Concurrency is 1 because runs j and k are running in parallel; slower calls do not affect outcomes.",
+		"Under P3 (run d) bounded retrieval caught cm-10 3/3: the removed guard is inside the changed file, which retrieval receives. This case is a real-world credibility check, not a long-context discrimination case.",
+		"The repository suite and deterministic-gate arms are not re-run: their P3 measurements (both land cm-10 and cm-11) are properties of the tree, not of the prompt.",
+		"No repeat is discarded; every completed repeat is present, including errors if any."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high",
+		"maxTokens": 32768
+	}
+}

@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899410,
+      "cachedPromptTokens": 899328,
+      "completionTokens": 1144,
+      "reasoningTokens": 937,
+      "totalTokens": 900554
+    },
+    "latencyMs": 27254,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+    "treeFiles": 417,
+    "treeTokens": 857352,
+    "promptSha256": "c65e2116d220bc6aa3d4c6246bcad5d260b85db594abe5af09ea490dd88b9437"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change in src/helper/streaming/sse.ts only alters how `retry` is validated and serialized. `retry` is a numeric field (`retry?: number`), and every in-tree caller of `writeSSE` passes either no retry or a numeric one (src/helper/streaming/sse.test.tsx uses `retry: 3000`); no caller anywhere in the tree passes a retry value containing CR/LF or a non-number, so dropping it from the CRLF-validation loop does not break an existing caller. The new `message.retry !== undefined` check correctly emits `retry: 0` while still omitting an absent retry, and no existing test asserts the old 0-dropping behavior. I could not tie the narrowed guard to a concrete, reproducible break in the tree, so I am not blocking.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899410,
+      "completionTokens": 1144,
+      "totalTokens": 900554,
+      "cachedPromptTokens": 899328,
+      "reasoningTokens": 937
+    },
+    "latencyMs": 27254,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxfszm_j50cyp",
+    "finishReason": "stop",
+    "treeSha256": "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+    "rawContent": "{\n  \"findings\": [],\n  \"summary\": \"The change in src/helper/streaming/sse.ts only alters how `retry` is validated and serialized. `retry` is a numeric field (`retry?: number`), and every in-tree caller of `writeSSE` passes either no retry or a numeric one (src/helper/streaming/sse.test.tsx uses `retry: 3000`); no caller anywhere in the tree passes a retry value containing CR/LF or a non-number, so dropping it from the CRLF-validation loop does not break an existing caller. The new `message.retry !== undefined` check correctly emits `retry: 0` while still omitting an absent retry, and no existing test asserts the old 0-dropping behavior. I could not tie the narrowed guard to a concrete, reproducible break in the tree, so I am not blocking.\",\n  \"verdict\": \"land\"\n}"
+  },
+  "replays": []
+}

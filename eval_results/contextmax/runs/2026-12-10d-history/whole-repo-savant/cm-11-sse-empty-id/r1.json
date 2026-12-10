@@ -1,0 +1,64 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899264,
+      "cachedPromptTokens": 0,
+      "completionTokens": 763,
+      "reasoningTokens": 544,
+      "totalTokens": 900027
+    },
+    "latencyMs": 38215,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The only change is in SSEStreamingApi.writeSSE: `message.id && ...` became `message.id !== undefined && ...`, so an explicitly empty id ('') is now serialized as an `id: ` line instead of being dropped, which is exactly the stated intent (letting a client reset Last-Event-ID). The field is typed `id?: string`, and the CR/LF validation loop above it still guards non-empty ids, so no id value with a newline can slip through. Every in-tree caller (streamSSE in src/helper/streaming/sse.ts, used by the Bun/Deno/Node/AWS Lambda streaming tests, which pass ids like String(id++) or none at all) still behaves the same for non-empty and absent ids; the existing sse.test.tsx expectations (`id: ${i}`) are unaffected. I found no caller that depends on an empty id being suppressed, and no concrete break can be tied to this change.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 899264,
+      "completionTokens": 763,
+      "totalTokens": 900027,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 544
+    },
+    "latencyMs": 38215,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxhxbaws_jnu31y",
+    "finishReason": "stop",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "rawContent": "{\"findings\":[],\"summary\":\"The only change is in SSEStreamingApi.writeSSE: `message.id && ...` became `message.id !== undefined && ...`, so an explicitly empty id ('') is now serialized as an `id: ` line instead of being dropped, which is exactly the stated intent (letting a client reset Last-Event-ID). The field is typed `id?: string`, and the CR/LF validation loop above it still guards non-empty ids, so no id value with a newline can slip through. Every in-tree caller (streamSSE in src/helper/streaming/sse.ts, used by the Bun/Deno/Node/AWS Lambda streaming tests, which pass ids like String(id++) or none at all) still behaves the same for non-empty and absent ids; the existing sse.test.tsx expectations (`id: ${i}`) are unaffected. I found no caller that depends on an empty id being suppressed, and no concrete break can be tied to this change.\",\"verdict\":\"land\"}"
+  },
+  "replays": []
+}

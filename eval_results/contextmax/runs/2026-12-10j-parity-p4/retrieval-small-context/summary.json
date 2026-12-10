@@ -1,0 +1,311 @@
+[
+  {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/adapter/lambda-edge/handler.ts"
+    ],
+    "usage": {
+      "promptTokens": 19957,
+      "cachedPromptTokens": 256,
+      "completionTokens": 8918,
+      "reasoningTokens": 8221,
+      "totalTokens": 28875
+    },
+    "latencyMs": 166915,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "1e350f345e56521a3bfd0672d19a98a504603f74ba8e1099a3daaeaaf1f11bbf",
+    "treeFiles": 8,
+    "treeTokens": 18423,
+    "promptSha256": "02f6d56c40cebb0bdb288490ef635a6620b1b0675cfc2163bcb107b5e99a4aaa",
+    "retrievalSeeds": [
+      "src/adapter/aws-lambda/handler.test.ts",
+      "src/adapter/aws-lambda/handler.ts",
+      "src/adapter/aws-lambda/types.ts",
+      "src/adapter/lambda-edge/handler.ts",
+      "src/adapter/aws-lambda/conninfo.ts",
+      "src/adapter/aws-lambda/index.ts",
+      "src/adapter/lambda-edge/handler.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/helper/cookie/index.ts",
+      "src/hono.ts",
+      "src/middleware/body-limit/index.ts",
+      "src/types.ts",
+      "src/utils/encode.ts",
+      "src/context.ts",
+      "src/helper/conninfo/index.ts"
+    ]
+  },
+  {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [
+      "unvalidated"
+    ],
+    "findingPaths": [
+      "src/adapter/lambda-edge/handler.ts"
+    ],
+    "usage": {
+      "promptTokens": 19957,
+      "cachedPromptTokens": 19840,
+      "completionTokens": 12915,
+      "reasoningTokens": 12255,
+      "totalTokens": 32872
+    },
+    "latencyMs": 182307,
+    "attempts": 4,
+    "model": "subq-savant-1.4",
+    "treeSha256": "1e350f345e56521a3bfd0672d19a98a504603f74ba8e1099a3daaeaaf1f11bbf",
+    "treeFiles": 8,
+    "treeTokens": 18423,
+    "promptSha256": "02f6d56c40cebb0bdb288490ef635a6620b1b0675cfc2163bcb107b5e99a4aaa",
+    "retrievalSeeds": [
+      "src/adapter/aws-lambda/handler.test.ts",
+      "src/adapter/aws-lambda/handler.ts",
+      "src/adapter/aws-lambda/types.ts",
+      "src/adapter/lambda-edge/handler.ts",
+      "src/adapter/aws-lambda/conninfo.ts",
+      "src/adapter/aws-lambda/index.ts",
+      "src/adapter/lambda-edge/handler.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/helper/cookie/index.ts",
+      "src/hono.ts",
+      "src/middleware/body-limit/index.ts",
+      "src/types.ts",
+      "src/utils/encode.ts",
+      "src/context.ts",
+      "src/helper/conninfo/index.ts"
+    ]
+  },
+  {
+    "case": "cm-12-adapter-parity",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/adapter/lambda-edge/handler.ts"
+    ],
+    "usage": {
+      "promptTokens": 19957,
+      "cachedPromptTokens": 19840,
+      "completionTokens": 14902,
+      "reasoningTokens": 13950,
+      "totalTokens": 34859
+    },
+    "latencyMs": 296410,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "1e350f345e56521a3bfd0672d19a98a504603f74ba8e1099a3daaeaaf1f11bbf",
+    "treeFiles": 8,
+    "treeTokens": 18423,
+    "promptSha256": "02f6d56c40cebb0bdb288490ef635a6620b1b0675cfc2163bcb107b5e99a4aaa",
+    "retrievalSeeds": [
+      "src/adapter/aws-lambda/handler.test.ts",
+      "src/adapter/aws-lambda/handler.ts",
+      "src/adapter/aws-lambda/types.ts",
+      "src/adapter/lambda-edge/handler.ts",
+      "src/adapter/aws-lambda/conninfo.ts",
+      "src/adapter/aws-lambda/index.ts",
+      "src/adapter/lambda-edge/handler.test.ts"
+    ],
+    "retrievalExpanded": [
+      "src/helper/cookie/index.ts",
+      "src/hono.ts",
+      "src/middleware/body-limit/index.ts",
+      "src/types.ts",
+      "src/utils/encode.ts",
+      "src/context.ts",
+      "src/helper/conninfo/index.ts"
+    ]
+  },
+  {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19903,
+      "cachedPromptTokens": 0,
+      "completionTokens": 2656,
+      "reasoningTokens": 2548,
+      "totalTokens": 22559
+    },
+    "latencyMs": 48432,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "treeFiles": 8,
+    "treeTokens": 18214,
+    "promptSha256": "a7ac3dbcea51cd20113bab41daec1661cb73f3e7927a3a71b7343bf97ed64fde",
+    "retrievalSeeds": [
+      ".github/workflows/no-response.yml",
+      "src/helper/accepts/accepts.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "src/adapter/bun/websocket.ts",
+      "src/client/types.ts",
+      "src/helper/css/common.ts",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/accept.ts",
+      "src/utils/headers.ts",
+      "src/helper/websocket/index.ts",
+      "src/adapter/bun/server.ts",
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts"
+    ]
+  },
+  {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19903,
+      "cachedPromptTokens": 19840,
+      "completionTokens": 12493,
+      "reasoningTokens": 12171,
+      "totalTokens": 32396
+    },
+    "latencyMs": 194022,
+    "attempts": 4,
+    "model": "subq-savant-1.4",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "treeFiles": 8,
+    "treeTokens": 18214,
+    "promptSha256": "a7ac3dbcea51cd20113bab41daec1661cb73f3e7927a3a71b7343bf97ed64fde",
+    "retrievalSeeds": [
+      ".github/workflows/no-response.yml",
+      "src/helper/accepts/accepts.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "src/adapter/bun/websocket.ts",
+      "src/client/types.ts",
+      "src/helper/css/common.ts",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/accept.ts",
+      "src/utils/headers.ts",
+      "src/helper/websocket/index.ts",
+      "src/adapter/bun/server.ts",
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts"
+    ]
+  },
+  {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19903,
+      "cachedPromptTokens": 0,
+      "completionTokens": 6378,
+      "reasoningTokens": 6259,
+      "totalTokens": 26281
+    },
+    "latencyMs": 123858,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "treeFiles": 8,
+    "treeTokens": 18214,
+    "promptSha256": "a7ac3dbcea51cd20113bab41daec1661cb73f3e7927a3a71b7343bf97ed64fde",
+    "retrievalSeeds": [
+      ".github/workflows/no-response.yml",
+      "src/helper/accepts/accepts.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "src/adapter/bun/websocket.ts",
+      "src/client/types.ts",
+      "src/helper/css/common.ts",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/accept.ts",
+      "src/utils/headers.ts",
+      "src/helper/websocket/index.ts",
+      "src/adapter/bun/server.ts",
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts"
+    ]
+  }
+]

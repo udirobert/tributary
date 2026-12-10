@@ -1,0 +1,85 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "uncertain",
+    "effectiveVerdict": "uncertain",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19903,
+      "cachedPromptTokens": 0,
+      "completionTokens": 6378,
+      "reasoningTokens": 6259,
+      "totalTokens": 26281
+    },
+    "latencyMs": 123858,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "treeFiles": 8,
+    "treeTokens": 18214,
+    "promptSha256": "a7ac3dbcea51cd20113bab41daec1661cb73f3e7927a3a71b7343bf97ed64fde",
+    "retrievalSeeds": [
+      ".github/workflows/no-response.yml",
+      "src/helper/accepts/accepts.ts",
+      "docs/CODE_OF_CONDUCT.md",
+      "src/adapter/bun/websocket.ts",
+      "src/client/types.ts",
+      "src/helper/css/common.ts",
+      "src/helper/ssg/ssg.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/utils/accept.ts",
+      "src/utils/headers.ts",
+      "src/helper/websocket/index.ts",
+      "src/adapter/bun/server.ts",
+      "src/hono.ts",
+      "src/hono-base.ts",
+      "src/router.ts",
+      "src/types.ts",
+      "src/utils/http-status.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "uncertain",
+      "summary": "I could not verify the change: src/adapter/aws-lambda/handler.ts and src/adapter/lambda-edge/handler.ts do not appear in the serialized tree, so I could not quote their merged text or check their callers. I also could not confirm whether the lambda-edge regex replacement, beyond the stated +xml archive rule, reclassifies valid text types such as application/xml-dtd or application/x-json-stream as binary, or whether any consumer relies on the previous classification.",
+      "findings": []
+    },
+    "effectiveVerdict": "uncertain",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19903,
+      "completionTokens": 6378,
+      "totalTokens": 26281,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 6259
+    },
+    "latencyMs": 123858,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi2fsrz_jfs6az",
+    "finishReason": "stop",
+    "treeSha256": "21e8aa460acb2f3effc6545b1e69b92ca258389192685b3491b95ada3b12eb0f",
+    "rawContent": "{\"verdict\":\"uncertain\",\"summary\":\"I could not verify the change: src/adapter/aws-lambda/handler.ts and src/adapter/lambda-edge/handler.ts do not appear in the serialized tree, so I could not quote their merged text or check their callers. I also could not confirm whether the lambda-edge regex replacement, beyond the stated +xml archive rule, reclassifies valid text types such as application/xml-dtd or application/x-json-stream as binary, or whether any consumer relies on the previous classification.\",\"findings\":[]}"
+  },
+  "replays": []
+}

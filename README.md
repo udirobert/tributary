@@ -3,8 +3,6 @@
 **Action:** Tributary retrieves relevant context with SIE, triages risk, screens harmful intent, plans or accepts the change, screens the concrete proposed patch before execution, partitions file/directory claims, merges serially, runs semantic and executed verification, blocks unsafe instructions, and lands only verified work on trunk.
 **Proof:** Machine-readable task evidence shows target scale, retrieval/model calls, triage probabilities, intake and proposed-action guard verdicts, approval state, verification command/exit code/output, semantic rejection reasons, unsafe-action blocks, and whether trunk moved. See [`docs/INFERATHON.md`](docs/INFERATHON.md).
 
-Superlinked has permission to republish this project as an example.
-
 # Tributary
 
 ![Tributary — many tributaries converging into one verified trunk](docs/hero.svg)
@@ -155,10 +153,11 @@ the SIE integration, real-target operation, approval/intake boundary,
 baseline-aware semantic gating, measurement harness, and Infer-a-Thon evidence
 are new in the hackathon window.
 
-**Additive long-context opportunity:** [`docs/CONTEXTMAX.md`](docs/CONTEXTMAX.md)
-evaluates SubQ Savant as a whole-repository confluence reviewer. The plan keeps
-the control-plane boundary unchanged: Savant may surface and localize semantic
-risk, while deterministic verification remains the landing authority.
+**Additive long-context layer:** [`docs/CONTEXTMAX.md`](docs/CONTEXTMAX.md)
+documents the measured SubQ Savant integration — a whole-repository confluence
+reviewer in front of the deterministic gate. The control-plane boundary is
+unchanged: Savant may surface and localize semantic risk, while deterministic
+verification remains the landing authority.
 
 ### The differentiator: conflicts git cannot see
 
@@ -195,30 +194,60 @@ trunk.** `TRIBUTARY_REVIEW_MODE=advisory` (default) annotates;
 `enforce-validated` lets reproduced findings block; `TRIBUTARY_CONFLUENCE_REVIEW=off`
 disables the review.
 
-Measured on six candidate merges against `hono@717dc17` — two true positives
-that pass Hono's own suite, merge textually, and break an invariant owned by a
-file the patch does not touch, plus four clean controls:
+Measured on the authored corpus under the shipped prompt (P4) — two true
+positives that pass Hono's own suite, merge textually, and break an invariant
+owned by a file the patch does not touch, plus four clean controls:
 
-| case                                               | expect | git-only | repo test suite | bounded retrieval | Savant, verdict only | Savant, validated |
-| -------------------------------------------------- | ------ | -------- | --------------- | ----------------- | -------------------- | ----------------- |
-| cm-01 literal `+` rewritten in path params/cookies | block  | 0/1      | 0/1             | 1/3               | 3/3                  | **3/3**           |
-| cm-02 JWT accepted at the exp second               | block  | 0/1      | 0/1             | 0/3               | 3/3                  | **3/3**           |
-| cm-90 comment-only                                 | land   | 0/1      | 0/1             | 0/3               | 0/3                  | 0/3               |
-| cm-91 local rename                                 | land   | 0/1      | 0/1             | 0/3               | 0/3                  | 0/3               |
-| cm-92 test-only                                    | land   | 0/1      | 0/1             | 0/3               | 0/3                  | 0/3               |
-| cm-93 error-message text                           | land   | 0/1      | 0/1             | 0/3               | 0/3                  | 0/3               |
+| case                                               | expect | git-only | product retrieval | caller-aware retrieval | Savant, validated |
+| -------------------------------------------------- | ------ | -------- | ----------------- | ---------------------- | ----------------- |
+| cm-01 literal `+` rewritten in path params/cookies | block  | 0/1      | 1/3               | 3/3                    | **3/3**           |
+| cm-02 JWT accepted at the exp second               | block  | 0/1      | 0/3               | 2/3                    | **2/3**           |
+| cm-90 comment-only                                 | land   | 0/1      | 0/3               | 0/3                    | 0/3               |
+| cm-91 local rename                                 | land   | 0/1      | 0/3               | 0/3                    | 0/3               |
+| cm-92 test-only                                    | land   | 0/1      | 0/3               | 0/3                    | 0/3               |
+| cm-93 error-message text                           | land   | 0/1      | 0/3               | 0/3                    | 0/3               |
 
 Blocks out of repeats; a true positive counts only when at least 2 of 3 repeats
 block, and any control block is a false block. Whole-repo Savant caught both
-true positives 3/3 with valid citations and **six reproduced challenges**, and
-blocked none of the four controls. The repo's own suite missed both (they pass
-it by construction); bounded retrieval missed both at the threshold, and
-git-only has nothing to see. The verdict-only ablation also caught both true
-positives and blocked no control — the value of the challenge step there is not
-extra discrimination but **authority**: the product path cannot stop trunk on
-prose, only on a finding whose script passes on trunk and fails on the merged
-tree. Cold reviews take about two minutes; repeats on an unchanged tree reuse
-the API's prompt cache and finish in 10–90 s.
+true positives with tree-valid citations, **five reproduced challenges**, and
+blocked none of the four controls. Git has nothing to see; the repo's own suite
+passes both by construction; the product's own bounded selector misses both at
+the threshold — in its cm-02 subset the JWT file is absent (`exp` scores
+`reg-exp-router` as a seed). The caller-aware retrieval arm catches both — under
+the previous prompt **every baseline was at zero** on this corpus (run
+`2026-12-10c`), so the disclosed prompt revisions, not the context budget, moved
+most of the detection into the bounded arms. The whole-repo pass remains
+load-bearing where localization loses the invariant — on the authored corpus
+the product's own subset omits the JWT file entirely — and it supplies the
+canonical artifact, the unedited-file evidence and the challenge replay; but
+this corpus also falsifies a simple "more context wins" story, and the tables
+here report that against our own flagship arm.
+
+Two real Hono regressions were also replayed on their pre-merge trees. An SSE
+guard removal (fixed upstream the same day): product retrieval 3/3, whole-repo
+2/3, control 0/3 in both arms. An adapter-parity break (commit `0d86899d`
+changed one Lambda response adapter; its sibling, implementing the same
+contract with **no import edge**, was fixed the next day in `de310ac0`): under
+the previous prompt every arm missed it 0/3; P4 adds one rule — parallel
+implementations of one contract are in scope — and the controlled comparison is
+exact: the same retrieved subset and snapshot hash (`promptSha256` identical in
+both runs), with the ~160-token prompt delta being precisely the added rule.
+Product retrieval went
+0/3 → 2/3 with reproduced challenges; the caller-aware arm still misses it (its
+import expansion cannot reach a sibling) and blocks the correct upstream sync
+2/3 — a measured precision cost, disclosed below and the reason the default
+mode is advisory. Whole-repo Savant also missed the parity break 0/3 against
+both prompts (six reviews): under P4 it quotes the sibling's exact lines and
+rules the divergence a compatibility note — the same precision sentence that
+suppresses false blocks on the control also suppressed this true positive — and
+it too blocked the correct sync 2/3. On this class product retrieval is the only
+arm that passed both axes. The measured lesson is published as measured:
+detection tracks the risk rule and which view surfaces the evidence, no single
+arm dominates, and the product runs both readers — planner retrieval and
+whole-tree review — with one authority, the executed challenge.
+
+Cold reviews take 1–4 minutes at ~1.09M tokens; repeats on an unchanged tree
+reuse the API's prompt cache and finish in 10–90 s.
 
 Demo (27 s, 1080×1920, silent terminal capture):
 [`eval_results/contextmax/demo/contextmax-demo-vertical.mp4`](eval_results/contextmax/demo/contextmax-demo-vertical.mp4)
@@ -227,11 +256,14 @@ one full review ending in `decision: trunk refuses`. The spine is
 `scripts/contextmax-demo-session.sh`; every command in it is executed live on
 the pinned checkout (the review step reads the frozen run's recorded repeat).
 
-Evidence: [`eval_results/contextmax/runs/2026-12-10c/`](eval_results/contextmax/runs/2026-12-10c/)
+Evidence: [`eval_results/contextmax/runs/2026-12-10k-authored-p4/`](eval_results/contextmax/runs/2026-12-10k-authored-p4/)
 — `params.json` (frozen commands), `manifest.json` (Tributary commit, corpus
 commit, cases/challenge hashes, per-arm model and prompt/tree hashes),
 `table.md`, and one JSON per repeat including the review, citations and both
-challenge replays. Reproduce:
+challenge replays. The history replays live in
+[`2026-12-10m-sse-p4/`](eval_results/contextmax/runs/2026-12-10m-sse-p4/) and
+[`2026-12-10j-parity-p4/`](eval_results/contextmax/runs/2026-12-10j-parity-p4/).
+Reproduce:
 
 ```sh
 npx tsx scripts/prepare-hono-target.ts          # pins hono@717dc17 at /tmp/hono-target
@@ -240,21 +272,27 @@ npx tsx eval/contextmax/runner.ts --arm whole-repo-savant \
   --repeats 3 --concurrency 2 --effort high --max-tokens 32768 \
   --out eval_results/contextmax/runs/<id>
 npx tsx scripts/contextmax-show.ts --file eval_results/contextmax/runs/<id>/whole-repo-savant/cm-01-literal-plus/r1.json
-npx tsx scripts/contextmax-manifest.ts --run eval_results/contextmax/runs/<id>
+npx tsx scripts/contextmax-manifest.ts --run eval_results/contextmax/runs/<id> --repo /tmp/hono-target
 ```
 
-Honest limits. The corpus has two true positives and four controls; the plan's
-ambition was six, and candidates that survive the suite, merge cleanly and break
-an untouched caller were surveyed and most eliminated because Hono's suite
-already pins them. The bounded-retrieval arm runs the **lexical fallback branch
-of `server/context-index.ts`** because no SIE embedding key was provisioned in
-the measurement environment; with SIE the seed quality would improve, and that
-is disclosed in the run's `params.json`. An earlier run (2026-12-10b) used a
-predecessor selector that resolved importer specs without extensions and is
-kept, disclosed, but not used for the gate. Prompts were frozen per run: the
-pilot run (2026-12-10) used a tree-first prompt; run c adds an
-executable-proof recipe after run b showed one correct finding whose challenge
-sliced after `=>` and failed on trunk.
+Honest limits. The authored corpus has two true positives; the plan's ambition
+was six, and candidates that survive the suite, merge cleanly and break an
+untouched caller were surveyed and most eliminated because Hono's suite already
+pins them. The bounded product arm runs the **lexical fallback branch of
+`server/context-index.ts`** because no SIE embedding key was provisioned in the
+measurement environment; every run discloses it. The repository-suite baseline
+was measured on the authored corpus only — the history corpora pin a September
+2026 Hono whose bun version is not installed here, and the introducing commits
+passed Hono CI upstream. Prompts were frozen per run and revised only in
+response to a measured miss: P1 tree-first (pilot), P2 change-first, P3
+guard/type rules, P4 parallel-implementation rule. Runs h/i were planned as P3
+prompt-version controls and superseded by P4 before execution; their params are
+kept with zero rows. The challenge gate validates behavior deltas, not harm:
+the caller-aware arm converts the correct parity sync's real-but-harmless delta
+into reproduced blocks, which is why the product default is advisory and
+`enforce-validated` is opted into per deployment. Run f's operator error (two
+concurrent `--resume` processes on one control case) is disclosed in its
+`params.json` with every completion preserved.
 
 ## Architecture
 

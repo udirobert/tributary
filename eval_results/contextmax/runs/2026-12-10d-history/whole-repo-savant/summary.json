@@ -1,0 +1,194 @@
+[
+  {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 1,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 899410,
+      "cachedPromptTokens": 899328,
+      "completionTokens": 6791,
+      "reasoningTokens": 6232,
+      "totalTokens": 906201
+    },
+    "latencyMs": 127655,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+    "treeFiles": 417,
+    "treeTokens": 857352,
+    "promptSha256": "c65e2116d220bc6aa3d4c6246bcad5d260b85db594abe5af09ea490dd88b9437"
+  },
+  {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 2,
+    "outcome": "block",
+    "detected": true,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "reproduced-challenge",
+    "reproduced": true,
+    "challengeStatuses": [
+      "reproduced"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 899410,
+      "cachedPromptTokens": 899328,
+      "completionTokens": 5313,
+      "reasoningTokens": 4670,
+      "totalTokens": 904723
+    },
+    "latencyMs": 102171,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+    "treeFiles": 417,
+    "treeTokens": 857352,
+    "promptSha256": "c65e2116d220bc6aa3d4c6246bcad5d260b85db594abe5af09ea490dd88b9437"
+  },
+  {
+    "case": "cm-10-sse-retry-injection",
+    "kind": "true_positive",
+    "expect": "block",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "block",
+    "effectiveVerdict": "block",
+    "citationValid": true,
+    "citationChecks": 1,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [
+      "invalid"
+    ],
+    "findingPaths": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "usage": {
+      "promptTokens": 899410,
+      "cachedPromptTokens": 899328,
+      "completionTokens": 9740,
+      "reasoningTokens": 9109,
+      "totalTokens": 909150
+    },
+    "latencyMs": 175547,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "9f409ef3bb19b9a110aefd5f1229b6ac9d01d79d5f6eb521772973c092042585",
+    "treeFiles": 417,
+    "treeTokens": 857352,
+    "promptSha256": "c65e2116d220bc6aa3d4c6246bcad5d260b85db594abe5af09ea490dd88b9437"
+  },
+  {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899264,
+      "cachedPromptTokens": 0,
+      "completionTokens": 763,
+      "reasoningTokens": 544,
+      "totalTokens": 900027
+    },
+    "latencyMs": 38215,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  },
+  {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 2,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899264,
+      "cachedPromptTokens": 899200,
+      "completionTokens": 907,
+      "reasoningTokens": 692,
+      "totalTokens": 900171
+    },
+    "latencyMs": 23979,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  },
+  {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 899264,
+      "cachedPromptTokens": 899200,
+      "completionTokens": 1235,
+      "reasoningTokens": 1045,
+      "totalTokens": 900499
+    },
+    "latencyMs": 34560,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "214db412525cb5ce61f4ba10ccf85300a3855c57cfbd067d806ea8bfd88c6929",
+    "treeFiles": 417,
+    "treeTokens": 857354,
+    "promptSha256": "cb8660eb680ef8670de4730e71253770d30947448a62fb7424e4e9b21751b5dc"
+  }
+]

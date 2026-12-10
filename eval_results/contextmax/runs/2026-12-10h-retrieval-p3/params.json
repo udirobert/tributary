@@ -1,0 +1,44 @@
+{
+	"run": "2026-12-10h-retrieval-p3",
+	"note": "Prompt-version control run. Run 2026-12-10c measured the lexical bounded-retrieval arm under prompt P2 (cm-01 1/3, cm-02 0/3). The shared prompt is now P3, which also improves reviews built from bounded context (run 2026-12-10e-symbol showed the caller-aware variant at 3/3 under P3). This run re-measures the product's own lexical selector on the authored corpus under P3 so the baseline comparison is stated under one prompt version. It is a separate run; run c stays frozen under P2.",
+	"api": {
+		"provider": "SubQ Savant (OpenAI-compatible)",
+		"model": "subq-savant-1.4",
+		"temperature": "default (1)",
+		"freeWindow": "through 2026-12-13"
+	},
+	"corpus": {
+		"path": "/tmp/hono-target",
+		"casesPath": "eval/contextmax/cases.yaml",
+		"commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+		"cases": 6
+	},
+	"arms": {
+		"retrieval-small-context": {
+			"repeats": 3,
+			"concurrency": 2,
+			"effort": "high",
+			"maxTokens": 32768,
+			"timeoutMs": 600000,
+			"command": "npx tsx eval/contextmax/runner.ts --arm retrieval-small-context --repeats 3 --concurrency 2 --effort high --max-tokens 32768 --cases eval/contextmax/cases.yaml --repo /tmp/hono-target --out eval_results/contextmax/runs/2026-12-10h-retrieval-p3"
+		}
+	},
+	"protocol": {
+		"detection": ">=2/3 repeats block for a true positive",
+		"falseBlock": "any control block",
+		"blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+	},
+	"promptRevision": {
+		"version": "P3",
+		"appliesTo": ["retrieval-small-context"]
+	},
+	"disclosures": [
+		"This arm uses the same selector as run 2026-12-10c (top-7 goal-scored seeds, deterministic local-import expansion capped at 10, 14k chars/file, 55k chars total). It changes only the prompt revision, from P2 to P3, because P3 is now the shipped prompt and the comparison must hold it fixed.",
+		"Run 2026-12-10c remains frozen under P2; its table is not overwritten. If this arm detects a case that run c missed, the difference is prompt revision, not context budget, and the report says so.",
+		"No repeat is discarded; every completed repeat is present, including errors if any."
+	],
+	"effectiveApi": {
+		"reasoningEffort": "high",
+		"maxTokens": 32768
+	}
+}

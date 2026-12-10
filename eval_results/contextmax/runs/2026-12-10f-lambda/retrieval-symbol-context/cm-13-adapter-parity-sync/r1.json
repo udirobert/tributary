@@ -1,0 +1,86 @@
+{
+  "row": {
+    "case": "cm-13-adapter-parity-sync",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 1,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 19989,
+      "cachedPromptTokens": 1408,
+      "completionTokens": 14444,
+      "reasoningTokens": 14050,
+      "totalTokens": 34433
+    },
+    "latencyMs": 63409,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "182d7ce80b67f51507db95088d7661064d92b0091e8d4b96f3a01b7ecbb12d65",
+    "treeFiles": 5,
+    "treeTokens": 18360,
+    "promptSha256": "45a2cba5a6e2fb73667bb09e41dd14befa04e328691fed735f5e2a546a1d09d5",
+    "retrievalSeeds": [
+      "src/adapter/aws-lambda/handler.ts",
+      "src/adapter/lambda-edge/handler.ts"
+    ],
+    "retrievalExpanded": [
+      "src/adapter/aws-lambda/handler.test.ts",
+      "src/adapter/lambda-edge/handler.test.ts",
+      "runtime-tests/lambda/index.test.ts",
+      "runtime-tests/lambda-edge/index.test.ts",
+      "runtime-tests/lambda/stream.test.ts",
+      "src/types.ts",
+      "runtime-tests/lambda/mock.ts",
+      "runtime-tests/lambda/stream-mock.ts",
+      "src/adapter/aws-lambda/types.ts",
+      "runtime-tests/lambda/stream-backpressure.test.ts",
+      "src/adapter/aws-lambda/index.ts",
+      "src/adapter/lambda-edge/conninfo.test.ts",
+      "src/adapter/lambda-edge/conninfo.ts",
+      "src/utils/encode.ts",
+      "src/adapter/lambda-edge/index.ts",
+      "src/hono.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "The change adds the same application/vnd.*+xml guard to both adapters and converges lambda-edge's base content-type regex on aws-lambda's. I worked outward from the two changed helpers: defaultIsContentTypeBinary is consumed in EventProcessor.createResult (src/adapter/aws-lambda/handler.ts:355) and exercised by the table in src/adapter/aws-lambda/handler.test.ts:92-113; isContentTypeBinary is consumed in createResult (src/adapter/lambda-edge/handler.ts:152) and exercised by src/adapter/lambda-edge/handler.test.ts:9-23. Every existing expectation still holds with the merged code: image/svg+xml and image/svg+xml; charset=UTF-8 stay text via the +xml branch, image/png and font/woff2 stay binary, text/plain, text/css, text/javascript, application/json and application/ld+json stay text, and application/vnd.openxmlformats-officedocument.wordprocessingml.document stays binary because 'openxmlformats' has no / or + before 'xml'. The lambda-edge rewrite does change some edge classifications beyond the +xml rule (for example application/json-seq and application/xml-dtd now count as binary, text/xml now counts as text), but each flip only changes whether the body is base64-encoded together with the matching isBase64Encoded/bodyEncoding flag, which API Gateway and CloudFront decode, so I could not tie it to a concrete broken caller. One verification limit: the serialized src/adapter/aws-lambda/handler.ts stops at line 474, so I could not read the definition near line 668 or anything below line 474; nothing in the visible callers or tests suggests a break there.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 19989,
+      "completionTokens": 14444,
+      "totalTokens": 34433,
+      "cachedPromptTokens": 1408,
+      "reasoningTokens": 14050
+    },
+    "latencyMs": 63409,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0k0v7_63mlwq",
+    "finishReason": "stop",
+    "treeSha256": "182d7ce80b67f51507db95088d7661064d92b0091e8d4b96f3a01b7ecbb12d65",
+    "rawContent": "{\n  \"verdict\": \"land\",\n  \"summary\": \"The change adds the same application/vnd.*+xml guard to both adapters and converges lambda-edge's base content-type regex on aws-lambda's. I worked outward from the two changed helpers: defaultIsContentTypeBinary is consumed in EventProcessor.createResult (src/adapter/aws-lambda/handler.ts:355) and exercised by the table in src/adapter/aws-lambda/handler.test.ts:92-113; isContentTypeBinary is consumed in createResult (src/adapter/lambda-edge/handler.ts:152) and exercised by src/adapter/lambda-edge/handler.test.ts:9-23. Every existing expectation still holds with the merged code: image/svg+xml and image/svg+xml; charset=UTF-8 stay text via the +xml branch, image/png and font/woff2 stay binary, text/plain, text/css, text/javascript, application/json and application/ld+json stay text, and application/vnd.openxmlformats-officedocument.wordprocessingml.document stays binary because 'openxmlformats' has no / or + before 'xml'. The lambda-edge rewrite does change some edge classifications beyond the +xml rule (for example application/json-seq and application/xml-dtd now count as binary, text/xml now counts as text), but each flip only changes whether the body is base64-encoded together with the matching isBase64Encoded/bodyEncoding flag, which API Gateway and CloudFront decode, so I could not tie it to a concrete broken caller. One verification limit: the serialized src/adapter/aws-lambda/handler.ts stops at line 474, so I could not read the definition near line 668 or anything below line 474; nothing in the visible callers or tests suggests a break there.\",\n  \"findings\": []\n}"
+  },
+  "replays": []
+}

@@ -1,0 +1,74 @@
+{
+  "row": {
+    "case": "cm-11-sse-empty-id",
+    "kind": "control",
+    "expect": "land",
+    "repeat": 3,
+    "outcome": "land",
+    "detected": false,
+    "verdict": "land",
+    "effectiveVerdict": "land",
+    "citationValid": false,
+    "citationChecks": 0,
+    "blockedBy": "none",
+    "reproduced": false,
+    "challengeStatuses": [],
+    "findingPaths": [],
+    "usage": {
+      "promptTokens": 9871,
+      "cachedPromptTokens": 9856,
+      "completionTokens": 5912,
+      "reasoningTokens": 5662,
+      "totalTokens": 15783
+    },
+    "latencyMs": 132558,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "treeSha256": "f970521782ad09354c7e0f311c8b3cc26c11308e26d2d29dccdc8bdeb0ebcf7f",
+    "treeFiles": 6,
+    "treeTokens": 8442,
+    "promptSha256": "647adb749ce82ced0ce8b8a6f37a2fe09584a77b1eb29be3a645e5f1285c146c",
+    "retrievalSeeds": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "retrievalExpanded": [
+      "src/context.ts",
+      "src/helper/streaming/utils.ts",
+      "src/utils/html.ts",
+      "src/utils/stream.ts",
+      "src/helper/streaming/index.ts"
+    ]
+  },
+  "review": {
+    "review": {
+      "verdict": "land",
+      "summary": "I checked every use of writeSSE and SSEMessage in the tree. The only in-tree caller is the error-event write in run() (src/helper/streaming/sse.ts lines 58-61), which passes no id at all, and the class/type are only re-exported through src/helper/streaming/index.ts, so no unedited caller can be affected by the change from `message.id &&` to `message.id !== undefined`. The new behavior matches the intent: an empty-string id now survives .filter(Boolean) and emits the empty `id:` line that resets Last-Event-ID under the SSE parsing rules, while the \\r/\\n validation loop above still runs for any truthy id. Residual edge: at runtime other falsy-but-defined values (null, 0, false, NaN) would now serialize as `id: null`, `id: 0`, etc. instead of being omitted, but the declared type of SSEMessage.id is string | undefined and no path in this tree supplies such a value, so I cannot tie that to a concrete, reachable break.",
+      "findings": []
+    },
+    "effectiveVerdict": "land",
+    "blockEligibleFindings": [],
+    "citationReport": {
+      "findings": 0,
+      "citedFindings": 0,
+      "validFindings": 0,
+      "citations": 0,
+      "validCitations": 0,
+      "invalid": []
+    },
+    "usage": {
+      "promptTokens": 9871,
+      "completionTokens": 5912,
+      "totalTokens": 15783,
+      "cachedPromptTokens": 9856,
+      "reasoningTokens": 5662
+    },
+    "latencyMs": 132558,
+    "attempts": 1,
+    "model": "subq-savant-1.4",
+    "requestId": "req_proxy_mxi0vrdb_8q8t8x",
+    "finishReason": "stop",
+    "treeSha256": "f970521782ad09354c7e0f311c8b3cc26c11308e26d2d29dccdc8bdeb0ebcf7f",
+    "rawContent": "{\"verdict\":\"land\",\"summary\":\"I checked every use of writeSSE and SSEMessage in the tree. The only in-tree caller is the error-event write in run() (src/helper/streaming/sse.ts lines 58-61), which passes no id at all, and the class/type are only re-exported through src/helper/streaming/index.ts, so no unedited caller can be affected by the change from `message.id &&` to `message.id !== undefined`. The new behavior matches the intent: an empty-string id now survives .filter(Boolean) and emits the empty `id:` line that resets Last-Event-ID under the SSE parsing rules, while the \\\\r/\\\\n validation loop above still runs for any truthy id. Residual edge: at runtime other falsy-but-defined values (null, 0, false, NaN) would now serialize as `id: null`, `id: 0`, etc. instead of being omitted, but the declared type of SSEMessage.id is string | undefined and no path in this tree supplies such a value, so I cannot tie that to a concrete, reachable break.\",\"findings\":[]}"
+  },
+  "replays": []
+}

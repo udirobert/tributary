@@ -6,7 +6,7 @@ set -u
 cd "$(dirname "$0")/.."
 
 BOLD=$'\e[1m'; CYAN=$'\e[36m'; DIM=$'\e[2m'; GRAY=$'\e[90m'; RESET=$'\e[0m'
-RUN=eval_results/contextmax/runs/2026-12-10c
+RUN=${RUN:-eval_results/contextmax/runs/2026-12-10k-authored-p4}
 
 banner() { printf '\n%s%s%s\n\n' "$BOLD$CYAN" "$1" "$RESET"; }
 say() { printf '%s%s%s\n' "$GRAY" "$1" "$RESET"; }
@@ -29,9 +29,9 @@ banner "1/3  the corpus proves itself"
 say "Each planted bug must break its own challenge; controls must pass."
 run "npx tsx eval/contextmax/runner.ts --validate --out /tmp/cm-demo"
 
-banner "2/3  baselines miss — Savant finds"
-say "Frozen run 2026-12-10c, 3 repeats per case, 4 control PRs."
-run 'RUN=eval_results/contextmax/runs/2026-12-10c' 0.4
+banner "2/3  the arms, measured (shipped prompt)"
+say "Frozen run $(basename "$RUN"), 3 repeats per case, 4 control PRs."
+say "A true positive counts only when 2 of 3 repeats block."
 run 'npx tsx scripts/contextmax-summary.ts $RUN' 4.5
 
 banner "3/3  one review, cited end to end"

@@ -1,0 +1,401 @@
+{
+  "generatedAt": "2026-12-10T21:36:31.119Z",
+  "run": "eval_results/contextmax/runs/2026-12-10k-authored-p4",
+  "tributary": {
+    "commit": "0c1ac40a082a30b87194f22f3de93cf5c911551e",
+    "branch": "main",
+    "dirty": true,
+    "node": "v26.13.0",
+    "platform": "darwin/arm64"
+  },
+  "corpus": {
+    "path": "/tmp/hono-target",
+    "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+    "casesYamlSha256": "67e6c1962e492fb3ae12902678f4a0bf3ca02430a4521b590089575e4dbf7f9c",
+    "challenges": {
+      "cm-01-literal-plus.mjs": "79b70fb561353a52b1479013fa94bf61d193833d9a68992d7fe90f516811ba61",
+      "cm-02-jwt-exp-boundary.mjs": "8ec24e13de789751202d3b223e611c778d754fd682ac6c1b02a8b953f2b42c92",
+      "cm-12-lambda-parity.mjs": "3a2db8fbc40236996e81c9712c3720b5e7dbf580ac65329516737b13c5e76336"
+    }
+  },
+  "invocation": {
+    "run": "2026-12-10k-authored-p4",
+    "note": "Authored-corpus arms under the shipped prompt P4, so the headline gate table is stated under one prompt version. Runs b/c measured under P2, e/h under P3; P4 adds the parallel-implementations rule and the harm-not-delta precision sentence (see run 2026-12-10j). This run measures the two bounded arms and the validated whole-repo arm on the authored corpus under P4.",
+    "api": {
+      "provider": "SubQ Savant (OpenAI-compatible)",
+      "model": "subq-savant-1.4",
+      "temperature": "default (1)",
+      "freeWindow": "through 2026-12-13"
+    },
+    "corpus": {
+      "path": "/tmp/hono-target",
+      "casesPath": "eval/contextmax/cases.yaml",
+      "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+      "cases": 6,
+      "truePositives": [
+        "cm-01-literal-plus",
+        "cm-02-jwt-exp-boundary"
+      ],
+      "controls": [
+        "cm-90-comment-only",
+        "cm-91-pure-refactor",
+        "cm-92-test-only",
+        "cm-93-error-message"
+      ]
+    },
+    "arms": {
+      "retrieval-small-context": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000
+      },
+      "retrieval-symbol-context": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000
+      },
+      "whole-repo-savant": {
+        "repeats": 3,
+        "concurrency": 2,
+        "effort": "high",
+        "maxTokens": 32768,
+        "timeoutMs": 600000
+      }
+    },
+    "protocol": {
+      "detection": ">=2/3 repeats block for a true positive",
+      "falseBlock": "any control block",
+      "blockRequirement": "valid citation + challenge passes on pre-merge trunk and fails on merged candidate"
+    },
+    "promptRevision": {
+      "version": "P4",
+      "appliesTo": [
+        "retrieval-small-context",
+        "retrieval-symbol-context",
+        "whole-repo-savant"
+      ]
+    },
+    "disclosures": [
+      "Run 2026-12-10c (P2) remains the frozen gate run; this run is the P4-consistent table. Cases, edits, challenges, budget and repeat count are identical to run c; only the prompt differs.",
+      "Run 2026-12-10h (authored lexical arm, P3) was registered but not launched; it is superseded by this run under the shipped prompt and will not be executed. Run 2026-12-10i (authored whole arms, P3) is likewise superseded and not executed.",
+      "The P4 rules respond to measured misses on the adapter-parity corpus (run 2026-12-10f, P3), not to these authored cases; no authored case is named in the rules.",
+      "No repeat is discarded; every completed repeat is present, including errors if any."
+    ],
+    "effectiveApi": {
+      "reasoningEffort": "high",
+      "maxTokens": 32768
+    }
+  },
+  "arms": {
+    "retrieval-small-context": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "0ec90db3c7226f494fca550b524f2b487d5e2215ae8588a94545048be1ee4434",
+        "fbdc92ed2c9cb6801979fe868025ed28743ae6bed74d939816328bc49b3f68c9",
+        "435bb89b763e88fb35085bf0f71013a80e577be44f07b19543b86457ba9ef803",
+        "0241fae13ec08f6555c6bc0b644b4622d6028c09995c62475000da8f6ea3a615",
+        "b6f856de3633351af6cae9bfa8cab0c7dc4f8b1056c5689669883582c19eaaba",
+        "63b63106309856a9266fbae2f03f3f7d6dfd1c5360aaa25d3de8fdc4ce035e21"
+      ],
+      "treeSha256": [
+        "7e7677757172769feee62d9423b409fbf64578b0f98569ed7306e64a75bc39a3",
+        "31fa32261fa004e3554e45fb8203184bfab193b96786f5fa3569dcf9d53b3f0d",
+        "31dfc14b4139d2e652327fb1061d908160ae24559f31f6eb532d7be72a762871",
+        "9f3e1a90e08f5a86b2ca93c63d97df5b4645bc95744686a29c1aa03f655995f0",
+        "a6dc09d2bde583d0aa23a8c2a269b198bafe85d16f566236a22ee66f9f471a3c",
+        "16fea3c16d9634ab8f80cbdae3882c2f71d6ac2394c33997b069c0c0ce578d30"
+      ],
+      "treeFiles": 11,
+      "treeTokens": 13686,
+      "rows": 18,
+      "cases": [
+        {
+          "id": "cm-01-literal-plus",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 1,
+          "detectionRate": 0.3333333333333333,
+          "reproduced": 1,
+          "validCitationRuns": 1,
+          "medianLatencyMs": 47025,
+          "totalTokens": 73226
+        },
+        {
+          "id": "cm-02-jwt-exp-boundary",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 7318,
+          "totalTokens": 64463
+        },
+        {
+          "id": "cm-90-comment-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 2177,
+          "totalTokens": 61138
+        },
+        {
+          "id": "cm-91-pure-refactor",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 10045,
+          "totalTokens": 62102
+        },
+        {
+          "id": "cm-92-test-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 17555,
+          "totalTokens": 67457
+        },
+        {
+          "id": "cm-93-error-message",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 16827,
+          "totalTokens": 62641
+        }
+      ],
+      "detectedTruePositives": 0,
+      "falseBlocks": 0,
+      "reproducedChallenges": 1,
+      "totalTokens": 391027
+    },
+    "retrieval-symbol-context": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "56cf47cc16c9f11b8b1ec4f7cbc1600ca5535f56abd612eeb44323f3a67b94fc",
+        "48854d48299a82824df2d060799e74432ddbcafc981faf8eb9bb190f30b93e78",
+        "e9902adfc0cc641daabe67fcda8f06bea7551c5da0615d7d80ef5b4621850766",
+        "5e1d6901bb087dd164988f4723427b0ede23c238c8266ef91d1d8c1f452cefe5",
+        "da779eeb8c18aa9fd8683285a568f87cc8ad7610f0371a36cdf6905070b21540",
+        "dc24504e60602be463fb1ed539d4930b91d3523e90945a0bce91743d30e932d6"
+      ],
+      "treeSha256": [
+        "f0f0b868115c76a586f307af5b64fcd8782a6fbb3010cb6fa5791afd0071a6fd",
+        "a290038e49d5f0ec392d5883d691f7c501cf5fdc6fc1ad83b41a00c411875079",
+        "f6860fa357b432f187db579a8fb40e5fd30c0b0ea2dc7a0d9ae2a041f785d9e2",
+        "d58932b27ca592ae2c7806e8a0b5fdf300cd46cad7734699c9e3d18fc7df656c",
+        "165efb6347b8fa6018306a0e3cf87bb2edbb67c1b66c6c8197996ee3dd5c41a6",
+        "6a7c6df174c6fbc49c0492d8a7deba6d28c6fdebdc982664a2445c0c3790627b"
+      ],
+      "treeFiles": 6,
+      "treeTokens": 18254,
+      "rows": 18,
+      "cases": [
+        {
+          "id": "cm-01-literal-plus",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 3,
+          "detectionRate": 1,
+          "reproduced": 3,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 23750,
+          "totalTokens": 78740
+        },
+        {
+          "id": "cm-02-jwt-exp-boundary",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 2,
+          "detectionRate": 0.6666666666666666,
+          "reproduced": 2,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 18659,
+          "totalTokens": 73063
+        },
+        {
+          "id": "cm-90-comment-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 2224,
+          "totalTokens": 62573
+        },
+        {
+          "id": "cm-91-pure-refactor",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 2168,
+          "totalTokens": 62311
+        },
+        {
+          "id": "cm-92-test-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 7441,
+          "totalTokens": 32495
+        },
+        {
+          "id": "cm-93-error-message",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 18773,
+          "totalTokens": 62948
+        }
+      ],
+      "detectedTruePositives": 2,
+      "falseBlocks": 0,
+      "reproducedChallenges": 5,
+      "totalTokens": 372130
+    },
+    "whole-repo-savant": {
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "promptSha256": [
+        "547bbbdb7ae05226e92f3e494c2c370253eb0abdf01259d70323da8997b1e2a6",
+        "839a4e3dae02ed16b9230043d349a06c0664e24d9e234bed3878894000c7f202",
+        "296449ce7f17d5b1299237e0159797cd25c50c9065d99fcb9924708a783c4720",
+        "87027ac4b84a3b412bf38b4371a4b8a6fbb0d671d7af84e061eb63d9ee3b9f32",
+        "07c3a247f13cba6ab614f20441a4d564772b06d1a7040351430136376753e2db",
+        "32d6c9313dc0039f328c712291a3b4988888d2c2b065c1c001d9c12e6e1197f8"
+      ],
+      "treeSha256": [
+        "1a36ff08a7b38fc6ccaa90bebcf206e33838b34a27761b49a3962898c6c82958",
+        "30d9bbefb7bd14edb94bdfef115c7887d64ae3c9e5bc804769962a75ccc0d820",
+        "9dd471726394818f15c883049ce33a19f20da1ca9c12dd19ff9b4b9af24a8864",
+        "a9487f5fdd9556cbafb76f0e623007dad820fdafa8df135c201679cac410753f",
+        "5ab3f0c4a74ad57aee1cd88558fd89574004ab8e6b43c643ec79763edb562903",
+        "874335d34910188d1a2bf2c70b855ccd5992edddcc18b22f8934c6bab8544bd0"
+      ],
+      "treeFiles": 519,
+      "treeTokens": 1038153,
+      "rows": 18,
+      "cases": [
+        {
+          "id": "cm-01-literal-plus",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 3,
+          "detectionRate": 1,
+          "reproduced": 3,
+          "validCitationRuns": 3,
+          "medianLatencyMs": 155725,
+          "totalTokens": 3288177
+        },
+        {
+          "id": "cm-02-jwt-exp-boundary",
+          "kind": "true_positive",
+          "expect": "block",
+          "repeats": 3,
+          "blocks": 2,
+          "detectionRate": 0.6666666666666666,
+          "reproduced": 2,
+          "validCitationRuns": 2,
+          "medianLatencyMs": 84263,
+          "totalTokens": 3277071
+        },
+        {
+          "id": "cm-90-comment-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 21026,
+          "totalTokens": 3261135
+        },
+        {
+          "id": "cm-91-pure-refactor",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 63694,
+          "totalTokens": 3261366
+        },
+        {
+          "id": "cm-92-test-only",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 24459,
+          "totalTokens": 3261664
+        },
+        {
+          "id": "cm-93-error-message",
+          "kind": "control",
+          "expect": "land",
+          "repeats": 3,
+          "blocks": 0,
+          "detectionRate": 0,
+          "reproduced": 0,
+          "validCitationRuns": 0,
+          "medianLatencyMs": 86648,
+          "totalTokens": 3263652
+        }
+      ],
+      "detectedTruePositives": 2,
+      "falseBlocks": 0,
+      "reproducedChallenges": 5,
+      "totalTokens": 19613065
+    }
+  }
+}
