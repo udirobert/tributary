@@ -189,3 +189,9 @@ sandbox tech and ahead on nothing visible.
 4. One runtime. Pick Vultr.
 5. Replace the pitch: "Airlock reviews one PR. Tributary lands a thousand of
    them without breaking the trunk."
+
+### Later opportunity assessment
+
+The Build with Viktor challenge assessment in
+[`VIKTOR_CHALLENGE.md`](VIKTOR_CHALLENGE.md) applies this list as a timeboxed,
+evidence-first comparison goal rather than a hackathon submission.
