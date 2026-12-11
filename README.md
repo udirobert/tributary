@@ -159,6 +159,11 @@ reviewer in front of the deterministic gate. The control-plane boundary is
 unchanged: Savant may surface and localize semantic risk, while deterministic
 verification remains the landing authority.
 
+**Contextmaxxing submission snapshot (2026-12-11):** the tree submitted to the
+SubQ Contextmaxxing Competition is frozen at branch
+[`contextmax-submission`](https://github.com/udirobert/tributary/tree/contextmax-submission)
+and tag `contextmax-2026-12-15`; `main` continues past it.
+
 ### The differentiator: conflicts git cannot see
 
 **7 of 7** semantic-conflict cases were merged _cleanly by git_ and then refused
