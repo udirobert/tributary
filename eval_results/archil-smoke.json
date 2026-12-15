@@ -1,0 +1,54 @@
+{
+  "schema": "tributary.archil-smoke/v1",
+  "at": "2026-12-15T03:45:04.874Z",
+  "wallTimeMs": 1950,
+  "gate": {
+    "provider": "archil",
+    "spec": {
+      "isolation": "firecracker microvm",
+      "workspace": "durable Archil disk",
+      "lifecycle": "microvm exits after the command; files and evidence persist",
+      "evidence": "input bundle, gate result and append-only JSONL audit record",
+      "diskId": "dsk-00000000002bb0f5",
+      "diskName": "tributary-gates",
+      "workspacePrefix": "tributary/gates/2026-12-15/ed474efa-c71f-41a6-9c8c-22625a5c1df1",
+      "image": "archil default exec image",
+      "egress": "platform default (network policy requires a paid Archil plan)",
+      "bundleSha256": "a0040ab261121826149f4b4c612e4d20958579ac551f2521e257cdf2cac3193b",
+      "manifestKey": "tributary/gates/2026-12-15/ed474efa-c71f-41a6-9c8c-22625a5c1df1/manifest.json",
+      "resultKey": "tributary/gates/2026-12-15/ed474efa-c71f-41a6-9c8c-22625a5c1df1/result.json",
+      "auditKey": "tributary/evidence/gate-runs.jsonl"
+    },
+    "output": "materialized 3 files\nsandbox gate: checked 3 file(s), ran node verify.cjs",
+    "stdout": "materialized 3 files\nsandbox gate: checked 3 file(s), ran node verify.cjs",
+    "stderr": "",
+    "exitCode": 0,
+    "durationMs": 1248,
+    "verification": {
+      "command": "node verify.cjs",
+      "exitCode": 0,
+      "durationMs": 28,
+      "timedOut": false,
+      "skipped": false,
+      "stdout": "archil verification ok\n",
+      "stderr": ""
+    }
+  },
+  "readback": {
+    "diskId": "dsk-00000000002bb0f5",
+    "resultKey": "tributary/gates/2026-12-15/ed474efa-c71f-41a6-9c8c-22625a5c1df1/result.json",
+    "manifestKey": "tributary/gates/2026-12-15/ed474efa-c71f-41a6-9c8c-22625a5c1df1/manifest.json",
+    "auditKey": "tributary/evidence/gate-runs.jsonl",
+    "resultRunId": "ed474efa-c71f-41a6-9c8c-22625a5c1df1",
+    "resultSchema": "tributary.archil-gate/v1",
+    "manifestSchema": "tributary.archil-gate-manifest/v1",
+    "manifestFileCount": 3,
+    "auditRowsRead": 1,
+    "auditRecordMatched": true,
+    "serverTiming": {
+      "executeMs": 199,
+      "queueMs": 247,
+      "totalMs": 446
+    }
+  }
+}

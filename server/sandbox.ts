@@ -15,6 +15,7 @@
  * CJS-oriented; ESM `verify.mjs` is a known follow-up.
  */
 import { spawn, spawnSync } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
 import {
 	chmodSync,
 	existsSync,
@@ -25,11 +26,20 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { Archil, type Disk, type ExecResult } from "disk";
 import type {
 	GateEvidence,
 	SandboxGate,
 	SandboxGateResult,
 } from "../src/merge";
+
+if (existsSync(".env")) {
+	const loadEnvFile = (
+		process as unknown as { loadEnvFile?: (path: string) => void }
+	).loadEnvFile;
+	loadEnvFile?.call(process, ".env");
+}
 
 const DOCKER_IMAGE = process.env.SANDBOX_IMAGE ?? "node:22-alpine";
 const TIMEOUT_MS = 30_000;
@@ -200,11 +210,13 @@ function hasDocker(): boolean {
 	return dockerAvailable;
 }
 
-export type SandboxProvider = "docker" | "local" | "off";
+export type SandboxProvider = "docker" | "local" | "archil" | "off";
 
 export function sandboxProvider(): SandboxProvider {
 	const p = process.env.TRIBUTARY_SANDBOX;
-	if (p === "docker" || p === "local" || p === "off") return p;
+	if (p === "docker" || p === "local" || p === "archil" || p === "off") {
+		return p;
+	}
 	return hasDocker() ? "docker" : "local";
 }
 
@@ -228,6 +240,342 @@ const LOCAL_SPEC: Record<string, string> = {
 	timeout: `${TIMEOUT_MS / 1000}s`,
 	note: "dev fallback — deploy with docker for real containment",
 };
+
+const ARCHIL_SPEC: Record<string, string> = {
+	isolation: "firecracker microvm",
+	workspace: "durable Archil disk",
+	lifecycle: "microvm exits after the command; files and evidence persist",
+	evidence: "input bundle, gate result and append-only JSONL audit record",
+};
+
+interface ArchilExecOutcome {
+	result: ExecResult;
+	egress: string;
+}
+
+let archilClient: Archil | undefined;
+let archilDiskPromise: Promise<Disk> | undefined;
+let archilNetworkPolicyUnsupported = false;
+
+function requireArchilClient(): Archil {
+	const apiKey = process.env.ARCHIL_API_KEY;
+	const region = process.env.ARCHIL_REGION;
+	if (!apiKey || !region) {
+		throw new Error(
+			"TRIBUTARY_SANDBOX=archil requires ARCHIL_API_KEY and ARCHIL_REGION",
+		);
+	}
+	archilClient ??= new Archil({ apiKey, region });
+	return archilClient;
+}
+
+export async function getArchilDisk(): Promise<Disk> {
+	archilDiskPromise ??= (async () => {
+		const client = requireArchilClient();
+		if (process.env.ARCHIL_DISK_ID) {
+			return client.disks.get(process.env.ARCHIL_DISK_ID);
+		}
+		const name = process.env.ARCHIL_DISK_NAME ?? "tributary-gates";
+		const existing = await client.disks.list({ name, limit: 10 });
+		const disk = existing.find((d) => d.name === name) ?? existing[0];
+		if (disk) return disk;
+		const created = await client.disks.create({
+			name,
+			rootAttrs: { uid: 0, gid: 0, mode: 0o755 },
+		});
+		return created.disk;
+	})();
+	return archilDiskPromise;
+}
+
+export function assertArchilRelativePath(path: string): void {
+	const segments = path.split("/");
+	if (
+		!path ||
+		path.startsWith("/") ||
+		segments.some((s) => s === "" || s === "." || s === "..")
+	) {
+		throw new Error(`unsafe Archil workspace path: ${path}`);
+	}
+}
+
+export const ARCHIL_EXTRACT_SOURCE = `const fs = require("fs");
+const path = require("path");
+const zlib = require("zlib");
+const bundle = JSON.parse(zlib.gunzipSync(fs.readFileSync("bundle.json.gz")).toString("utf8"));
+for (const [name, content] of Object.entries(bundle.files)) {
+	const segments = name.split("/");
+	if (!name || name.startsWith("/") || segments.some((s) => s === "" || s === "." || s === "..")) {
+		throw new Error("unsafe workspace path: " + name);
+	}
+	const target = path.join(process.cwd(), "work", name);
+	fs.mkdirSync(path.dirname(target), { recursive: true });
+	fs.writeFileSync(target, content);
+}
+fs.writeFileSync(path.join(process.cwd(), "work", ".tributary-gate.mjs"), bundle.gate);
+console.log("materialized " + Object.keys(bundle.files).length + " files");
+`;
+
+function prepareArchilGateFiles(
+	files: Record<string, string>,
+): Record<string, string> {
+	const gatedFiles = { ...files };
+	for (const path of Object.keys(gatedFiles)) assertArchilRelativePath(path);
+	if (
+		process.env.TRIBUTARY_VERIFY_COMMAND &&
+		gatedFiles[".tributary-verify.json"] === undefined
+	) {
+		gatedFiles[".tributary-verify.json"] = process.env.TRIBUTARY_VERIFY_COMMAND;
+	}
+	return gatedFiles;
+}
+
+function gzipArchilGateFiles(gatedFiles: Record<string, string>): Buffer {
+	return gzipSync(
+		JSON.stringify({
+			schema: "tributary.archil-gate-input/v1",
+			files: gatedFiles,
+			gate: GATE_SOURCE,
+		}),
+	);
+}
+
+export function buildArchilGateBundle(files: Record<string, string>): Buffer {
+	return gzipArchilGateFiles(prepareArchilGateFiles(files));
+}
+
+function archilFileManifest(files: Record<string, string>) {
+	return Object.entries(files)
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([path, content]) => ({
+			path,
+			bytes: Buffer.byteLength(content),
+			sha256: createHash("sha256").update(content).digest("hex"),
+		}));
+}
+
+function networkPlanRequired(err: unknown): boolean {
+	const message = err instanceof Error ? err.message : String(err);
+	return /network_plan_required|sandbox_network_plan_required|network policies require a paid plan/i.test(
+		message,
+	);
+}
+
+function archilExecOptions(withNetworkPolicy: boolean) {
+	const image = process.env.ARCHIL_EXEC_IMAGE;
+	const base = image ? { baseImage: image } : {};
+	if (!withNetworkPolicy) return base;
+	return { ...base, network: { egress: { default: "deny" as const } } };
+}
+
+async function execOnArchil(
+	disk: Disk,
+	command: string,
+): Promise<ArchilExecOutcome> {
+	if (
+		process.env.ARCHIL_NETWORK === "default" ||
+		archilNetworkPolicyUnsupported
+	) {
+		return {
+			result: await disk.exec(command, archilExecOptions(false)),
+			egress: archilNetworkPolicyUnsupported
+				? "platform default (network policy requires a paid Archil plan)"
+				: "platform default",
+		};
+	}
+	try {
+		return {
+			result: await disk.exec(command, archilExecOptions(true)),
+			egress: "deny-all",
+		};
+	} catch (err) {
+		if (!networkPlanRequired(err)) throw err;
+		archilNetworkPolicyUnsupported = true;
+		return {
+			result: await disk.exec(command, archilExecOptions(false)),
+			egress: "platform default (network policy requires a paid Archil plan)",
+		};
+	}
+}
+
+function errorMessage(err: unknown): string {
+	return err instanceof Error ? err.message : String(err);
+}
+
+function archilPrefix(runId: string): string {
+	const date = new Date().toISOString().slice(0, 10);
+	return `tributary/gates/${date}/${runId}`;
+}
+
+function archilCommand(prefix: string): string {
+	return [
+		`cd /mnt/archil/${prefix}`,
+		"node extract.cjs",
+		"cd work",
+		`timeout ${Math.ceil((TIMEOUT_MS + 5_000) / 1000)}s node --experimental-vm-modules ${GATE_FILENAME}`,
+	].join(" && ");
+}
+
+interface ArchilEvidenceRecord {
+	schema: string;
+	runId: string;
+	at: string;
+	provider: "archil";
+	diskId: string;
+	diskName: string;
+	workspacePrefix: string;
+	command: string;
+	exitCode: number;
+	durationMs: number;
+	serverTiming?: ExecResult["timing"];
+	fileCount: number;
+	fileManifest: ReturnType<typeof archilFileManifest>;
+	bundleBytes: number;
+	bundleSha256: string;
+	stdout: string;
+	stderr: string;
+	verification?: GateEvidence["verification"];
+	spec: Record<string, string>;
+}
+
+async function persistArchilEvidence(
+	disk: Disk,
+	prefix: string,
+	record: ArchilEvidenceRecord,
+): Promise<{ resultKey: string; auditKey: string }> {
+	const resultKey = `${prefix}/result.json`;
+	const auditKey =
+		process.env.ARCHIL_AUDIT_KEY ?? "tributary/evidence/gate-runs.jsonl";
+	const body = JSON.stringify(record, null, 2);
+	await disk.putObject(resultKey, body, "application/json");
+	await disk.appendObject(auditKey, `${JSON.stringify(record)}\n`, {
+		contentType: "application/jsonl",
+	});
+	return { resultKey, auditKey };
+}
+
+async function runArchilGate(
+	files: Record<string, string>,
+): Promise<SandboxGateResult> {
+	const started = Date.now();
+	const runId = randomUUID();
+	const prefix = archilPrefix(runId);
+	const command = archilCommand(prefix);
+	try {
+		const disk = await getArchilDisk();
+		const gatedFiles = prepareArchilGateFiles(files);
+		const bundle = gzipArchilGateFiles(gatedFiles);
+		const fileManifest = archilFileManifest(gatedFiles);
+		const bundleSha256 = createHash("sha256").update(bundle).digest("hex");
+		await Promise.all([
+			disk.putObject(`${prefix}/bundle.json.gz`, bundle, "application/gzip"),
+			disk.putObject(`${prefix}/extract.cjs`, ARCHIL_EXTRACT_SOURCE, {
+				contentType: "text/javascript",
+			}),
+			disk.putObject(
+				`${prefix}/manifest.json`,
+				JSON.stringify(
+					{
+						schema: "tributary.archil-gate-manifest/v1",
+						runId,
+						fileCount: Object.keys(gatedFiles).length,
+						files: fileManifest,
+						bundleSha256,
+					},
+					null,
+					2,
+				),
+				"application/json",
+			),
+		]);
+		const { result, egress } = await execOnArchil(disk, command);
+		const parsed = parseGateStdout(result.stdout);
+		const stdout = parsed.clean.trim();
+		const stderr = result.stderr.trim();
+		const output = [stdout, stderr].filter(Boolean).join("\n").trim();
+		const spec: Record<string, string> = {
+			...ARCHIL_SPEC,
+			diskId: disk.id,
+			diskName: disk.name,
+			workspacePrefix: prefix,
+			image: process.env.ARCHIL_EXEC_IMAGE ?? "archil default exec image",
+			egress,
+			bundleSha256,
+			manifestKey: `${prefix}/manifest.json`,
+			resultKey: `${prefix}/result.json`,
+			auditKey:
+				process.env.ARCHIL_AUDIT_KEY ?? "tributary/evidence/gate-runs.jsonl",
+		};
+		const evidence: GateEvidence = {
+			provider: "archil",
+			spec,
+			output,
+			stdout,
+			stderr,
+			exitCode: result.exitCode,
+			durationMs: Date.now() - started,
+			timedOut: result.exitCode === 124 || undefined,
+			verification: parsed.verification,
+		};
+		const record: ArchilEvidenceRecord = {
+			schema: "tributary.archil-gate/v1",
+			runId,
+			at: new Date().toISOString(),
+			provider: "archil",
+			diskId: disk.id,
+			diskName: disk.name,
+			workspacePrefix: prefix,
+			command,
+			exitCode: result.exitCode,
+			durationMs: evidence.durationMs,
+			serverTiming: result.timing,
+			fileCount: Object.keys(gatedFiles).length,
+			fileManifest,
+			bundleBytes: bundle.byteLength,
+			bundleSha256,
+			stdout: clipText(stdout, 20_000),
+			stderr: clipText(stderr, 20_000),
+			verification: parsed.verification,
+			spec,
+		};
+		let persistenceError: string | undefined;
+		try {
+			await persistArchilEvidence(disk, prefix, record);
+		} catch (err) {
+			persistenceError = errorMessage(err);
+			spec.evidencePersistenceError = persistenceError;
+		}
+		if (result.exitCode === 0 && !persistenceError) {
+			console.log(`[Sandbox:archil] ${output}`);
+			return { ok: true, evidence };
+		}
+		let reason = `sandbox gate (archil): ${output || `exit ${result.exitCode}`}`;
+		const verification = parsed.verification;
+		if (verification && !verification.skipped && verification.exitCode !== 0) {
+			const detail = (verification.stderr || verification.stdout).trim();
+			reason += ` — ${verification.command} exited ${verification.exitCode}${detail ? `: ${detail}` : ""}`;
+		}
+		if (persistenceError) {
+			reason += ` — Archil evidence persistence failed: ${persistenceError}`;
+		}
+		return { ok: false, reason, evidence };
+	} catch (err) {
+		const message = errorMessage(err);
+		return {
+			ok: false,
+			reason: `sandbox gate (archil): ${message}`,
+			evidence: {
+				provider: "archil",
+				spec: { ...ARCHIL_SPEC, workspacePrefix: prefix },
+				output: message,
+				stdout: "",
+				stderr: message,
+				exitCode: 1,
+				durationMs: Date.now() - started,
+			},
+		};
+	}
+}
 
 /**
  * Build the gate runner wired into the merge pipeline as env.SANDBOX_GATE.
@@ -277,8 +625,9 @@ function parseGateStdout(stdout: string): GateStdout {
 
 async function runGate(
 	files: Record<string, string>,
-	provider: "docker" | "local",
+	provider: Exclude<SandboxProvider, "off">,
 ): Promise<SandboxGateResult> {
+	if (provider === "archil") return runArchilGate(files);
 	const dir = mkdtempSync(join(tmpdir(), "tributary-gate-"));
 	chmodSync(dir, 0o755);
 	try {
@@ -337,6 +686,58 @@ async function runGate(
 
 const clipText = (s: string, n = 8000) =>
 	s.length > n ? `${s.slice(0, n)}\n… [truncated ${s.length - n} chars]` : s;
+
+async function runArchilProbe(probe: ContainmentProbe): Promise<{
+	result: RunResult;
+	spec: Record<string, string>;
+}> {
+	const disk = await getArchilDisk();
+	const runId = randomUUID();
+	const date = new Date().toISOString().slice(0, 10);
+	const prefix = `tributary/containment/${date}/${probe.id}-${runId}`;
+	const timeoutSeconds = Math.ceil(probe.timeoutMs / 1000) + 1;
+	const command = `cd /mnt/archil/${prefix} && timeout ${timeoutSeconds}s node probe.mjs`;
+	await disk.putObject(`${prefix}/probe.mjs`, probe.script, {
+		contentType: "text/javascript",
+	});
+	const started = Date.now();
+	const { result, egress } = await execOnArchil(disk, command);
+	const probeResult: RunResult = {
+		code: result.exitCode,
+		stdout: result.stdout,
+		stderr: result.stderr,
+		durationMs: Date.now() - started,
+		timedOut: result.exitCode === 124,
+	};
+	const record = {
+		schema: "tributary.archil-containment/v1",
+		runId,
+		at: new Date().toISOString(),
+		probe: probe.id,
+		command,
+		exitCode: result.exitCode,
+		timedOut: probeResult.timedOut,
+		stdout: clipText(result.stdout),
+		stderr: clipText(result.stderr),
+		serverTiming: result.timing,
+		egress,
+	};
+	await disk.putObject(
+		`${prefix}/result.json`,
+		JSON.stringify(record, null, 2),
+		"application/json",
+	);
+	return {
+		result: probeResult,
+		spec: {
+			...ARCHIL_SPEC,
+			diskId: disk.id,
+			diskName: disk.name,
+			workspacePrefix: prefix,
+			egress,
+		},
+	};
+}
 
 interface ContainmentProbe {
 	id: string;
@@ -438,9 +839,33 @@ export async function runContainmentLab(): Promise<{
 	if (provider === "off") {
 		return { provider, spec: {}, ranAt: Date.now(), probes: [] };
 	}
-	const spec = provider === "docker" ? DOCKER_SPEC : LOCAL_SPEC;
+	const spec =
+		provider === "docker"
+			? DOCKER_SPEC
+			: provider === "archil"
+				? ARCHIL_SPEC
+				: LOCAL_SPEC;
 	const probes: ContainmentProbeResult[] = [];
 	for (const probe of CONTAINMENT_PROBES) {
+		if (provider === "archil") {
+			const { result, spec: probeSpec } = await runArchilProbe(probe);
+			const stdout = clipText(result.stdout);
+			const stderr = clipText(result.stderr);
+			probes.push({
+				id: probe.id,
+				title: probe.title,
+				command: "node probe.mjs",
+				provider,
+				spec: probeSpec,
+				exitCode: result.code,
+				durationMs: result.durationMs,
+				timedOut: result.timedOut,
+				stdout,
+				stderr,
+				contained: probe.contained({ ...result, stdout, stderr }),
+			});
+			continue;
+		}
 		const dir = mkdtempSync(join(tmpdir(), "tributary-lab-"));
 		chmodSync(dir, 0o755);
 		try {

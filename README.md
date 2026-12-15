@@ -68,6 +68,52 @@ Docker CI evidence: [`eval_results/inferathon-containment-ci.md`](eval_results/i
 and [`eval_results/inferathon-containment-ci.json`](eval_results/inferathon-containment-ci.json) ·
 corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
+## Archil Holiday Hackathon integration
+
+Tributary's Archil integration moves the riskiest part of the merge queue — executing the candidate repository's own verification — off the control-plane host and into Archil. With `TRIBUTARY_SANDBOX=archil`, every confluence candidate is packed into a compressed, hash-manifested tree, written to a durable Archil disk, and executed with `disk.exec()` in a fresh Firecracker microVM colocated with that disk. The microVM disappears after the command; the input bundle, file manifest, gate result, verification stdout/stderr/exit code, server timing, and an append-only JSONL audit record remain on the disk. Task evidence links the exact object keys, so a reviewer can inspect both what ran and what resulted.
+
+The integration is not a mock shell. Live smoke evidence is in [`eval_results/archil-smoke.json`](eval_results/archil-smoke.json): the gate executed in Archil, returned a green `node verify.cjs` result, and the smoke harness read the result, manifest, and audit row back from the durable disk. For the Hono target, [`eval_results/archil-runtime.json`](eval_results/archil-runtime.json) records a pinned Bun runtime provisioned onto the same disk from the official Bun release after SHA-256 verification. The merge gate then invokes that runtime inside the microVM, so Hono's real Bun regression tests execute next to the candidate tree.
+
+End-to-end evidence is in [`eval_results/archil-inferathon-demo.json`](eval_results/archil-inferathon-demo.json). Against the pinned 96,329-line Hono target, every merge gate ran with `provider: "archil"`: the approved clean task landed, the semantic arity break was refused after its Archil verification exited green, the unsafe force-merge instruction was blocked before execution, and three concurrent same-footprint tasks queued and landed serially. Five candidate trees of roughly 525 files / 3.1 MB each were materialized and verified in separate Firecracker executions; their workspace prefixes, bundle hashes, result objects, and audit keys are recorded in the evidence bundle.
+
+Archil-specific pieces:
+
+- `server/sandbox.ts` — `TRIBUTARY_SANDBOX=archil` provider, compressed workspace upload, Firecracker execution, durable evidence records, and offline-safe payload validation.
+- `scripts/test-archil-sandbox.ts` — offline regression harness for bundle format, extraction, and path-traversal protection.
+- `scripts/smoke-archil.ts` — live one-call smoke test that verifies execution and readback evidence.
+- `scripts/provision-archil-runtime.ts` — pinned Bun runtime installer for the Hono verification workload.
+
+The provider first asks Archil for deny-all egress. Archil Free plans reject custom exec network policies, so on this account the provider reruns with the platform default and records that exact fact in `evidence.spec.egress` rather than hiding it. On plans that support exec network policies the same path runs with `deny-all` egress. The microVM/host isolation and durable evidence boundary are used in either case.
+
+Run it locally:
+
+```sh
+cp .env.example .env  # or create the file manually
+# ARCHIL_API_KEY=key-...
+# ARCHIL_REGION=aws-us-east-1
+
+npm run test:archil          # offline payload regressions
+npm run smoke:archil         # one live Archil serverless call
+npm run provision:archil     # install pinned Bun onto the Archil disk
+```
+
+Then run the real Hono target through Archil:
+
+```sh
+npm run prepare:hono-target -- /tmp/hono-target
+VERIFY=$(node -e "console.log(JSON.parse(require('fs').readFileSync('eval_results/archil-runtime.json','utf8')).verifyCommandEnv)")
+TRIBUTARY_DB=/tmp/tributary-archil.db \
+TRIBUTARY_TARGET_REPO=/tmp/hono-target \
+TRIBUTARY_SANDBOX=archil \
+TRIBUTARY_VERIFY_COMMAND="$VERIFY" \
+PORT=8791 npm run dev:node
+
+# in another shell
+TRIBUTARY_URL=http://127.0.0.1:8791 \
+INFERATHON_EVIDENCE=eval_results/archil-inferathon-demo.json \
+npm run demo:inferathon
+```
+
 ## Infer-a-Thon Track 2 submission layer
 
 **Judge film:** <https://tributary.persidian.com/film> (72 s, 16:9; 45 s

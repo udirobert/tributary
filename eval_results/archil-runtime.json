@@ -1,0 +1,29 @@
+{
+  "schema": "tributary.archil-runtime/v1",
+  "at": "2026-12-15T03:45:16.649Z",
+  "diskId": "dsk-00000000002bb0f5",
+  "diskName": "tributary-gates",
+  "bunVersion": "1.4.5",
+  "bunKey": "tributary/tools/bun",
+  "alreadyPresent": false,
+  "provisioningDurationMs": 1798,
+  "provisioningStdout": "bun.zip: OK\n1.4.5\n",
+  "provisioningStderr": "",
+  "serverTiming": {
+    "executeMs": 1528,
+    "queueMs": 181,
+    "totalMs": 1709
+  },
+  "verifyCommand": {
+    "command": "/mnt/archil/tributary/tools/bun",
+    "args": [
+      "test",
+      "--jsx-import-source",
+      "../../src/jsx",
+      "--timeout",
+      "10000",
+      "runtime-tests/bun"
+    ]
+  },
+  "verifyCommandEnv": "{\"command\":\"/mnt/archil/tributary/tools/bun\",\"args\":[\"test\",\"--jsx-import-source\",\"../../src/jsx\",\"--timeout\",\"10000\",\"runtime-tests/bun\"]}"
+}
