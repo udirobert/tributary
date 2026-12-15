@@ -70,6 +70,8 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 ## Archil Holiday Hackathon integration
 
+**Demo film:** [Tributary on Archil: Firecracker-verified agent merges](https://youtu.be/cmdo-qA6Ucc) — 72 seconds, narrated and captioned.
+
 Tributary's Archil integration moves the riskiest part of the merge queue — executing the candidate repository's own verification — off the control-plane host and into Archil. With `TRIBUTARY_SANDBOX=archil`, every confluence candidate is packed into a compressed, hash-manifested tree, written to a durable Archil disk, and executed with `disk.exec()` in a fresh Firecracker microVM colocated with that disk. The microVM disappears after the command; the input bundle, file manifest, gate result, verification stdout/stderr/exit code, server timing, and an append-only JSONL audit record remain on the disk. Task evidence links the exact object keys, so a reviewer can inspect both what ran and what resulted.
 
 The integration is not a mock shell. Live smoke evidence is in [`eval_results/archil-smoke.json`](eval_results/archil-smoke.json): the gate executed in Archil, returned a green `node verify.cjs` result, and the smoke harness read the result, manifest, and audit row back from the durable disk. For the Hono target, [`eval_results/archil-runtime.json`](eval_results/archil-runtime.json) records a pinned Bun runtime provisioned onto the same disk from the official Bun release after SHA-256 verification. The merge gate then invokes that runtime inside the microVM, so Hono's real Bun regression tests execute next to the candidate tree.
