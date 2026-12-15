@@ -130,6 +130,12 @@ export const DASHBOARD_HTML = `<!doctype html>
   }
   .composer input:focus, .composer textarea:focus { border-color: var(--ink2); box-shadow: 0 0 0 3px rgba(44,95,138,0.12); }
   .composer textarea { min-height: 58px; font-family: var(--font-mono); font-size: 12px; }
+  .fp-hint { font-size: 11.5px; color: var(--faint); line-height: 1.45; margin-top: 5px; }
+  .approve-hint {
+    display: none; font-size: 11.5px; color: var(--violet); line-height: 1.45; margin-top: 9px;
+    padding: 7px 9px; border: 1px dashed rgba(91,75,138,0.5); border-radius: 3px; background: rgba(91,75,138,0.06);
+  }
+  .approve-hint.on { display: block; }
   .composer details { margin-top: 10px; }
   .composer summary { cursor: pointer; font-family: var(--font-mono); font-size: 11px; color: var(--dim); letter-spacing: 0.4px; }
   .composer-actions { display: flex; gap: 8px; margin-top: 12px; }
@@ -417,7 +423,13 @@ export const DASHBOARD_HTML = `<!doctype html>
     border: 1px solid var(--line2); border-radius: 3px; background: rgba(255,255,255,0.65); color: var(--ink);
   }
   .decide-err { color: var(--red); font-family: var(--font-mono); font-size: 11px; margin-top: 8px; min-height: 13px; }
-  .decide-done { font-size: 12.5px; color: var(--dim); padding: 6px 0; }
+  .decide-done {
+    display: flex; align-items: center; gap: 9px; font-size: 12.5px; padding: 9px 11px;
+    border-radius: 3px; border: 1px solid var(--line2); background: rgba(255,255,255,0.4);
+  }
+  .decide-done.ok { color: var(--green); border-color: rgba(47,107,79,0.5); background: rgba(47,107,79,0.08); }
+  .decide-done.no { color: var(--red-ink); border-color: rgba(200,64,42,0.5); background: rgba(200,64,42,0.07); }
+  .decide-done .dd-icon { font-family: var(--font-display); font-size: 13px; }
 
   /* ---------- proof chain ---------- */
   .proof { display: flex; flex-direction: column; margin: 2px 0 4px; }
@@ -526,10 +538,11 @@ export const DASHBOARD_HTML = `<!doctype html>
     <aside class="rail">
       <section class="panel composer">
         <h2>Dispatch</h2>
-        <label for="goalInput">Goal</label>
+        <label for="goalInput">Goal — what should the agent change?</label>
         <textarea id="goalInput" placeholder="bump the package version line to 3.1.11"></textarea>
-        <label for="fpInput">Footprint (comma-separated)</label>
+        <label for="fpInput">Files it may touch — comma-separated</label>
         <input id="fpInput" placeholder="src/index.js, src/auth.js" />
+        <div class="fp-hint">The watershed stakes these as a claim; overlapping agents queue instead of colliding.</div>
         <details>
           <summary>Direct edits JSON — skips the planner</summary>
           <textarea id="editsInput" rows="3" placeholder='{"src/index.js":"exports.render = ..."}'></textarea>
@@ -538,6 +551,7 @@ export const DASHBOARD_HTML = `<!doctype html>
           <button class="btn primary" id="dispatchBtn" type="button">Dispatch agent</button>
           <button class="btn ghost" id="demoPackBtn" type="button" title="Three preset tasks: clean, conflicting, broken">Demo pack</button>
         </div>
+        <div class="approve-hint" id="approveHint">Approval mode is on — the task will pause for your decision before any automated work starts.</div>
         <div class="err" id="composerErr"></div>
       </section>
 
@@ -1204,7 +1218,12 @@ export const DASHBOARD_HTML = `<!doctype html>
   };
 
   var renderDecision = function (t) {
-    if (!t.approval || t.approval.state !== 'pending') return '';
+    if (!t.approval || t.approval.state !== 'pending') {
+      // The stream confirms the decision landed — drop the local UI state so a
+      // later pending task with the same id never inherits it.
+      if (decisionUi[t.id]) delete decisionUi[t.id];
+      return '';
+    }
     var ui = decideState(t.id);
     var why = t.approval.reason ||
       (t.triage && t.triage.reason) ||
@@ -1213,7 +1232,18 @@ export const DASHBOARD_HTML = `<!doctype html>
       '<div class="decide-copy"><b>Why this is paused:</b> ' + esc(why) + '</div>' +
       '<div class="decide-copy"><b>What approving means:</b> the agent will plan, write, and execute this change through the full containment pipeline. Approval is not a merge — verification still gates everything before the trunk can move.</div>';
     if (ui.mode === 'done') {
-      html += '<div class="decide-done">' + esc(ui.message || 'decision recorded — waiting for the stream') + '</div>';
+      html += '<div class="decide-done ' + (ui.kind === 'reject' ? 'no' : 'ok') + '">' +
+        '<span class="dd-icon">' + (ui.kind === 'reject' ? '✗' : '✓') + '</span>' +
+        '<span>' + esc(ui.message || 'decision recorded — waiting for the stream') + '</span></div>';
+      if (!ui.clearsAt) {
+        ui.clearsAt = Date.now();
+        setTimeout(function () {
+          if (decisionUi[t.id] && decisionUi[t.id].mode === 'done') {
+            delete decisionUi[t.id];
+            if (tasksById[t.id] && openTaskId === t.id) renderDrawer(tasksById[t.id]);
+          }
+        }, 6000);
+      }
     } else if (ui.mode === 'confirm-approve') {
       html += '<div class="decide-confirm"><p>Confirm: start automated work on this task? The watershed, sandbox verification, and the merge gate all still apply.</p>' +
         '<div class="decide-actions">' +
@@ -1250,7 +1280,13 @@ export const DASHBOARD_HTML = `<!doctype html>
         ui.busy = false;
         ui.error = (res.body && res.body.error) || 'request failed';
       } else {
-        decisionUi[id] = { mode: 'done', message: action === 'approve' ? 'approved — automated work is starting' : 'rejected — recorded on the task' };
+        decisionUi[id] = {
+          mode: 'done',
+          kind: action === 'approve' ? 'approve' : 'reject',
+          message: action === 'approve'
+            ? 'Approved — automated work is starting. Watch the proof chain fill in below.'
+            : 'Rejected — recorded on the task. Nothing executed.'
+        };
       }
       if (tasksById[id]) renderDrawer(tasksById[id]);
       if (pollTimer) refreshNow();
@@ -2372,7 +2408,15 @@ export const DASHBOARD_HTML = `<!doctype html>
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
       .then(function (res) {
         if (!res.ok) err.textContent = (res.body && res.body.error) || 'dispatch failed';
-        else { $('goalInput').value = ''; $('editsInput').value = ''; }
+        else {
+          $('goalInput').value = ''; $('editsInput').value = '';
+          // Open the new task's dossier at once — the operator should watch the
+          // arc (or the decision they need to make), not hunt for the row.
+          if (res.body && res.body.id) {
+            tasksById[res.body.id] = res.body;
+            openDrawer(res.body.id);
+          }
+        }
         if (pollTimer) refreshNow();
       })
       .catch(function () { err.textContent = 'dispatch failed — network'; })
@@ -2478,6 +2522,7 @@ export const DASHBOARD_HTML = `<!doctype html>
         '<span class="cfgb' + (c.sandbox === 'docker' || c.sandbox === 'archil' ? ' on' : '') + '">sandbox: ' + esc(c.sandbox || 'in-process') + '</span>' +
         '<span class="cfgb' + (c.ai ? ' on' : '') + '">inference: ' + esc(c.ai ? c.ai.provider + '/' + c.ai.model : 'off') + '</span>' +
         '<span class="cfgb' + (c.approval && c.approval.required ? ' on' : '') + '">approval: ' + esc(c.approval && c.approval.required ? 'required' : 'off') + '</span>';
+      if (c.approval && c.approval.required) $('approveHint').classList.add('on');
     })
     .catch(function () {});
 
