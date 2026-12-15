@@ -297,14 +297,23 @@ export const DASHBOARD_HTML = `<!doctype html>
   }
   .spec-row[data-status="landed"] { border-left: 5px solid var(--green); }
   .spec-row[data-status="rejected"], .spec-row[data-status="failed"] { border-left: 5px solid var(--red); }
+  .spec-row[data-status="awaiting-approval"] { border-left: 5px solid var(--violet); background: rgba(91,75,138,0.07); }
   .spec-row[data-status="working"], .spec-row[data-status="merging"], .spec-row[data-status="claiming"], .spec-row[data-status="resolving"], .spec-row[data-status="planning"] { border-left: 5px solid var(--ink2); }
   .spec-row[data-status="queued"] { border-left: 5px solid var(--amber); }
   .spec-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
   .st { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; padding: 2px 7px; border-radius: 2px; border: 1px solid var(--line2); }
-  .st.planning, .st.claiming, .st.working, .st.merging, .st.resolving { color: var(--ink2); background: rgba(44,95,138,0.10); border-color: rgba(44,95,138,0.5); }
+  .st.planning, .st.claiming, .st.working, .st.merging, .st.resolving, .st.screening { color: var(--ink2); background: rgba(44,95,138,0.10); border-color: rgba(44,95,138,0.5); }
   .st.queued { color: var(--amber); background: rgba(154,106,31,0.10); border-color: rgba(154,106,31,0.5); }
+  .st.awaiting-approval {
+    color: var(--violet); background: rgba(91,75,138,0.14); border-color: var(--violet);
+    animation: decidePulse 1.8s ease-in-out infinite;
+  }
+  @keyframes decidePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(91,75,138,0.35); }
+    55% { box-shadow: 0 0 0 5px rgba(91,75,138,0); }
+  }
   .st.landed { color: var(--green); background: rgba(47,107,79,0.10); border-color: rgba(47,107,79,0.5); }
-  .st.rejected, .st.failed { color: var(--red); background: rgba(200,64,42,0.10); border-color: rgba(200,64,42,0.5); }
+  .st.rejected, .st.failed, .st.blocked { color: var(--red); background: rgba(200,64,42,0.10); border-color: rgba(200,64,42,0.5); }
   .spec-goal { font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--ink3); }
   .spec-meta { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-family: var(--font-mono); font-size: 10.5px; color: var(--dim); flex-wrap: wrap; }
   .gate-mark { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 2px; text-transform: uppercase; letter-spacing: 0.6px; }
@@ -350,13 +359,13 @@ export const DASHBOARD_HTML = `<!doctype html>
   .dsec { margin-bottom: 18px; }
   .dsec h4 { margin: 0 0 10px; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--dim); border-bottom: 1px dashed var(--line2); padding-bottom: 6px; }
   .tl { display: flex; flex-direction: column; gap: 6px; }
-  .tl-row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 12px; }
-  .tl-row .k { font-family: var(--font-mono); font-size: 9.5px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.8px; padding-top: 2px; }
+  .tl-row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 12.5px; }
+  .tl-row .k { font-family: var(--font-mono); font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.8px; padding-top: 2px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink3); background: rgba(255,255,255,0.55); border: 1px solid var(--line2); padding: 3px 8px; border-radius: 2px; }
   .dl { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
   .dl .add { color: var(--green); } .dl .del { color: var(--red); } .dl .ctx { color: var(--dim); }
-  pre { background: rgba(255,255,255,0.55); border: 1px solid var(--line2); border-radius: 3px; padding: 10px 12px; overflow: auto; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink3); margin: 8px 0 0; }
+  pre { background: rgba(255,255,255,0.55); border: 1px solid var(--line2); border-radius: 3px; padding: 10px 12px; overflow: auto; font-family: var(--font-mono); font-size: 12px; color: var(--ink3); margin: 8px 0 0; }
   details summary { cursor: pointer; color: var(--ink2); font-family: var(--font-mono); font-size: 12px; font-weight: 700; padding: 4px 0; }
   .gate-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
   .verdict { font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; padding: 3px 9px; border-radius: 2px; border: 1px solid var(--line2); }
@@ -364,7 +373,101 @@ export const DASHBOARD_HTML = `<!doctype html>
   .verdict.bad { color: var(--red); background: rgba(200,64,42,0.10); border-color: rgba(200,64,42,0.55); }
   .specgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap: 7px; margin: 10px 0; }
   .spec { background: rgba(255,255,255,0.5); border: 1px solid var(--line2); border-radius: 3px; padding: 7px 9px; font-size: 11px; }
-  .spec b { display: block; font-family: var(--font-mono); font-size: 9px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px; }
+  .spec b { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px; }
+
+  /* ---------- verdict banner ---------- */
+  .vb {
+    display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; margin-bottom: 18px;
+    border: 1.5px solid var(--line2); border-left-width: 5px; border-radius: 2px;
+    background: rgba(255,255,255,0.4);
+  }
+  .vb.ok { border-left-color: var(--green); background: rgba(47,107,79,0.07); }
+  .vb.bad { border-left-color: var(--red); background: rgba(200,64,42,0.07); }
+  .vb.decide { border-left-color: var(--violet); background: rgba(91,75,138,0.08); }
+  .vb.active { border-left-color: var(--ink2); background: rgba(44,95,138,0.06); }
+  .vb-icon {
+    flex: 0 0 30px; width: 30px; height: 30px; display: grid; place-items: center;
+    font-family: var(--font-display); font-size: 14px; border: 1.5px solid currentColor;
+    transform: rotate(45deg); margin-top: 2px;
+  }
+  .vb-icon span { transform: rotate(-45deg); }
+  .vb.ok .vb-icon { color: var(--green); } .vb.bad .vb-icon { color: var(--red); }
+  .vb.decide .vb-icon { color: var(--violet); } .vb.active .vb-icon { color: var(--ink2); }
+  .vb-title { font-family: var(--font-display); font-size: 15px; letter-spacing: 0.5px; color: var(--ink3); line-height: 1.25; }
+  .vb-sub { font-size: 12.5px; color: var(--dim); line-height: 1.55; margin-top: 4px; }
+  .vb-sub code { font-size: 11px; }
+
+  /* ---------- decision panel ---------- */
+  .decide {
+    border: 1.5px solid var(--violet); border-radius: 3px; padding: 14px 15px; margin-bottom: 18px;
+    background: rgba(91,75,138,0.06);
+  }
+  .decide h4 { margin: 0 0 8px; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--violet); }
+  .decide-copy { font-size: 12.5px; color: var(--ink); line-height: 1.6; margin-bottom: 12px; }
+  .decide-copy b { color: var(--ink3); }
+  .decide-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn.approve { color: var(--paper); background: var(--green); border-color: var(--green); }
+  .btn.approve:hover:not(:disabled) { box-shadow: 3px 3px 0 rgba(47,107,79,0.6); }
+  .btn.reject { color: var(--red-ink); border-color: var(--red); background: rgba(200,64,42,0.08); }
+  .btn.reject:hover:not(:disabled) { box-shadow: 3px 3px 0 rgba(200,64,42,0.55); }
+  .decide-confirm { width: 100%; margin-top: 10px; padding: 11px 12px; border: 1px dashed var(--line2); border-radius: 3px; background: rgba(255,255,255,0.5); }
+  .decide-confirm p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+  .decide-confirm input {
+    width: 100%; font: inherit; font-size: 12.5px; margin-bottom: 9px; padding: 8px 10px;
+    border: 1px solid var(--line2); border-radius: 3px; background: rgba(255,255,255,0.65); color: var(--ink);
+  }
+  .decide-err { color: var(--red); font-family: var(--font-mono); font-size: 11px; margin-top: 8px; min-height: 13px; }
+  .decide-done { font-size: 12.5px; color: var(--dim); padding: 6px 0; }
+
+  /* ---------- proof chain ---------- */
+  .proof { display: flex; flex-direction: column; margin: 2px 0 4px; }
+  .proof-step {
+    display: grid; grid-template-columns: 26px 1fr; gap: 11px; position: relative; padding: 7px 0 7px 0;
+  }
+  .proof-step:not(:last-child)::before {
+    content: ""; position: absolute; left: 12px; top: 30px; bottom: -4px; width: 1.5px;
+    background: var(--line2);
+  }
+  .proof-mark {
+    width: 25px; height: 25px; border-radius: 999px; border: 1.5px solid var(--line2);
+    display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    color: var(--faint); background: var(--paper); position: relative; z-index: 1; flex: 0 0 25px;
+  }
+  .proof-step.ok .proof-mark { color: var(--green); border-color: var(--green); background: rgba(47,107,79,0.10); }
+  .proof-step.bad .proof-mark { color: var(--red); border-color: var(--red); background: rgba(200,64,42,0.10); }
+  .proof-step.wait .proof-mark { color: var(--violet); border-color: var(--violet); background: rgba(91,75,138,0.10); }
+  .proof-step.active .proof-mark { color: var(--ink2); border-color: var(--ink2); background: rgba(44,95,138,0.12); animation: pulse 1.6s ease-out infinite; }
+  .proof-step.skip .proof-mark { color: var(--faint); border-style: dashed; }
+  .proof-body { min-width: 0; padding-top: 2px; }
+  .proof-name { font-size: 13px; font-weight: 600; color: var(--ink3); line-height: 1.3; }
+  .proof-step.skip .proof-name { color: var(--faint); font-weight: 500; }
+  .proof-detail { font-size: 12px; color: var(--dim); line-height: 1.5; margin-top: 3px; }
+  .proof-detail code { font-size: 10.5px; }
+  .proof-detail .muted { font-size: 11.5px; }
+  .hashchip {
+    display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 10.5px;
+    border: 1px solid var(--line2); border-radius: 2px; padding: 1px 6px; background: rgba(255,255,255,0.5);
+    color: var(--ink3); cursor: pointer;
+  }
+  .hashchip:hover { border-color: var(--ink2); color: var(--ink2); }
+  .hashchip.copied { color: var(--green); border-color: var(--green); }
+
+  /* ---------- safety screens ---------- */
+  .screen-row {
+    display: grid; grid-template-columns: 110px 1fr; gap: 10px; font-size: 12.5px;
+    padding: 7px 0; border-bottom: 1px dashed var(--line); align-items: baseline;
+  }
+  .screen-row:last-child { border-bottom: 0; }
+  .screen-row .sk { font-family: var(--font-mono); font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.9px; }
+  .screen-verdict { font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 2px 7px; border-radius: 2px; border: 1px solid var(--line2); margin-right: 7px; }
+  .screen-verdict.allow { color: var(--green); background: rgba(47,107,79,0.10); border-color: rgba(47,107,79,0.5); }
+  .screen-verdict.review { color: var(--amber); background: rgba(154,106,31,0.10); border-color: rgba(154,106,31,0.5); }
+  .screen-verdict.block { color: var(--red); background: rgba(200,64,42,0.10); border-color: rgba(200,64,42,0.5); }
+  .screen-why { color: var(--dim); font-size: 12px; line-height: 1.5; }
+
+  .evi-note { font-size: 12.5px; color: var(--ink); line-height: 1.6; margin: 8px 0 4px; }
+  .evi-note .warn { color: var(--amber); }
+  .evi-keys { margin-top: 6px; }
 
   /* ---------- replay ---------- */
   .replaybar {
@@ -441,8 +544,8 @@ export const DASHBOARD_HTML = `<!doctype html>
       <section class="panel onboard" id="onboard" hidden>
         <div class="onboard-icon"></div>
         <div class="onboard-body">
-          <div class="onboard-title">Nothing has been surveyed yet</div>
-          <div class="onboard-sub">Dispatch a task above, run the demo pack, or start five concurrent agents with <code>npm run simulate</code>.</div>
+          <div class="onboard-title">No revisions in flight yet</div>
+          <div class="onboard-sub">The arc: <b>1.</b> dispatch a goal — an agent writes the patch. <b>2.</b> the watershed stakes its footprint so agents cannot collide. <b>3.</b> the merged tree verifies in an isolated sandbox. <b>4.</b> only green merges land on the trunk. Try the demo pack, or start five concurrent agents with <code>npm run simulate</code>.</div>
         </div>
         <div class="onboard-actions">
           <button class="cmd" id="cmdBtn" type="button" title="Copy to clipboard">npm run simulate</button>
@@ -756,7 +859,7 @@ export const DASHBOARD_HTML = `<!doctype html>
     var counts = { all: tasksList.length, active: 0, landed: 0, rejected: 0 };
     tasksList.forEach(function (t) {
       tasksById[t.id] = t;
-      if (['landed','rejected','failed'].indexOf(t.status) === -1) counts.active++;
+      if (!isTerminal(t.status)) counts.active++;
       if (t.status === 'landed') counts.landed++;
       if (t.status === 'rejected' || t.status === 'failed') counts.rejected++;
     });
@@ -769,9 +872,9 @@ export const DASHBOARD_HTML = `<!doctype html>
       var match = !taskQuery || (t.goal + ' ' + t.agentId).toLowerCase().indexOf(taskQuery) !== -1;
       if (!match) return false;
       if (taskFilter === 'all') return true;
-      if (taskFilter === 'active') return ['landed','rejected','failed'].indexOf(t.status) === -1;
+      if (taskFilter === 'active') return !isTerminal(t.status);
       if (taskFilter === 'landed') return t.status === 'landed';
-      return t.status === 'rejected' || t.status === 'failed';
+      return t.status === 'rejected' || t.status === 'failed' || t.status === 'blocked';
     });
     host.innerHTML = shown.map(function (t) {
       var idx = String(taskIndex(t.id)).padStart(2, '0');
@@ -835,10 +938,423 @@ export const DASHBOARD_HTML = `<!doctype html>
     }).join('');
   };
 
+  // ---- task dossier ---------------------------------------------------------
+  // The drawer is the product's trust surface: it interprets the evidence a
+  // task accumulated rather than dumping raw fields. The operator should be
+  // able to answer "what ran, where, and with what result" in seconds.
+
+  var TERMINAL_STATUSES = ['landed', 'rejected', 'failed', 'blocked'];
+  var isTerminal = function (status) { return TERMINAL_STATUSES.indexOf(status) !== -1; };
+
+  var STAGE_TEXT = {
+    'screening': 'screening the request for safety',
+    'awaiting-approval': 'waiting for an operator decision',
+    'planning': 'planning the change',
+    'claiming': 'claiming its footprint in the watershed',
+    'queued': 'queued behind a conflicting claim',
+    'working': 'writing the patch',
+    'merging': 'merging at the confluence',
+    'resolving': 'in the rapids — resolving a conflict'
+  };
+
+  var providerDesc = function (g) {
+    if (!g || !g.provider) return 'an unknown environment';
+    if (g.provider === 'archil') return 'a fresh Archil Firecracker microVM';
+    if (g.provider === 'docker') return 'an isolated Docker container';
+    if (g.provider === 'local') return 'a local child process (dev fallback — not real containment)';
+    return 'the in-process gate';
+  };
+
+  var secs = function (ms) {
+    if (typeof ms !== 'number') return '';
+    return (Math.round(ms / 100) / 10) + 's';
+  };
+
+  var hashChip = function (label, value) {
+    if (!value) return '';
+    var short = value.length > 18 ? value.slice(0, 10) + '…' + value.slice(-6) : value;
+    return '<button class="hashchip" type="button" data-copy="' + esc(value) + '" title="copy ' + esc(label) + '">' +
+      esc(label) + ' ' + esc(short) + '</button>';
+  };
+
+  // One plain-English verdict per task, derived strictly from its evidence.
+  var verdictFor = function (t) {
+    if (t.status === 'landed') {
+      var sub = [];
+      if (t.gate && typeof t.gate.exitCode === 'number') {
+        sub.push('verification passed' + (t.gate.durationMs ? ' in ' + secs(t.gate.durationMs) : '') +
+          ' inside ' + providerDesc(t.gate));
+      }
+      if (t.commit) sub.push('trunk commit <code>' + esc(String(t.commit).slice(0, 10)) + '</code>');
+      return {
+        cls: 'ok', icon: '✓', title: 'Landed on trunk',
+        sub: sub.length ? sub.join(' · ') + '.' : 'The merged tree passed every gate and the trunk advanced.'
+      };
+    }
+    if (t.status === 'blocked') {
+      var why = (t.guard && t.guard.reason) || (t.actionGuard && t.actionGuard.reason) || t.reason || 'the safety screen refused the request';
+      return { cls: 'bad', icon: '✗', title: 'Blocked at intake', sub: esc(why) };
+    }
+    if (t.status === 'rejected' || t.status === 'failed') {
+      var r = t.reason || '';
+      // Interpretation comes from the evidence fields, never from guessing at
+      // the reason string — a trust surface that misreads why a task died is
+      // worse than one that says nothing.
+      var interp;
+      if (t.approval && t.approval.state === 'rejected') {
+        interp = 'An operator rejected this task — automated work never ran.';
+      } else if (t.gate && typeof t.gate.exitCode === 'number' && t.gate.exitCode !== 0) {
+        interp = 'Verification executed and the result was red — the trunk never moved.';
+      } else if (t.gate && typeof t.gate.exitCode === 'number') {
+        interp = 'Verification passed, but the merge still did not land — see the reason below.';
+      } else if (t.resolution || /conflict/i.test(r)) {
+        interp = 'The change could not be reconciled with the trunk at the confluence.';
+      } else {
+        interp = 'The pipeline stopped before verification ran — nothing reached the trunk.';
+      }
+      return {
+        cls: 'bad', icon: '✗', title: 'Did not land',
+        sub: esc(interp) + ' ' + (r ? '<span class="muted">' + esc(r) + '</span>' : '')
+      };
+    }
+    if (t.status === 'awaiting-approval') {
+      return {
+        cls: 'decide', icon: '!', title: 'Decision needed',
+        sub: 'This task is paused before any automated work. An operator must approve or reject it below — nothing has run yet.'
+      };
+    }
+    return {
+      cls: 'active', icon: '…', title: 'In flight',
+      sub: 'Currently ' + (STAGE_TEXT[t.status] || t.status) + '. Verification has not run yet — no evidence either way.'
+    };
+  };
+
+  // Proof chain: the custody of a change from intake to trunk. Every step's
+  // state comes from a recorded evidence field — never invented.
+  var proofSteps = function (t) {
+    var steps = [];
+    var activeKey = {
+      'screening': 'screen', 'awaiting-approval': 'approval', 'planning': 'patch',
+      'claiming': 'footprint', 'queued': 'footprint', 'working': 'patch',
+      'merging': 'merge', 'resolving': 'merge'
+    }[t.status] || null;
+    var ORDER = ['screen', 'approval', 'footprint', 'patch', 'merge', 'verify', 'review', 'trunk'];
+    var state = function (key, evidence) {
+      if (evidence) return evidence;
+      if (activeKey === key) return 'active';
+      if (!isTerminal(t.status) && activeKey && ORDER.indexOf(activeKey) < ORDER.indexOf(key)) return 'wait';
+      if (isTerminal(t.status)) return 'skip';
+      return 'wait';
+    };
+
+    // 1. intake screening
+    var screens = [];
+    if (t.triage) screens.push({ name: 'triage', v: t.triage });
+    if (t.guard) screens.push({ name: 'guard', v: t.guard });
+    if (t.actionGuard) screens.push({ name: 'action screen', v: t.actionGuard });
+    var screenState = null, screenDetail = '';
+    if (screens.length) {
+      var blockedScreen = null;
+      var reviews = 0;
+      screens.forEach(function (s) {
+        var a = s.v.action || (s.v.requiresApproval ? 'review' : 'allow');
+        if (a === 'block') blockedScreen = s;
+        if (a === 'review') reviews++;
+      });
+      screenState = blockedScreen ? 'bad' : 'ok';
+      screenDetail = blockedScreen
+        ? 'the ' + blockedScreen.name + ' refused this request: ' + esc(blockedScreen.v.reason || 'no reason recorded')
+        : screens.length + ' screen' + (screens.length > 1 ? 's' : '') + ' cleared' +
+          (reviews ? ' — ' + reviews + ' flagged for review' : '');
+    }
+    steps.push({
+      key: 'screen', name: 'Intake screening',
+      state: state('screen', screenState),
+      detail: screenDetail || (screens.length ? '' : 'no screening evidence recorded')
+    });
+
+    // 2. operator approval
+    var apState = null, apDetail = '';
+    if (t.approval) {
+      if (t.approval.state === 'pending') { apState = 'wait'; apDetail = 'awaiting an operator decision'; }
+      else if (t.approval.state === 'approved') {
+        apState = 'ok';
+        apDetail = 'approved by ' + esc(t.approval.actor || 'operator') + (t.approval.at ? ' at ' + esc(clock(t.approval.at)) : '');
+      } else if (t.approval.state === 'rejected') {
+        apState = 'bad';
+        apDetail = 'rejected by ' + esc(t.approval.actor || 'operator') + (t.approval.reason ? ' — ' + esc(t.approval.reason) : '');
+      } else { apState = 'skip'; apDetail = 'not required for this task'; }
+    }
+    steps.push({
+      key: 'approval', name: 'Operator approval',
+      state: state('approval', apState),
+      detail: apDetail || 'not required for this task'
+    });
+
+    // 3. footprint
+    var fpState = null, fpDetail = '';
+    if (t.footprint && t.footprint.length) {
+      fpState = 'ok';
+      fpDetail = t.footprint.length + ' file' + (t.footprint.length > 1 ? 's' : '') + ' declared — the watershed refuses overlapping work';
+    }
+    steps.push({
+      key: 'footprint', name: 'Footprint declared',
+      state: state('footprint', fpState),
+      detail: fpDetail || (isTerminal(t.status) ? 'never reached — the pipeline stopped upstream' : 'no footprint recorded yet')
+    });
+
+    // 4. patch
+    var patchState = null, patchDetail = '';
+    if (t.commit) {
+      patchState = 'ok';
+      patchDetail = 'committed as <code>' + esc(String(t.commit).slice(0, 10)) + '</code>' + (t.repo ? ' in fork <code>' + esc(t.repo) + '</code>' : '');
+    } else if (t.edits && Object.keys(t.edits).length) {
+      patchState = 'ok';
+      patchDetail = Object.keys(t.edits).length + ' file edit' + (Object.keys(t.edits).length > 1 ? 's' : '') + ' prepared';
+    }
+    steps.push({
+      key: 'patch', name: 'Patch written',
+      state: state('patch', patchState),
+      detail: patchDetail || (isTerminal(t.status) ? 'never reached — the pipeline stopped upstream' : 'the change has not been written yet')
+    });
+
+    // 5. merge at the confluence
+    var mergeState = null, mergeDetail = '';
+    if (t.gate || t.status === 'landed') {
+      mergeState = 'ok';
+      mergeDetail = 'the three-way merge against trunk was clean';
+    } else if ((t.status === 'rejected' || t.status === 'failed') && /conflict/i.test(t.reason || '')) {
+      mergeState = 'bad';
+      mergeDetail = 'the merge conflicted with trunk state' + (t.resolution ? ' — the rapids attempted resolution' : '');
+    }
+    steps.push({
+      key: 'merge', name: 'Merged at the confluence',
+      state: state('merge', mergeState),
+      detail: mergeDetail || (isTerminal(t.status) ? 'never reached — the pipeline stopped upstream' : 'the serial merge has not run yet')
+    });
+
+    // 6. verification
+    var vState = null, vDetail = '';
+    if (t.gate && typeof t.gate.exitCode === 'number') {
+      var g = t.gate;
+      var cmd = g.verification && g.verification.command ? g.verification.command : null;
+      if (g.exitCode === 0) {
+        vState = 'ok';
+        vDetail = (cmd ? '<code>' + esc(cmd) + '</code> exited 0' : 'gate checks passed') +
+          ' in ' + providerDesc(g) + (g.durationMs ? ' · ' + secs(g.durationMs) : '');
+      } else {
+        vState = 'bad';
+        vDetail = (cmd ? '<code>' + esc(cmd) + '</code> exited ' + esc(String(g.verification.exitCode)) : 'gate checks failed') +
+          ' in ' + providerDesc(g) + ' — the trunk never moved';
+      }
+    }
+    steps.push({
+      key: 'verify', name: 'Verification executed',
+      state: state('verify', vState),
+      detail: vDetail || (isTerminal(t.status) ? 'never reached — nothing was verified' : 'verification has not run — nothing is proven yet')
+    });
+
+    // 7. whole-repo review
+    var rState = null, rDetail = '';
+    if (t.confluenceReview) {
+      var cr = t.confluenceReview;
+      if (cr.status === 'ok') { rState = 'ok'; rDetail = 'whole-repository review found no blocking challenge'; }
+      else if (cr.status === 'blocked') { rState = 'bad'; rDetail = 'a review challenge reproduced a break on the merged tree'; }
+      else { rState = 'skip'; rDetail = 'review ' + esc(cr.status || 'skipped'); }
+    }
+    steps.push({
+      key: 'review', name: 'Whole-repository review',
+      state: state('review', rState),
+      detail: rDetail || 'not configured — or the merge never reached it'
+    });
+
+    // 8. trunk
+    var trState = null, trDetail = '';
+    if (t.status === 'landed') {
+      trState = 'ok';
+      trDetail = 'the trunk advanced' + (t.commit ? ' to <code>' + esc(String(t.commit).slice(0, 10)) + '</code>' : '');
+    } else if (isTerminal(t.status)) {
+      trState = 'skip';
+      trDetail = 'the trunk never moved for this task — that is the containment working as designed';
+    }
+    steps.push({
+      key: 'trunk', name: 'Landed on trunk',
+      state: state('trunk', trState),
+      detail: trDetail || 'pending every upstream gate'
+    });
+
+    return steps;
+  };
+
+  var PROOF_MARKS = { ok: '✓', bad: '✗', wait: '·', active: '…', skip: '—' };
+  var renderProof = function (t) {
+    return '<div class="proof">' + proofSteps(t).map(function (s) {
+      return '<div class="proof-step ' + esc(s.state) + '">' +
+        '<div class="proof-mark">' + (PROOF_MARKS[s.state] || '·') + '</div>' +
+        '<div class="proof-body"><div class="proof-name">' + esc(s.name) + '</div>' +
+        (s.detail ? '<div class="proof-detail">' + s.detail + '</div>' : '') +
+        '</div></div>';
+    }).join('') + '</div>';
+  };
+
+  // ---- operator decision ----------------------------------------------------
+  var decisionUi = {};
+  var decideState = function (id) {
+    return decisionUi[id] || { mode: 'idle' };
+  };
+
+  var renderDecision = function (t) {
+    if (!t.approval || t.approval.state !== 'pending') return '';
+    var ui = decideState(t.id);
+    var why = t.approval.reason ||
+      (t.triage && t.triage.reason) ||
+      'operator approval is required before automated work starts';
+    var html = '<div class="decide"><h4>Decision needed — operator approval</h4>' +
+      '<div class="decide-copy"><b>Why this is paused:</b> ' + esc(why) + '</div>' +
+      '<div class="decide-copy"><b>What approving means:</b> the agent will plan, write, and execute this change through the full containment pipeline. Approval is not a merge — verification still gates everything before the trunk can move.</div>';
+    if (ui.mode === 'done') {
+      html += '<div class="decide-done">' + esc(ui.message || 'decision recorded — waiting for the stream') + '</div>';
+    } else if (ui.mode === 'confirm-approve') {
+      html += '<div class="decide-confirm"><p>Confirm: start automated work on this task? The watershed, sandbox verification, and the merge gate all still apply.</p>' +
+        '<div class="decide-actions">' +
+        '<button class="btn approve" type="button" data-act="approve-confirm" data-id="' + esc(t.id) + '"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? 'approving…' : 'confirm — start work') + '</button>' +
+        '<button class="btn ghost" type="button" data-act="decide-cancel" data-id="' + esc(t.id) + '">back</button>' +
+        '</div><div class="decide-err">' + esc(ui.error || '') + '</div></div>';
+    } else if (ui.mode === 'confirm-reject') {
+      html += '<div class="decide-confirm"><p>Reject this task? It will not execute and will be recorded as operator-rejected.</p>' +
+        '<input id="rejectReason" type="text" placeholder="reason (optional) — recorded on the task" />' +
+        '<div class="decide-actions">' +
+        '<button class="btn reject" type="button" data-act="reject-confirm" data-id="' + esc(t.id) + '"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? 'rejecting…' : 'confirm — reject task') + '</button>' +
+        '<button class="btn ghost" type="button" data-act="decide-cancel" data-id="' + esc(t.id) + '">back</button>' +
+        '</div><div class="decide-err">' + esc(ui.error || '') + '</div></div>';
+    } else {
+      html += '<div class="decide-actions">' +
+        '<button class="btn approve" type="button" data-act="approve-start" data-id="' + esc(t.id) + '">Approve — start work</button>' +
+        '<button class="btn reject" type="button" data-act="reject-start" data-id="' + esc(t.id) + '">Reject</button>' +
+        '</div>';
+    }
+    return html + '</div>';
+  };
+
+  var postDecision = function (id, action, reason) {
+    var ui = decisionUi[id];
+    ui.busy = true; ui.error = '';
+    if (tasksById[id]) renderDrawer(tasksById[id]);
+    fetch('/tasks/' + encodeURIComponent(id) + '/' + action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reason ? { actor: 'dashboard-operator', reason: reason } : { actor: 'dashboard-operator' })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, body: j }; });
+    }).then(function (res) {
+      if (!res.ok) {
+        ui.busy = false;
+        ui.error = (res.body && res.body.error) || 'request failed';
+      } else {
+        decisionUi[id] = { mode: 'done', message: action === 'approve' ? 'approved — automated work is starting' : 'rejected — recorded on the task' };
+      }
+      if (tasksById[id]) renderDrawer(tasksById[id]);
+      if (pollTimer) refreshNow();
+    }).catch(function () {
+      ui.busy = false;
+      ui.error = 'request failed — network';
+      if (tasksById[id]) renderDrawer(tasksById[id]);
+    });
+  };
+
+  // ---- screens --------------------------------------------------------------
+  var renderScreens = function (t) {
+    var rows = [];
+    if (t.triage) {
+      rows.push({
+        k: 'triage',
+        a: t.triage.requiresApproval ? 'review' : 'allow',
+        label: t.triage.requiresApproval ? 'approval required' : 'auto',
+        why: t.triage.reason || ''
+      });
+    }
+    if (t.guard) rows.push({ k: 'goal guard', a: t.guard.action || 'allow', why: t.guard.reason || '' });
+    if (t.actionGuard) rows.push({ k: 'patch screen', a: t.actionGuard.action || 'allow', why: t.actionGuard.reason || '' });
+    if (!rows.length) return '';
+    return sec('safety screens — what intake observed', rows.map(function (r) {
+      return '<div class="screen-row"><div class="sk">' + esc(r.k) + '</div><div>' +
+        '<span class="screen-verdict ' + esc(r.a) + '">' + esc(r.label || r.a) + '</span>' +
+        '<span class="screen-why">' + esc(r.why) + '</span></div></div>';
+    }).join(''));
+  };
+
+  // ---- interpreted gate evidence ---------------------------------------------
+  var renderGate = function (t) {
+    var g = t.gate;
+    if (!g) return '';
+    var ok = g.exitCode === 0;
+    var notes = [];
+    if (g.provider === 'archil' && g.spec) {
+      notes.push('Executed in ' + providerDesc(g) + ' — the microVM exited after the run; inputs and evidence persist on durable disk <code>' + esc(g.spec.diskName || '') + '</code>.');
+      if (g.spec.egress && /platform default/i.test(g.spec.egress)) {
+        notes.push('<span class="warn">Network egress: platform default — a deny-all policy needs a paid Archil plan, so containment claims rest on isolation, not egress control.</span>');
+      } else if (g.spec.egress) {
+        notes.push('Network egress: ' + esc(g.spec.egress) + '.');
+      }
+    } else if (g.provider === 'docker') {
+      notes.push('Executed in a throwaway container — no network, read-only filesystem, no capabilities, destroyed after the run.');
+    } else if (g.provider === 'local') {
+      notes.push('<span class="warn">Dev fallback — ran as a local child process with an empty environment. Deploy with Docker or Archil for real containment.</span>');
+    } else {
+      notes.push('Ran in-process — the Workers deployment has no container runtime, so this gate proves correctness, not containment.');
+    }
+
+    var keys = [];
+    if (g.spec) {
+      if (g.spec.bundleSha256) keys.push(hashChip('bundle sha256', g.spec.bundleSha256));
+      if (g.spec.resultKey) keys.push(hashChip('result', g.spec.resultKey));
+      if (g.spec.manifestKey) keys.push(hashChip('manifest', g.spec.manifestKey));
+      if (g.spec.auditKey) keys.push(hashChip('audit log', g.spec.auditKey));
+    }
+
+    var verifyHtml = '';
+    if (g.verification) {
+      var v = g.verification;
+      verifyHtml = '<div class="gate-head" style="margin-top:10px">' +
+        '<span class="verdict ' + (v.skipped ? '' : (v.exitCode === 0 ? 'ok' : 'bad')) + '">' +
+        (v.skipped ? '⊘ verify skipped' : (v.exitCode === 0 ? '✓ verify passed' : '✗ verify failed')) + '</span>' +
+        '<span class="muted" style="font-size:11.5px"><code>' + esc(v.command) + '</code> · exit ' + esc(String(v.exitCode)) +
+        ' · ' + esc(String(v.durationMs)) + 'ms' + (v.timedOut ? ' · timed out' : '') + '</span></div>' +
+        (v.reason ? '<p class="muted" style="font-size:12px">' + esc(v.reason) + '</p>' : '') +
+        (v.stdout ? '<pre>' + esc(v.stdout) + '</pre>' : '') +
+        (v.stderr ? '<pre style="border-color: rgba(200,64,42,0.5); color: #9c2f1d">' + esc(v.stderr) + '</pre>' : '');
+    }
+
+    var spec = g.spec ? '<div class="specgrid">' + Object.keys(g.spec).map(function (k) {
+      return '<div class="spec"><b>' + esc(k) + '</b>' + esc(String(g.spec[k])) + '</div>';
+    }).join('') + '</div>' : '';
+
+    return '<div class="dsec"><h4>Verification — executed evidence</h4>' +
+      '<div class="gate-head"><span class="verdict ' + (ok ? 'ok' : 'bad') + '">' +
+      (ok ? '✓ passed' : '✗ rejected') + '</span>' +
+      '<span class="muted" style="font-size:11.5px">' + esc(g.provider) + ' · exit ' + esc(String(g.exitCode)) + ' · ' + secs(g.durationMs) + '</span></div>' +
+      notes.map(function (n) { return '<p class="evi-note">' + n + '</p>'; }).join('') +
+      (keys.length ? '<div class="evi-keys chips">' + keys.join('') + '</div>' : '') +
+      verifyHtml +
+      '<details><summary>raw containment spec</summary>' + spec + '</details>' +
+      (g.output ? '<details><summary>raw gate output</summary><pre>' + esc(g.output) + '</pre></details>' : '') +
+      '</div>';
+  };
+
   var renderDrawer = function (t) {
-    $('dGoal').textContent = 'INSPECTION · ' + t.goal;
+    $('dGoal').textContent = t.goal;
+    var v = verdictFor(t);
     var parts = [];
-    parts.push('<div class="tl">' +
+
+    parts.push('<div class="vb ' + v.cls + '"><div class="vb-icon"><span>' + v.icon + '</span></div>' +
+      '<div><div class="vb-title">' + esc(v.title) + '</div><div class="vb-sub">' + v.sub + '</div></div></div>');
+
+    parts.push(renderDecision(t));
+
+    parts.push(sec('proof chain — custody of this change', renderProof(t)));
+
+    parts.push(renderScreens(t));
+
+    parts.push('<div class="tl" style="margin-bottom:18px">' +
       trow('status', '<span class="st ' + esc(t.status) + '">' + esc(t.status) + '</span>') +
       trow('agent', '<span class="agent">' + esc(t.agentId) + '</span>') +
       trow('created', esc(clock(t.createdAt)) + ' · ' + esc(ago(t.createdAt))) +
@@ -865,29 +1381,7 @@ export const DASHBOARD_HTML = `<!doctype html>
       }).join('')));
     }
 
-    if (t.gate) {
-      var g = t.gate;
-      var spec = g.spec ? '<div class="specgrid">' + Object.keys(g.spec).map(function (k) {
-        return '<div class="spec"><b>' + esc(k) + '</b>' + esc(String(g.spec[k])) + '</div>';
-      }).join('') + '</div>' : '';
-      var verifyHtml = '';
-      if (g.verification) {
-        var v = g.verification;
-        verifyHtml = '<div class="gate-head" style="margin-top:10px">' +
-          '<span class="verdict ' + (v.skipped ? '' : (v.exitCode === 0 ? 'ok' : 'bad')) + '">' +
-          (v.skipped ? '⊘ verify skipped' : (v.exitCode === 0 ? '✓ verify passed' : '✗ verify failed')) + '</span>' +
-          '<span class="muted" style="font-size:11px"><code>' + esc(v.command) + '</code> · exit ' + esc(String(v.exitCode)) +
-          ' · ' + esc(String(v.durationMs)) + 'ms' + (v.timedOut ? ' · timed out' : '') + '</span></div>' +
-          (v.reason ? '<p class="muted" style="font-size:11.5px">' + esc(v.reason) + '</p>' : '') +
-          (v.stdout ? '<pre>' + esc(v.stdout) + '</pre>' : '') +
-          (v.stderr ? '<pre style="border-color: rgba(200,64,42,0.5); color: #9c2f1d">' + esc(v.stderr) + '</pre>' : '');
-      }
-      parts.push('<div class="dsec"><h4>Sandbox gate — the containment boundary</h4>' +
-        '<div class="gate-head"><span class="verdict ' + (g.exitCode === 0 ? 'ok' : 'bad') + '">' +
-        (g.exitCode === 0 ? '✓ passed' : '✗ rejected') + '</span>' +
-        '<span class="muted" style="font-size:11px">' + esc(g.provider) + ' · exit ' + esc(String(g.exitCode)) + ' · ' + esc(String(g.durationMs)) + 'ms</span></div>' +
-        spec + verifyHtml + (g.output ? '<pre>' + esc(g.output) + '</pre>' : '') + '</div>');
-    }
+    parts.push(renderGate(t));
 
     if (t.confluenceReview) {
       var cr = t.confluenceReview;
@@ -903,14 +1397,14 @@ export const DASHBOARD_HTML = `<!doctype html>
           return '<code>' + esc(c.path) + ':' + esc(String(c.startLine)) + '-' + esc(String(c.endLine)) + '</code>';
         }).join(' ');
         return '<details><summary><b>' + esc(f.severity || 'info') + '</b> ' + esc(f.title || f.id || '') + '</summary>' +
-          '<p>' + esc(f.detail || '') + '</p>' + (cits ? '<p class="muted" style="font-size:11px">' + cits + '</p>' : '') + '</details>';
+          '<p>' + esc(f.detail || '') + '</p>' + (cits ? '<p class="muted" style="font-size:11.5px">' + cits + '</p>' : '') + '</details>';
       }).join('') : '<p class="muted">No findings.</p>';
       parts.push('<div class="dsec"><h4>Confluence review — whole repository</h4>' +
         '<div class="gate-head"><span class="verdict ' + (cr.status === 'blocked' ? 'bad' : cr.status === 'ok' ? 'ok' : '') + '">' + crState + '</span>' +
-        '<span class="muted" style="font-size:11px">' + esc(cr.mode) + ' · ' + crCounts.join(' · ') + '</span></div>' +
+        '<span class="muted" style="font-size:11.5px">' + esc(cr.mode) + ' · ' + crCounts.join(' · ') + '</span></div>' +
         (cr.summary ? '<p>' + esc(cr.summary) + '</p>' : '') +
-        (cr.reason ? '<p class="muted" style="font-size:11.5px">' + esc(cr.reason) + '</p>' : '') +
-        (cr.challenge ? '<pre>' + esc(cr.challenge.command) + ' → exit ' + esc(String(cr.challenge.exitCode)) + '\n' + esc(cr.challenge.stderr || cr.challenge.stdout || '') + '</pre>' : '') +
+        (cr.reason ? '<p class="muted" style="font-size:12px">' + esc(cr.reason) + '</p>' : '') +
+        (cr.challenge ? '<pre>' + esc(cr.challenge.command) + ' → exit ' + esc(String(cr.challenge.exitCode)) + String.fromCharCode(10) + esc(cr.challenge.stderr || cr.challenge.stdout || '') + '</pre>' : '') +
         crFindings + '</div>');
     }
 
@@ -1022,7 +1516,7 @@ export const DASHBOARD_HTML = `<!doctype html>
     });
     fd.stagedMore = Math.max(0, queued.length - YARD_CAP);
 
-    var inflight = tasks.filter(function (t) { return ['landed','rejected','failed'].indexOf(t.status) === -1; });
+    var inflight = tasks.filter(function (t) { return !isTerminal(t.status); });
     var rapidsActive = Math.min(rapids + inflight.filter(function (t) { return t.status === 'resolving' || t.status === 'merging'; }).length, 5);
     for (var r = 0; r < rapidsActive; r++) {
       var pt = pointAt(fd.trunk, fd.trunk.len * (0.24 + r * 0.13));
@@ -1106,7 +1600,7 @@ export const DASHBOARD_HTML = `<!doctype html>
     (fd.tasks || []).forEach(function (t) {
       seen[t.id] = true;
       var prev = flow.prevStatus[t.id];
-      var term = ['landed', 'rejected', 'failed'].indexOf(t.status) !== -1;
+      var term = isTerminal(t.status);
       if (prev && term && prev !== t.status) {
         if (t.status === 'rejected' || t.status === 'failed') {
           var rp = (fd.rapids && fd.rapids.length) ? fd.rapids[0] : CHAMBER;
@@ -1146,7 +1640,7 @@ export const DASHBOARD_HTML = `<!doctype html>
     var tasks = d.tasks || [];
     var queued = [], chamber = null, exiting = null, patrolling = [];
     tasks.forEach(function (t) {
-      if (['landed', 'rejected', 'failed'].indexOf(t.status) !== -1) return;
+      if (isTerminal(t.status)) return;
       if (t.status === 'queued') queued.push(t);
       else if (t.status === 'resolving') chamber = chamber || t;
       else if (t.status === 'merging') exiting = exiting || t;
@@ -1710,7 +2204,7 @@ export const DASHBOARD_HTML = `<!doctype html>
     renderPlan(s);
     if (s.tasks) renderTasks(s.tasks);
     var inflight = (s.tasks || []).filter(function (t) {
-      return ['landed','rejected','failed'].indexOf(t.status) === -1;
+      return !isTerminal(t.status);
     }).length;
     $('qDepth').textContent = inflight ? String(inflight) : '0';
     if (ts.totalMerges !== lastMerges) { lastMerges = ts.totalMerges; loadRepos(); }
@@ -1894,6 +2388,34 @@ export const DASHBOARD_HTML = `<!doctype html>
 
   $('drawerX').addEventListener('click', closeDrawer);
   $('drawerVeil').addEventListener('click', closeDrawer);
+  $('dBody').addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-copy],[data-act]') : null;
+    if (!el) return;
+    var copyVal = el.getAttribute('data-copy');
+    if (copyVal) {
+      var done = function () {
+        el.classList.add('copied');
+        setTimeout(function () { el.classList.remove('copied'); }, 1100);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(copyVal).then(done, done); else done();
+      return;
+    }
+    var act = el.getAttribute('data-act');
+    var id = el.getAttribute('data-id');
+    if (!act || !id) return;
+    var ui = decisionUi[id] || { mode: 'idle' };
+    decisionUi[id] = ui;
+    if (act === 'approve-start') { ui.mode = 'confirm-approve'; ui.error = ''; }
+    else if (act === 'reject-start') { ui.mode = 'confirm-reject'; ui.error = ''; }
+    else if (act === 'decide-cancel') { ui.mode = 'idle'; ui.error = ''; ui.busy = false; }
+    else if (act === 'approve-confirm') { postDecision(id, 'approve'); return; }
+    else if (act === 'reject-confirm') {
+      var inp = document.getElementById('rejectReason');
+      postDecision(id, 'reject', inp && inp.value.trim() ? inp.value.trim() : undefined);
+      return;
+    } else return;
+    if (tasksById[id]) renderDrawer(tasksById[id]);
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openTaskId) closeDrawer(); });
   $('rpPlay').addEventListener('click', togglePlay);
   $('rpSeek').addEventListener('input', function () {
@@ -1953,8 +2475,9 @@ export const DASHBOARD_HTML = `<!doctype html>
     .then(function (c) {
       $('cfgBadges').innerHTML =
         '<span class="cfgb">' + esc(c.mode || 'unknown') + '</span>' +
-        '<span class="cfgb' + (c.sandbox === 'docker' ? ' on' : '') + '">sandbox: ' + esc(c.sandbox || 'in-process') + '</span>' +
-        '<span class="cfgb' + (c.ai ? ' on' : '') + '">inference: ' + esc(c.ai ? c.ai.provider + '/' + c.ai.model : 'off') + '</span>';
+        '<span class="cfgb' + (c.sandbox === 'docker' || c.sandbox === 'archil' ? ' on' : '') + '">sandbox: ' + esc(c.sandbox || 'in-process') + '</span>' +
+        '<span class="cfgb' + (c.ai ? ' on' : '') + '">inference: ' + esc(c.ai ? c.ai.provider + '/' + c.ai.model : 'off') + '</span>' +
+        '<span class="cfgb' + (c.approval && c.approval.required ? ' on' : '') + '">approval: ' + esc(c.approval && c.approval.required ? 'required' : 'off') + '</span>';
     })
     .catch(function () {});
 
