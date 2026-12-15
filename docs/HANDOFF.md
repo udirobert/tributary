@@ -12,8 +12,9 @@
 Last updated: Nov 8, 2026 (Vultr Agent Rush Challenge 1 submitted on lablab
 under team "Tributary" — demo film + slide deck delivered; project on pause
 until judging). Note: sections below predate the Archil integration
-(Dec 2026) and the dashboard dossier redesign — read them as history, not
-current state.
+(Dec 2026), the zero-spend inference chain, rate limiting, and the
+mobile-first dashboard (all Dec 15 2026) — read them as history, not
+current state. Current dev workflow knowledge lives in the root `AGENTS.md`.
 
 ## Where the project stands
 

@@ -755,3 +755,65 @@ This note exists because time-limited access is invisible in the code —
 nothing in the provider knows the clock is ticking. Future maintainers
 (including us in January) should not discover the boundary by a failed
 demo.
+
+## Zero-spend inference posture and provider findings (Dec 15, 2026)
+
+The public demo's planner cost is now structurally zero. The decision has
+three parts, each verified against live providers rather than marketing.
+
+**The chain order is policy.** Free capacity first, paid capacity last,
+and the order is operator-controlled configuration (`TRIBUTARY_INFERENCE_CHAIN`)
+rather than hardcoded preference. Per-provider cooldown (two minutes after
+any failure or empty completion) means a congested free tier costs the
+caller milliseconds once, not a dead timeout per call. Every planned task
+records which provider actually served in its evidence — a trust surface
+never implies the reasoning came from somewhere it did not.
+
+**Strict zero on the live instance.** The chain on tributary.persidian.com
+is `or-glm → or-ember → or-nemo` — three OpenRouter free models, one key,
+each slug its own entry so congestion on one model never blocks the
+others. The Vultr key is present in the environment but deliberately out
+of the chain: when all free capacity congests simultaneously, goal-only
+dispatch fails honestly (the deterministic demo arc needs no inference)
+rather than spending money the operator never agreed to spend. Re-adding
+vultr as the floor is one env edit for guided demos. This replaced the
+earlier free-first-paid-floor posture, which had an unanswerable question
+in it: whether the Vultr key billed real money was never confirmable from
+outside the console.
+
+**SandBase is a documented negative finding.** A viral tweet claimed
+DeepSeek V4.1 Flash was free on SandBase ($0 in/out, 1M context).
+Verification found: the pricing page lists $0.15/$0.60 per Mtok for that
+model, the account balance was negative which gates even zero-priced
+calls at the account level, and a $0-limit key cannot call anything. The
+adapter code remains for anyone with real SandBase credit, but sandbase
+was removed from the default chain order — a default is a recommendation,
+and this one was wrong. Lesson recorded in AGENTS.md: probe `/v1/models`
+with the real key, make one bounded completion, and check account-level
+balance gates before believing any free-tier claim.
+
+Adjacent decisions in the same pass: dispatch rate limiting (per-visitor
+hourly + global daily, exposed in `/config` — even free quotas die under
+scripted abuse, and the honest posture is inspectable) and the composer
+reorientation that makes the deterministic demo arc the front door with
+open dispatch as the power-user path.
+
+## Mobile-first dashboard (Dec 15, 2026)
+
+The dashboard was a desktop cockpit with one collapse breakpoint; at phone
+widths the evidence surfaces overlapped and the dossier opened with an
+unabridged stack trace across its entire first screen. The rebuild treats
+small screens as a narrative surface rather than a shrunken cockpit:
+natural page scroll instead of nested viewport-locked containers, story
+order hero → action → proof, the dossier as a full-screen takeover, and
+the verdict banner capped to interpretation plus the first beat of the
+reason — the full gate output already lives in the verification section
+below, so nothing is hidden, only ordered.
+
+Two verification standards came out of this pass and now apply to all
+future dashboard work (in AGENTS.md): horizontal overflow is measured
+(`scrollWidth === innerWidth` at 375/768/1440, page and drawer), never
+eyeballed; and because the dashboard is one giant template literal, regex
+escapes in embedded JS must be doubled and the _served_ output grepped to
+prove it — eslint's `no-useless-escape` caught the collapse once and will
+again.

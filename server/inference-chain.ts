@@ -10,8 +10,8 @@
  *
  * Configuration — every provider is one OpenAI-compatible endpoint:
  *
- *   TRIBUTARY_INFERENCE_CHAIN=openrouter,sandbase,vultr   (optional order;
- *                             default: openrouter,sandbase,vultr,openai)
+ *   TRIBUTARY_INFERENCE_CHAIN=or-glm,or-ember,vultr   (optional order;
+ *                             default: openrouter,vultr,openai)
  *   <SLUG>_INFERENCE_API_KEY   required for the slug to join the chain
  *   <SLUG>_INFERENCE_URL       defaults per provider below
  *   <SLUG>_INFERENCE_MODEL     required in practice — free tiers are
@@ -45,7 +45,12 @@ const DEFAULT_BASE_URLS: Record<string, string> = {
 	openai: "https://api.openai.com/v1",
 };
 
-const DEFAULT_ORDER = ["openrouter", "sandbase", "vultr", "openai"];
+// sandbase is deliberately absent from the default order: probed
+// 2026-12-15, its "free" DeepSeek claims did not survive scrutiny (pricing
+// page shows $0.15/$0.60 per Mtok and a negative account balance gates even
+// zero-priced calls). The adapter stays — explicit chain config can still
+// use it — but a default must not steer operators toward it. See DECISIONS.md.
+const DEFAULT_ORDER = ["openrouter", "vultr", "openai"];
 
 // Model defaults only where the legacy adapters had them — free-tier slugs
 // must name a model explicitly because the free ids are the whole point.
