@@ -233,6 +233,11 @@ export const DASHBOARD_HTML = `<!doctype html>
   .counter span { display: block; font-family: var(--font-display); font-size: 24px; letter-spacing: 0.5px; color: var(--ink3); }
   .counter span.tick { transform: scale(1.08); transition: transform 200ms ease; }
   .counter label { font-family: var(--font-mono); font-size: 9.5px; color: var(--faint); text-transform: uppercase; letter-spacing: 1.1px; }
+  @media (min-width: 721px) and (max-width: 980px) {
+    /* tablets can afford more of the drawing than a phone can */
+    .sheet-wrap { height: 330px; }
+  }
+
   @media (max-width: 720px) { .revision-strip { grid-template-columns: repeat(2,1fr); } .counter { border-top: 1px dashed var(--line); } }
 
   /* readability pass: keep the drawing legible at dashboard scale */
@@ -493,6 +498,93 @@ export const DASHBOARD_HTML = `<!doctype html>
   .rp-meta { font-family: var(--font-mono); font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
   .rp-meta b { color: var(--ink3); }
   .rp-link { font-family: var(--font-mono); font-size: 11px; color: var(--violet); text-decoration: none; border-bottom: 1px dotted var(--violet); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.6px; }
+  /* ---------- small screens ----------
+     The desktop cockpit is app-height with nested scroll regions; on a phone
+     that becomes scroll-within-scroll guesswork. Mobile instead scrolls the
+     page naturally and reorders the narrative: the compact site-plan hero
+     first (what is this), then the composer rail (what can I do), then the
+     ledger rail (the proof). Everything dense is compressed, nothing is
+     removed — a trust surface does not hide evidence at small widths. */
+  @media (max-width: 980px) {
+    .app { height: auto; min-height: 100vh; }
+    .layout { display: flex; flex-direction: column; overflow: visible; }
+    .rail { max-height: none; overflow: visible; }
+
+    /* narrative order: hero -> action -> proof */
+    .sheet-stage { order: -1; border-left: 0; border-right: 0; }
+
+    /* compact hero: the drawing stays, the verbosity goes */
+    .sheet-head { padding: 10px 14px 8px; align-items: center; }
+    .sheet-head h1 { font-size: 19px; }
+    .sheet-head p { font-size: 11.5px; max-width: none; }
+    .sheet-wrap { min-height: 0; height: 210px; flex: 0 0 auto; padding: 4px 8px 0; }
+    .sheet-cap { display: none; }
+    .trunk-pill { padding: 6px 9px; gap: 7px; }
+    .trunk-light { width: 24px; height: 24px; font-size: 12px; }
+    .trunk-pill .value { font-size: 14px; }
+    .load-plate { min-width: 0; width: min(320px, 84vw); padding: 18px 20px 16px; }
+    .load-title { font-size: 22px; }
+    /* the fullscreen ink effects cost battery for nothing on a phone;
+       the static drawing carries the identity on its own */
+    .fx-canvas, .plan-fx { display: none; }
+
+    /* header: brand shrinks, badges become a scrollable strip */
+    .topbar { flex-wrap: wrap; }
+    .brand { padding: 9px 12px; gap: 10px; border-right: 0; flex: 1 1 auto; }
+    .brand-mark { width: 32px; height: 32px; flex-basis: 32px; }
+    .brand-title { font-size: 18px; }
+    .top-right { width: 100%; overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; border-top: 1px dashed var(--line); -webkit-overflow-scrolling: touch; }
+    .cfg { flex: 0 0 auto; }
+    .cfgb { padding: 7px 9px; font-size: 9.5px; white-space: nowrap; }
+    .live { padding: 7px 10px; font-size: 10px; margin-left: auto; flex: 0 0 auto; }
+
+    /* panels and composer: touch-scale targets, full-width actions */
+    .panel { padding: 12px 13px; }
+    .composer input, .composer textarea, .composer select { font-size: 16px; }
+    .composer-actions { flex-wrap: wrap; }
+    .composer-actions .btn { flex: 1 1 140px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .btn, .cmd { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+    .onboard-actions { width: 100%; }
+    .onboard-actions .btn, .onboard-actions .cmd { flex: 1 1 130px; }
+
+    /* the ledger keeps a bounded scroll region — unbounded it would bury
+       everything below it — but large enough to flick through comfortably */
+    .ledger { max-height: 55vh; }
+    .feed { max-height: 40vh; }
+    #taskSearch { width: 100%; margin: 2px 0 10px; min-width: 0; padding: 8px 11px; font-size: 12px; }
+    .tfb { padding: 7px 10px; }
+
+    /* the dossier becomes a full-screen takeover: evidence needs the width */
+    .drawer { width: 100vw; width: 100dvw; border-left: 0; height: 100vh; height: 100dvh; }
+    .drawer-head { padding: 14px 14px 10px; }
+    .drawer-x { width: 40px; height: 40px; flex: 0 0 40px; }
+    .drawer-body { padding: 14px 14px 90px; }
+    .drawer-body code, .drawer-body .chip { overflow-wrap: anywhere; }
+    .decide-actions .btn { flex: 1 1 120px; min-height: 44px; }
+    .vb { padding: 11px 11px; }
+    /* the banner's job is interpretation — the full failure detail already
+       lives in the verification evidence below; uncapped it swallows the
+       entire first screenful on a phone */
+    .vb-sub {
+      display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .specgrid { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+
+    /* the replay bar must fit the width it floats over */
+    .replaybar { left: 8px; right: 8px; transform: none; flex-wrap: wrap; bottom: 8px; }
+  }
+
+  @media (max-width: 720px) {
+    /* the tagline is flavor; the badges already say what matters */
+    .brand-sub { display: none; }
+    .sheet-head p { display: none; }
+    .sheet-wrap { height: 170px; }
+    .counter { padding: 8px 10px; }
+    .counter span { font-size: 22px; }
+    .tl-row { grid-template-columns: 82px 1fr; }
+    .screen-row { grid-template-columns: 1fr; gap: 2px; padding: 8px 0; }
+  }
 </style>
 </head>
 <body>
@@ -1028,9 +1120,14 @@ export const DASHBOARD_HTML = `<!doctype html>
       } else {
         interp = 'The pipeline stopped before verification ran — nothing reached the trunk.';
       }
+      // The banner carries the first beat of the reason, not the whole dump:
+      // the verification section below already holds the complete gate
+      // output, and an unabridged stack trace swallows the dossier's first
+      // screenful (on a phone, all of it).
+      var brief = r.length > 220 ? r.slice(0, 220).replace(/\\s+\\S*$/, '') + ' …' : r;
       return {
         cls: 'bad', icon: '✗', title: 'Did not land',
-        sub: esc(interp) + ' ' + (r ? '<span class="muted">' + esc(r) + '</span>' : '')
+        sub: esc(interp) + ' ' + (brief ? '<span class="muted">' + esc(brief) + '</span>' : '')
       };
     }
     if (t.status === 'awaiting-approval') {
