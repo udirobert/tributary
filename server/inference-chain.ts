@@ -47,6 +47,13 @@ const DEFAULT_BASE_URLS: Record<string, string> = {
 
 const DEFAULT_ORDER = ["openrouter", "sandbase", "vultr", "openai"];
 
+// Model defaults only where the legacy adapters had them — free-tier slugs
+// must name a model explicitly because the free ids are the whole point.
+const DEFAULT_MODELS: Record<string, string> = {
+	vultr: "vultr/glm-5.3-flash",
+	openai: "gpt-4.1-mini",
+};
+
 function legacyEnv(
 	slug: string,
 	kind: "API_KEY" | "URL" | "MODEL",
@@ -77,7 +84,9 @@ function providerConfig(slug: string): ChainProvider | undefined {
 	).replace(/\/$/, "");
 	if (!baseUrl) return undefined;
 	const model =
-		process.env[`${upper}_INFERENCE_MODEL`] ?? legacyEnv(slug, "MODEL");
+		process.env[`${upper}_INFERENCE_MODEL`] ??
+		legacyEnv(slug, "MODEL") ??
+		DEFAULT_MODELS[slug];
 	if (!model) return undefined;
 	return { name: slug, baseUrl, apiKey, model, cooledUntil: 0 };
 }
