@@ -136,6 +136,7 @@ export const DASHBOARD_HTML = `<!doctype html>
     padding: 7px 9px; border: 1px dashed rgba(91,75,138,0.5); border-radius: 3px; background: rgba(91,75,138,0.06);
   }
   .approve-hint.on { display: block; }
+  .planner-hint { color: var(--amber); border-color: rgba(154,106,31,0.5); background: rgba(154,106,31,0.06); }
   .composer details { margin-top: 10px; }
   .composer summary { cursor: pointer; font-family: var(--font-mono); font-size: 11px; color: var(--dim); letter-spacing: 0.4px; }
   .composer-actions { display: flex; gap: 8px; margin-top: 12px; }
@@ -549,9 +550,10 @@ export const DASHBOARD_HTML = `<!doctype html>
         </details>
         <div class="composer-actions">
           <button class="btn primary" id="dispatchBtn" type="button">Dispatch agent</button>
-          <button class="btn ghost" id="demoPackBtn" type="button" title="Three preset tasks: clean, conflicting, broken">Demo pack</button>
+          <button class="btn ghost" id="demoPackBtn" type="button" title="Three preset tasks: clean landing, conflict the rapids resolve, verification rejection">Run the demo arc</button>
         </div>
         <div class="approve-hint" id="approveHint">Approval mode is on — the task will pause for your decision before any automated work starts.</div>
+        <div class="approve-hint planner-hint" id="plannerHint">Open planning is offline on this instance — a goal you type cannot be planned right now. The demo pack runs the full arc — clean landing, conflict in the rapids, verification rejection — deterministically, no inference needed.</div>
         <div class="err" id="composerErr"></div>
       </section>
 
@@ -559,7 +561,7 @@ export const DASHBOARD_HTML = `<!doctype html>
         <div class="onboard-icon"></div>
         <div class="onboard-body">
           <div class="onboard-title">No revisions in flight yet</div>
-          <div class="onboard-sub">The arc: <b>1.</b> dispatch a goal — an agent writes the patch. <b>2.</b> the watershed stakes its footprint so agents cannot collide. <b>3.</b> the merged tree verifies in an isolated sandbox. <b>4.</b> only green merges land on the trunk. Try the demo pack, or start five concurrent agents with <code>npm run simulate</code>.</div>
+          <div class="onboard-sub"><b>Start here: run the demo pack</b> — three tasks exercise the whole arc in under a minute: a clean landing, a same-line conflict the rapids resolve, and a change verification refuses. Then dispatch your own goal above: the watershed stakes its footprint, the merged tree verifies in an isolated sandbox, and only green merges land on the trunk.</div>
         </div>
         <div class="onboard-actions">
           <button class="cmd" id="cmdBtn" type="button" title="Copy to clipboard">npm run simulate</button>
@@ -2424,10 +2426,18 @@ export const DASHBOARD_HTML = `<!doctype html>
   });
   $('demoPackBtn').addEventListener('click', function () {
     var btn = this; btn.disabled = true; btn.textContent = 'Running…';
+    var err = $('composerErr');
+    err.textContent = '';
     fetch('/demo/pack', { method: 'POST' })
+      .then(function (r) {
+        if (r.ok) return null;
+        return r.json().then(function (j) {
+          err.textContent = (j && j.error) || 'demo pack failed';
+        });
+      })
       .then(function () { return pollTimer ? refreshNow() : null; })
-      .catch(function () {})
-      .then(function () { btn.disabled = false; btn.textContent = 'Demo pack'; });
+      .catch(function () { err.textContent = 'demo pack failed — network'; })
+      .then(function () { btn.disabled = false; btn.textContent = 'Run the demo arc'; });
   });
 
   $('drawerX').addEventListener('click', closeDrawer);
@@ -2523,6 +2533,12 @@ export const DASHBOARD_HTML = `<!doctype html>
         '<span class="cfgb' + (c.ai ? ' on' : '') + '">inference: ' + esc(c.ai ? c.ai.provider + '/' + c.ai.model : 'off') + '</span>' +
         '<span class="cfgb' + (c.approval && c.approval.required ? ' on' : '') + '">approval: ' + esc(c.approval && c.approval.required ? 'required' : 'off') + '</span>';
       if (c.approval && c.approval.required) $('approveHint').classList.add('on');
+      if (!c.ai) {
+        $('plannerHint').classList.add('on');
+        // No planner: the deterministic arc is the honest front door.
+        $('demoPackBtn').classList.remove('ghost');
+        $('demoPackBtn').classList.add('primary');
+      }
     })
     .catch(function () {});
 

@@ -76,6 +76,17 @@ async function main() {
 				if (value === undefined) continue;
 				headers.set(key, Array.isArray(value) ? value.join(", ") : value);
 			}
+			// Stamp the client identity the rate limiter keys on. When fronted by
+			// Caddy/nginx the peer is the proxy, so prefer the forwarded chain;
+			// direct-to-port clients could spoof it, but this caps casual abuse —
+			// the global daily budget is the real circuit breaker. The header is
+			// ours: strip any inbound copy before setting it.
+			headers.delete("x-tributary-client-ip");
+			const xff = req.headers["x-forwarded-for"];
+			const xffFirst = Array.isArray(xff) ? xff[0] : xff;
+			const clientIp =
+				xffFirst?.split(",")[0]?.trim() || req.socket.remoteAddress || "";
+			if (clientIp) headers.set("x-tributary-client-ip", clientIp);
 
 			const method = req.method ?? "GET";
 			const pathname = (req.url ?? "/").split("?")[0];

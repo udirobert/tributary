@@ -19,6 +19,19 @@ import {
 export { LocalArtifacts };
 
 /**
+ * Public-demo dispatch caps. The hosted instance is a zero-budget artifact:
+ * these bound what one visitor (or one script) can burn in shared inference
+ * quota and container compute. They are abuse mitigation, not a security
+ * boundary — a determined abuser rotates IPs; the global cap is the real
+ * circuit breaker. Exposed in /config because the posture should be
+ * inspectable, not implied.
+ */
+export const DISPATCH_LIMITS = {
+	perIpHourly: 5,
+	globalDaily: 80,
+};
+
+/**
  * Tributary — the coordination Worker.
  *
  * The pipeline is a river. Each agent's change is a **tributary**; the verified
@@ -278,6 +291,20 @@ export function outOfFootprint(
  * file at once. Non-overlapping footprints are granted immediately;
  * overlapping ones are queued and promoted when the holder releases.
  */
+/**
+ * Best-effort client identity for rate limiting. The Node entry stamps
+ * `x-tributary-client-ip` from the socket/forwarded-for chain; on Cloudflare
+ * the edge-stamped `cf-connecting-ip` is already trustworthy. Everything
+ * unknown shares one quota — conservative by construction.
+ */
+function clientKey(request: Request): string {
+	return (
+		request.headers.get("x-tributary-client-ip") ??
+		request.headers.get("cf-connecting-ip") ??
+		"unknown"
+	);
+}
+
 export class ClaimRegistry extends DurableObject {
 	private claims: Map<string, Claim> = new Map();
 	private waitlist: QueuedClaim[] = [];
@@ -740,6 +767,58 @@ export class ClaimRegistry extends DurableObject {
 		"failed",
 	]);
 
+	// ── dispatch rate limiting ─────────────────────────────────────────
+	// In-memory sliding windows keyed by client identity. In-memory is
+	// deliberate: a restart or DO eviction resets the windows, which only
+	// ever *loosens* the cap briefly — acceptable for a cost ceiling.
+	private rateWindows = new Map<string, number[]>();
+
+	/**
+	 * Record `cost` dispatch units against the client key and the global
+	 * budget, or refuse when either window is full. Costs: a single task
+	 * is 1, the demo pack is 3 — every unit eventually burns inference
+	 * and a sandboxed execution.
+	 */
+	checkDispatchRate(
+		key: string,
+		cost: number,
+	): { allowed: boolean; error?: string } {
+		const now = Date.now();
+		const dayAgo = now - 86_400_000;
+		const hourAgo = now - 3_600_000;
+		const read = (k: string, since: number) =>
+			(this.rateWindows.get(k) ?? []).filter((t) => t > since);
+		if (
+			read(`ip:${key}`, hourAgo).length + cost >
+			DISPATCH_LIMITS.perIpHourly
+		) {
+			return {
+				allowed: false,
+				error:
+					`demo dispatch limit reached — the public instance allows ` +
+					`${DISPATCH_LIMITS.perIpHourly} automated tasks per visitor per hour ` +
+					`so it stays free for everyone. The ledger already shows completed ` +
+					`runs of the same arc.`,
+			};
+		}
+		if (read("global", dayAgo).length + cost > DISPATCH_LIMITS.globalDaily) {
+			return {
+				allowed: false,
+				error:
+					"the public demo's daily automated-work budget is spent — come " +
+					"back tomorrow. The ledger already shows completed runs of the same arc.",
+			};
+		}
+		const bump = (k: string) => {
+			const arr = (this.rateWindows.get(k) ?? []).filter((t) => t > dayAgo);
+			for (let i = 0; i < cost; i++) arr.push(now);
+			this.rateWindows.set(k, arr);
+		};
+		bump(`ip:${key}`);
+		bump("global");
+		return { allowed: true };
+	}
+
 	async createTask(t: {
 		id: string;
 		agentId: string;
@@ -939,6 +1018,17 @@ async function handleFetch(
 		const stub = env.CLAIM_REGISTRY.get(
 			env.CLAIM_REGISTRY.idFromName("global"),
 		);
+		const rate = await (
+			stub as unknown as {
+				checkDispatchRate(
+					key: string,
+					cost: number,
+				): Promise<{ allowed: boolean; error?: string }>;
+			}
+		).checkDispatchRate(clientKey(request), 1);
+		if (!rate.allowed) {
+			return Response.json({ error: rate.error }, { status: 429 });
+		}
 		const footprint = Array.isArray(body.footprint) ? body.footprint : [];
 		const edits =
 			body.edits && typeof body.edits === "object" ? body.edits : undefined;
@@ -1093,18 +1183,23 @@ async function handleFetch(
 	// Which providers are actually live — the UI shows these as badges so
 	// the Vultr services in play are explicit, not implied.
 	if (request.method === "GET" && url.pathname === "/config") {
-		return Response.json(
-			env.RUNTIME_INFO ?? {
-				mode: "cloudflare-workers",
-				sandbox: "in-process",
-				ai: env.AI
-					? {
-							provider: "workers-ai",
-							model: "@cf/meta/llama-3.1-8b-instruct-fast",
-						}
-					: undefined,
+		const base = env.RUNTIME_INFO ?? {
+			mode: "cloudflare-workers",
+			sandbox: "in-process",
+			ai: env.AI
+				? {
+						provider: "workers-ai",
+						model: "@cf/meta/llama-3.1-8b-instruct-fast",
+					}
+				: undefined,
+		};
+		return Response.json({
+			...base,
+			limits: {
+				dispatchPerVisitorHourly: DISPATCH_LIMITS.perIpHourly,
+				dispatchGlobalDaily: DISPATCH_LIMITS.globalDaily,
 			},
-		);
+		});
 	}
 
 	// Repo browser — the verified trees the merges produced, readable by
@@ -1147,6 +1242,17 @@ async function handleFetch(
 		const stub = env.CLAIM_REGISTRY.get(
 			env.CLAIM_REGISTRY.idFromName("global"),
 		);
+		const rate = await (
+			stub as unknown as {
+				checkDispatchRate(
+					key: string,
+					cost: number,
+				): Promise<{ allowed: boolean; error?: string }>;
+			}
+		).checkDispatchRate(clientKey(request), 3);
+		if (!rate.allowed) {
+			return Response.json({ error: rate.error }, { status: 429 });
+		}
 		const RENDER = "exports.render = (name) => `<h1>${name}</h1>`;\n";
 		const pack: { goal: string; edits: Record<string, string> }[] = [
 			{
