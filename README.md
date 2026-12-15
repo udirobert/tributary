@@ -87,6 +87,8 @@ Archil-specific pieces:
 
 The provider first asks Archil for deny-all egress. Archil Free plans reject custom exec network policies, so on this account the provider reruns with the platform default and records that exact fact in `evidence.spec.egress` rather than hiding it. On plans that support exec network policies the same path runs with `deny-all` egress. The microVM/host isolation and durable evidence boundary are used in either case.
 
+**Access window — review before 2027-01-15.** The account behind the recorded evidence runs on a one-month free upgrade plus hackathon credits (redeemed 2026-12-15, `HOLIDAYHACK`). Around **2027-01-15** the account drops back toward Archil Free unless a paid plan is chosen, and some capabilities documented here are tier-dependent: the deny-all egress observed in current evidence requires network-policy support, and durable-disk retention/compute limits on the Free tier are unverified. The provider already degrades honestly — Free-tier runs record `platform default` egress rather than overstating containment — so no code change is required, but the containment story weakens. Before the deadline, review: pay vs downgrade vs migrate, what happens to the `tributary-gates` evidence disk, and whether the credit burn rate is sustainable. See `DECISIONS.md` for the full review checklist.
+
 Run it locally:
 
 ```sh

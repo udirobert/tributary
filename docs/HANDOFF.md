@@ -1,8 +1,19 @@
 # Tributary — handoff checklist
 
+> **Time-critical — review before 2027-01-15:** the Archil workspace behind
+> the current evidence runs on a one-month free upgrade + credits
+> (HOLIDAYHACK, redeemed 2026-12-15). Around 2027-01-15 it drops toward
+> Archil Free: deny-all egress disappears (the provider degrades honestly,
+> no code change needed) and durable-disk retention is unverified. Decide
+> pay / downgrade / migrate and snapshot the `tributary-gates` evidence
+> disk first. Full checklist in `DECISIONS.md` ("Archil access window",
+> Dec 15 2026 entry); summary in the README Archil section.
+
 Last updated: Nov 8, 2026 (Vultr Agent Rush Challenge 1 submitted on lablab
 under team "Tributary" — demo film + slide deck delivered; project on pause
-until judging).
+until judging). Note: sections below predate the Archil integration
+(Dec 2026) and the dashboard dossier redesign — read them as history, not
+current state.
 
 ## Where the project stands
 

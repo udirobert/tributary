@@ -715,3 +715,43 @@ Measured coverage: tributary 27/27 commits clean, debug 15/15 merges +
 (~2% ceiling: non-erasable TS — `enum`, `import =`, `declare`; Node 26's
 `stripTypeScriptTypes` has no `transform` mode, so these surface as parse
 findings, never silent passes).
+
+## Archil access window and review deadline (Dec 15, 2026)
+
+The HOLIDAYHACK redemption put the workspace on a **one-month free upgrade
+plus credits** (redeemed 2026-12-15). Around **2027-01-15** the account
+drops back toward Archil Free unless we choose a paid plan. This is a
+partial loss of access, not a cutoff — execution and durable disks remain,
+but tier-dependent capabilities we now rely on in demos are at risk.
+
+What we know changes at the boundary:
+
+- **Deny-all egress.** Current live evidence shows `egress: deny-all` —
+  network policies are available on this tier. Archil Free rejects custom
+  exec network policies, so post-downgrade runs fall back to platform
+  default. The provider already handles this path and records the exact
+  fact in `evidence.spec.egress`; no code change needed, but the
+  containment story in demos weakens from "isolated + no egress" to
+  "isolated, platform-default egress".
+- **Unknowns to verify during review:** durable-disk retention for
+  `tributary-gates` (does evidence persist on Free?), compute/exec rate
+  limits, whether the remaining credits survive the downgrade, and what
+  the paid tier actually costs for our burn rate (roughly one exec per
+  merge gate, ~3–8 s each in current evidence).
+
+Review checklist, due before 2027-01-15:
+
+1. Decide: pay, downgrade to Free, or migrate the gate to docker/local
+   as primary with Archil as an optional provider.
+2. Export or snapshot the `tributary-gates` disk evidence (manifest,
+   result objects, `gate-runs.jsonl`) if retention on Free is not
+   guaranteed — the hackathon evidence links those object keys.
+3. Re-run `npm run smoke:archil` after any tier change and record what
+   `evidence.spec.egress` actually reports — docs must match reality.
+4. If we keep Archil long-term, decide whether the control plane should
+   warn operators when evidence records platform-default egress.
+
+This note exists because time-limited access is invisible in the code —
+nothing in the provider knows the clock is ticking. Future maintainers
+(including us in January) should not discover the boundary by a failed
+demo.
