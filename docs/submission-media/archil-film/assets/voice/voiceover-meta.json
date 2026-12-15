@@ -1,0 +1,71 @@
+{
+	"model_id": "eleven_v4",
+	"voice_id": "ykMqqjWs4pQdCIvGPn0z",
+	"voice_name": "Constance Lee",
+	"lines": [
+		{
+			"id": "v01",
+			"text": "Many agents. One trunk. Archil runs the untrusted verification.",
+			"file": "assets/voice/v01.mp3",
+			"alignment": "assets/voice/v01-alignment.json",
+			"bytes": 93247,
+			"characters": 63
+		},
+		{
+			"id": "v02",
+			"text": "Candidate code never runs on the control plane. Archil verifies each tree in a fresh Firecracker microVM.",
+			"file": "assets/voice/v02.mp3",
+			"alignment": "assets/voice/v02-alignment.json",
+			"bytes": 125430,
+			"characters": 105
+		},
+		{
+			"id": "v03",
+			"text": "Each candidate is hash-manifested, uploaded as one compressed bundle, and tested with the repository's own Bun command.",
+			"file": "assets/voice/v03.mp3",
+			"alignment": "assets/voice/v03-alignment.json",
+			"bytes": 129192,
+			"characters": 119
+		},
+		{
+			"id": "v04",
+			"text": "When footprints overlap, Tributary queues the losers, verifies serially, and lands all three in order.",
+			"file": "assets/voice/v04.mp3",
+			"alignment": "assets/voice/v04-alignment.json",
+			"bytes": 123758,
+			"characters": 102
+		},
+		{
+			"id": "v05",
+			"text": "Verification is green: seventeen tests pass. The semantic gate still catches an arity conflict Git cannot see, so the merge is rejected.",
+			"file": "assets/voice/v05.mp3",
+			"alignment": "assets/voice/v05-alignment.json",
+			"bytes": 168898,
+			"characters": 136
+		},
+		{
+			"id": "v06",
+			"text": "The microVM is gone. The evidence is not: result.json, manifest.json, and the append-only audit row read back from disk.",
+			"file": "assets/voice/v06.mp3",
+			"alignment": "assets/voice/v06-alignment.json",
+			"bytes": 168898,
+			"characters": 120
+		},
+		{
+			"id": "v07",
+			"text": "Five Archil executions. Three concurrent landings. One semantic rejection. Every key and hash is inspectable.",
+			"file": "assets/voice/v07.mp3",
+			"alignment": "assets/voice/v07-alignment.json",
+			"bytes": 140477,
+			"characters": 109
+		},
+		{
+			"id": "v08",
+			"text": "Tributary on Archil: isolated execution, durable evidence, verification before landing.",
+			"file": "assets/voice/v08.mp3",
+			"alignment": "assets/voice/v08-alignment.json",
+			"bytes": 123758,
+			"characters": 87
+		}
+	]
+}
