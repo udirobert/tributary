@@ -55,7 +55,7 @@ export interface TaskRecord {
 	goal: string;
 	footprint: string[];
 	status: string;
-	plan?: { rationale?: string; retrieval?: unknown };
+	plan?: { rationale?: string; retrieval?: unknown; provider?: string };
 	edits?: Record<string, string>;
 	/** Pre-edit contents of the touched files (null = newly created). */
 	before?: Record<string, string | null>;
@@ -129,7 +129,11 @@ async function planEdits(
 	ai: NonNullable<Env["AI"]>,
 	goal: string,
 	tree: Record<string, string>,
-): Promise<{ edits: Record<string, string>; rationale: string }> {
+): Promise<{
+	edits: Record<string, string>;
+	rationale: string;
+	provider?: string;
+}> {
 	const fileBlock = Object.entries(tree)
 		.map(([path, content]) => `=== ${path} ===\n${content}`)
 		.join("\n")
@@ -150,12 +154,13 @@ async function planEdits(
 	// One corrective retry when the model answers with prose instead of JSON.
 	for (let attempt = 0; attempt < 2; attempt++) {
 		const out = await ai.run(PLANNER_MODEL, { messages });
+		const servedBy = (out as { servedBy?: string }).servedBy;
 		const text = (out as { response?: string }).response;
 		if (typeof text !== "string" || !text.trim()) {
 			throw new Error("planner returned an empty response");
 		}
 		try {
-			return parsePlan(text);
+			return { ...parsePlan(text), provider: servedBy };
 		} catch (err) {
 			if (attempt === 1) throw err;
 			messages.push(
@@ -236,6 +241,7 @@ export async function prepareAgentTask(
 				};
 		let edits = task.edits;
 		let rationale = "";
+		let planProvider: string | undefined;
 		if (!edits || Object.keys(edits).length === 0) {
 			if (!env.AI) {
 				throw new Error(
@@ -246,6 +252,7 @@ export async function prepareAgentTask(
 			const plan = await planEdits(env.AI, task.goal, selection.files);
 			edits = plan.edits;
 			rationale = plan.rationale;
+			planProvider = plan.provider;
 		}
 		const footprint = task.footprint.length
 			? task.footprint
@@ -275,7 +282,11 @@ export async function prepareAgentTask(
 			await set({
 				status: "blocked",
 				reason,
-				plan: { rationale, retrieval: selection.evidence },
+				plan: {
+					rationale,
+					retrieval: selection.evidence,
+					provider: planProvider,
+				},
 				edits,
 				before,
 				footprint,
@@ -285,7 +296,11 @@ export async function prepareAgentTask(
 		}
 		await set({
 			status: "claiming",
-			plan: { rationale, retrieval: selection.evidence },
+			plan: {
+				rationale,
+				retrieval: selection.evidence,
+				provider: planProvider,
+			},
 			edits,
 			before,
 			footprint,

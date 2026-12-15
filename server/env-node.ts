@@ -19,6 +19,7 @@ import { makeSandboxGate, sandboxProvider } from "./sandbox";
 import { makeConfluenceReviewer } from "./confluence-gate";
 import { vultrInference } from "./vultr-ai";
 import { openAiInference } from "./openai-ai";
+import { inferenceChain } from "./inference-chain";
 import { readRepoSnapshot } from "./repo-snapshot";
 import { makeContextRetriever } from "./context-index";
 import { triageTaskWithSie } from "./task-triage";
@@ -97,10 +98,13 @@ export function buildEnv(
 	};
 
 	// ── AI: frontier planner/resolver ────────────────────────────────────
-	// Vultr remains the original Agent Rush provider. The Infer-a-Thon path can
-	// use OpenAI instead because the measured comparison is about SIE support
-	// capabilities, not allegiance to one frontier provider.
-	if (process.env.VULTR_INFERENCE_API_KEY) {
+	// Inference is a fallback chain: free-tier providers first, paid capacity
+	// (Vultr) only as the floor — the public demo's planned spend is zero.
+	// The legacy single-provider variables keep working inside the chain.
+	const chain = inferenceChain();
+	if (chain) {
+		env.AI = chain;
+	} else if (process.env.VULTR_INFERENCE_API_KEY) {
 		env.AI = vultrInference();
 	} else if (process.env.OPENAI_API_KEY) {
 		env.AI = openAiInference();
@@ -154,17 +158,34 @@ export function buildEnv(
 	env.RUNTIME_INFO = {
 		mode: "node/vultr",
 		sandbox: sandboxProvider(),
-		ai: process.env.VULTR_INFERENCE_API_KEY
+		ai: chain
 			? {
-					provider: "vultr",
-					model: process.env.VULTR_INFERENCE_MODEL ?? "vultr/glm-5.3-flash",
+					provider: "chain",
+					model: chain.model,
+					// The order is the policy: free capacity first, paid capacity
+					// last. Each entry's state is live — a provider in cooldown
+					// failed its most recent call and is being skipped briefly.
+					entries: chain.chain.map((c) => ({
+						name: c.name,
+						model: c.model,
+						// Liveness must survive the RUNTIME_INFO snapshot: a plain
+						// copy freezes every entry at its startup state.
+						get state() {
+							return c.state;
+						},
+					})),
 				}
-			: process.env.OPENAI_API_KEY
+			: process.env.VULTR_INFERENCE_API_KEY
 				? {
-						provider: "openai",
-						model: process.env.OPENAI_MODEL ?? "gpt-4.1-mini",
+						provider: "vultr",
+						model: process.env.VULTR_INFERENCE_MODEL ?? "vultr/glm-5.3-flash",
 					}
-				: undefined,
+				: process.env.OPENAI_API_KEY
+					? {
+							provider: "openai",
+							model: process.env.OPENAI_MODEL ?? "gpt-4.1-mini",
+						}
+					: undefined,
 		context:
 			process.env.TRIBUTARY_CONTEXT === "off"
 				? { strategy: "whole-tree" }

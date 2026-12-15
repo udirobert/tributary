@@ -2530,7 +2530,7 @@ export const DASHBOARD_HTML = `<!doctype html>
       $('cfgBadges').innerHTML =
         '<span class="cfgb">' + esc(c.mode || 'unknown') + '</span>' +
         '<span class="cfgb' + (c.sandbox === 'docker' || c.sandbox === 'archil' ? ' on' : '') + '">sandbox: ' + esc(c.sandbox || 'in-process') + '</span>' +
-        '<span class="cfgb' + (c.ai ? ' on' : '') + '">inference: ' + esc(c.ai ? c.ai.provider + '/' + c.ai.model : 'off') + '</span>' +
+        '<span class="cfgb' + (c.ai ? ' on' : '') + '">inference: ' + esc(c.ai ? (c.ai.entries && c.ai.entries.length ? c.ai.entries.map(function (e) { return e.name + (e.state === 'cooldown' ? '·cd' : ''); }).join('→') : c.ai.provider + '/' + c.ai.model) : 'off') + '</span>' +
         '<span class="cfgb' + (c.approval && c.approval.required ? ' on' : '') + '">approval: ' + esc(c.approval && c.approval.required ? 'required' : 'off') + '</span>';
       if (c.approval && c.approval.required) $('approveHint').classList.add('on');
       if (!c.ai) {

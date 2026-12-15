@@ -53,11 +53,16 @@ async function main() {
 	});
 	let lastContainmentLab: unknown = null;
 
-	const aiDescription = process.env.VULTR_INFERENCE_API_KEY
-		? `vultr (${process.env.VULTR_INFERENCE_MODEL ?? "vultr/glm-5.3-flash"})`
-		: process.env.OPENAI_API_KEY
-			? `openai-compatible (${process.env.OPENAI_MODEL ?? "gpt-4.1-mini"})`
-			: "off (fallback resolutions)";
+	const boundAi = (
+		env as { AI?: { model?: string; chain?: { name: string }[] } }
+	).AI;
+	const aiDescription = boundAi?.chain
+		? `chain (${boundAi.chain.map((c) => c.name).join("→")})`
+		: process.env.VULTR_INFERENCE_API_KEY
+			? `vultr (${process.env.VULTR_INFERENCE_MODEL ?? "vultr/glm-5.3-flash"})`
+			: process.env.OPENAI_API_KEY
+				? `openai-compatible (${process.env.OPENAI_MODEL ?? "gpt-4.1-mini"})`
+				: "off (fallback resolutions)";
 	console.log(
 		`[Tributary] node/vultr mode — ` +
 			`db=${process.env.TRIBUTARY_DB ?? ".tributary-state.db"} ` +
