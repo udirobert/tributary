@@ -43,6 +43,22 @@ const HOST = process.env.HOST ?? "0.0.0.0";
 
 async function main() {
 	const mod = await import("../src/index");
+	// Node-only private/dev override for the public-demo abuse caps. Cloudflare
+	// deployments never execute this entry point, so the hosted posture remains
+	// the strict default unless the operator deliberately raises these values.
+	const limits = (
+		mod as typeof mod & {
+			DISPATCH_LIMITS?: { perIpHourly: number; globalDaily: number };
+		}
+	).DISPATCH_LIMITS;
+	const perIp = Number(process.env.TRIBUTARY_DEMO_PER_IP_HOURLY);
+	if (limits && Number.isInteger(perIp) && perIp > 0) {
+		limits.perIpHourly = perIp;
+	}
+	const globalDaily = Number(process.env.TRIBUTARY_DEMO_GLOBAL_DAILY);
+	if (limits && Number.isInteger(globalDaily) && globalDaily > 0) {
+		limits.globalDaily = globalDaily;
+	}
 	const worker = mod.default as {
 		fetch(request: Request, env: unknown): Promise<Response>;
 	};

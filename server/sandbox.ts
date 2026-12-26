@@ -28,6 +28,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { Archil, type Disk, type ExecResult } from "disk";
+import {
+	connect,
+	type Client as VirtaxClient,
+	type Disk as VirtaxDisk,
+	type OciMachine,
+} from "virtax";
 import type {
 	GateEvidence,
 	SandboxGate,
@@ -210,11 +216,17 @@ function hasDocker(): boolean {
 	return dockerAvailable;
 }
 
-export type SandboxProvider = "docker" | "local" | "archil" | "off";
+export type SandboxProvider = "docker" | "local" | "archil" | "virtax" | "off";
 
 export function sandboxProvider(): SandboxProvider {
 	const p = process.env.TRIBUTARY_SANDBOX;
-	if (p === "docker" || p === "local" || p === "archil" || p === "off") {
+	if (
+		p === "docker" ||
+		p === "local" ||
+		p === "archil" ||
+		p === "virtax" ||
+		p === "off"
+	) {
 		return p;
 	}
 	return hasDocker() ? "docker" : "local";
@@ -246,6 +258,15 @@ const ARCHIL_SPEC: Record<string, string> = {
 	workspace: "durable Archil disk",
 	lifecycle: "microvm exits after the command; files and evidence persist",
 	evidence: "input bundle, gate result and append-only JSONL audit record",
+};
+
+const VIRTAX_SPEC: Record<string, string> = {
+	isolation: "kvm microvm",
+	workspace: "copy-on-write boot disk",
+	network: "none — no net device",
+	lifecycle: "fresh machine per gate; stopped and removed after run",
+	evidence:
+		"input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
 };
 
 interface ArchilExecOutcome {
@@ -321,6 +342,31 @@ function prepareArchilGateFiles(
 ): Record<string, string> {
 	const gatedFiles = { ...files };
 	for (const path of Object.keys(gatedFiles)) assertArchilRelativePath(path);
+	if (
+		process.env.TRIBUTARY_VERIFY_COMMAND &&
+		gatedFiles[".tributary-verify.json"] === undefined
+	) {
+		gatedFiles[".tributary-verify.json"] = process.env.TRIBUTARY_VERIFY_COMMAND;
+	}
+	return gatedFiles;
+}
+
+export function assertVirtaxRelativePath(path: string): void {
+	const segments = path.split("/");
+	if (
+		!path ||
+		path.startsWith("/") ||
+		segments.some((s) => s === "" || s === "." || s === "..")
+	) {
+		throw new Error(`unsafe virtax workspace path: ${path}`);
+	}
+}
+
+function prepareVirtaxGateFiles(
+	files: Record<string, string>,
+): Record<string, string> {
+	const gatedFiles = { ...files };
+	for (const path of Object.keys(gatedFiles)) assertVirtaxRelativePath(path);
 	if (
 		process.env.TRIBUTARY_VERIFY_COMMAND &&
 		gatedFiles[".tributary-verify.json"] === undefined
@@ -577,6 +623,352 @@ async function runArchilGate(
 	}
 }
 
+function gzipVirtaxGateFiles(gatedFiles: Record<string, string>): Buffer {
+	return gzipSync(
+		JSON.stringify({
+			schema: "tributary.virtax-gate-input/v1",
+			files: gatedFiles,
+			gate: GATE_SOURCE,
+		}),
+	);
+}
+
+export function buildVirtaxGateBundle(files: Record<string, string>): Buffer {
+	return gzipVirtaxGateFiles(prepareVirtaxGateFiles(files));
+}
+
+function virtaxGateImage(): string {
+	return process.env.VIRTAX_GATE_IMAGE ?? "docker.io/library/node:22-alpine";
+}
+
+function virtaxGateMemory(): number {
+	const mib = Number(process.env.VIRTAX_GATE_MEMORY_MIB ?? "1024");
+	if (!Number.isFinite(mib) || mib < 128) {
+		throw new Error("VIRTAX_GATE_MEMORY_MIB must be a number of at least 128");
+	}
+	return Math.floor(mib) * 1024 ** 2;
+}
+
+function virtaxGateCpus(): number {
+	const cpus = Number(process.env.VIRTAX_GATE_CPUS ?? "1");
+	if (!Number.isInteger(cpus) || cpus < 1) {
+		throw new Error("VIRTAX_GATE_CPUS must be a positive integer");
+	}
+	return cpus;
+}
+
+let virtaxClientPromise: Promise<VirtaxClient> | undefined;
+let virtaxBootDiskPromise: Promise<VirtaxDisk> | undefined;
+
+function requireVirtaxClient(): Promise<VirtaxClient> {
+	const endpoint = process.env.VIRTAX_API;
+	const apiKey = process.env.VIRTAX_API_KEY;
+	if (!endpoint || !apiKey) {
+		throw new Error(
+			"TRIBUTARY_SANDBOX=virtax requires VIRTAX_API and VIRTAX_API_KEY",
+		);
+	}
+	virtaxClientPromise ??= connect({ endpoint, apiKey }).catch((err) => {
+		virtaxClientPromise = undefined;
+		throw err;
+	});
+	return virtaxClientPromise;
+}
+
+export async function resetVirtaxSandboxForTests(): Promise<void> {
+	const clientPromise = virtaxClientPromise;
+	virtaxClientPromise = undefined;
+	virtaxBootDiskPromise = undefined;
+	if (!clientPromise) return;
+	const client = await clientPromise.catch(() => undefined);
+	await client?.close();
+}
+
+export async function getVirtaxBootDisk(
+	client: VirtaxClient,
+): Promise<VirtaxDisk> {
+	virtaxBootDiskPromise ??= (async () => {
+		if (process.env.VIRTAX_BOOT_DISK_ID) {
+			return client.disk.get(process.env.VIRTAX_BOOT_DISK_ID);
+		}
+		const image = virtaxGateImage();
+		const imageHash = createHash("sha256").update(image).digest("hex");
+		const imageKey = imageHash.slice(0, 16);
+		const name =
+			process.env.VIRTAX_BOOT_DISK_NAME ?? `tributary-gate-${imageKey}`;
+		const labels = {
+			"tributary/role": "gate-image",
+			"tributary/image-sha256": imageKey,
+		};
+		const existing = await client.disk.list({ name, labels });
+		const disk = existing.find((d) => d.name === name) ?? existing[0];
+		if (disk) {
+			if (disk.ready) return disk;
+			return client.waitForReady(disk, {
+				signal: AbortSignal.timeout(120_000),
+			});
+		}
+		return client.disk.fromImage(
+			image,
+			{
+				name,
+				labels,
+			},
+			{ wait: true },
+		);
+	})().catch((err) => {
+		virtaxBootDiskPromise = undefined;
+		throw err;
+	});
+	return virtaxBootDiskPromise;
+}
+
+async function createVirtaxGateMachine(
+	client: VirtaxClient,
+	runId: string,
+): Promise<{
+	machine: OciMachine;
+	baseDiskId: string;
+	bootDiskId: string;
+	pointId?: string;
+}> {
+	const labels = {
+		"tributary/role": "verification-gate",
+		"tributary/run": runId,
+	};
+	const pointId = process.env.VIRTAX_GATE_POINT_ID;
+	if (pointId) {
+		const point = await client.waitForReady(await client.point.get(pointId), {
+			signal: AbortSignal.timeout(30_000),
+		});
+		// image.point copies the point's boot disk unless a disk is explicitly
+		// supplied, so every resumed gate still writes into a per-candidate
+		// copy-on-write disk even though memory/state start from the same point.
+		const resume = await client.image.point(point, {
+			signal: AbortSignal.timeout(30_000),
+		});
+		const machine = await client.machine.create({
+			name: `tributary-gate-${runId}`,
+			labels,
+			from: resume,
+		});
+		await client.machine.until(machine, "running", {
+			signal: AbortSignal.timeout(15_000),
+		});
+		return {
+			machine,
+			baseDiskId: point.disks.boot ?? "",
+			bootDiskId: resume.disk,
+			pointId: point.id,
+		};
+	}
+
+	const baseDisk = await getVirtaxBootDisk(client);
+	const bootDisk = await client.disk.copy(
+		baseDisk,
+		{
+			name: `tributary-gate-${runId}`,
+			labels: {
+				"tributary/role": "gate-boot-copy",
+				"tributary/run": runId,
+			},
+		},
+		{ wait: true },
+	);
+	try {
+		const image = await client.image.oci(bootDisk);
+		const machine = await client.machine.create({
+			name: `tributary-gate-${runId}`,
+			labels,
+			from: image,
+			command: ["node"],
+			args: ["-e", "setInterval(() => {}, 1000)"],
+			cpus: virtaxGateCpus(),
+			memory: virtaxGateMemory(),
+		});
+		await client.machine.until(machine, "running", {
+			signal: AbortSignal.timeout(15_000),
+		});
+		return { machine, baseDiskId: baseDisk.id, bootDiskId: bootDisk.id };
+	} catch (err) {
+		await client.disk.remove(bootDisk).catch(() => undefined);
+		throw err;
+	}
+}
+
+async function removeVirtaxGateMachine(
+	client: VirtaxClient,
+	machine: OciMachine,
+): Promise<string[]> {
+	const errors: string[] = [];
+	try {
+		await client.machine.stop(machine, {
+			force: true,
+			grace: 1,
+			wait: true,
+			signal: AbortSignal.timeout(10_000),
+		});
+	} catch (err) {
+		errors.push(`stop: ${errorMessage(err)}`);
+	}
+	try {
+		await client.machine.remove(machine, { disks: "boot" });
+	} catch (err) {
+		errors.push(`remove: ${errorMessage(err)}`);
+	}
+	return errors;
+}
+
+function decodeVirtaxOutput(bytes: Uint8Array): string {
+	return new TextDecoder().decode(bytes);
+}
+
+async function runVirtaxGate(
+	files: Record<string, string>,
+): Promise<SandboxGateResult> {
+	const started = Date.now();
+	const runId = randomUUID();
+	const image = virtaxGateImage();
+	const spec: Record<string, string> = {
+		...VIRTAX_SPEC,
+		image,
+		cpus: String(virtaxGateCpus()),
+		memoryMiB: String(virtaxGateMemory() / 1024 ** 2),
+	};
+	let client: VirtaxClient | undefined;
+	let machine: OciMachine | undefined;
+	let cleanupErrors: string[] = [];
+	let cleanupStarted = false;
+	const keepMachine = process.env.VIRTAX_KEEP_MACHINE === "1";
+	const cleanup = async (): Promise<void> => {
+		if (cleanupStarted) return;
+		cleanupStarted = true;
+		if (keepMachine) {
+			spec.lifecycle = "retained for debugging because VIRTAX_KEEP_MACHINE=1";
+			return;
+		}
+		if (client && machine) {
+			cleanupErrors = await removeVirtaxGateMachine(client, machine);
+			if (cleanupErrors.length > 0) {
+				spec.cleanup = `failed: ${cleanupErrors.join("; ")}`;
+			} else {
+				spec.cleanup =
+					"machine stopped and removed with its copy-on-write boot disk";
+			}
+		}
+	};
+	try {
+		client = await requireVirtaxClient();
+		const created = await createVirtaxGateMachine(client, runId);
+		machine = created.machine;
+		spec.machineId = machine.id;
+		spec.cpus = String(machine.cpus);
+		spec.memoryMiB = String(Math.round(machine.memory / 1024 ** 2));
+		spec.baseDiskId = created.baseDiskId;
+		spec.bootDiskId = created.bootDiskId;
+		if (created.pointId) {
+			spec.pointId = created.pointId;
+			spec.workspace = "copy-on-write boot disk resumed from captured point";
+		}
+		const gatedFiles = prepareVirtaxGateFiles(files);
+		const bundle = gzipVirtaxGateFiles(gatedFiles);
+		const fileManifest = archilFileManifest(gatedFiles);
+		const bundleSha256 = createHash("sha256").update(bundle).digest("hex");
+		spec.bundleSha256 = bundleSha256;
+		spec.bundleBytes = String(bundle.byteLength);
+		spec.fileCount = String(fileManifest.length);
+		await client.machine.fs.mkdir(machine, "/tributary", {
+			mode: 0o755,
+			user: "root",
+		});
+		await Promise.all([
+			client.machine.fs.write(machine, "/tributary/bundle.json.gz", bundle, {
+				mode: 0o600,
+				user: "root",
+			}),
+			client.machine.fs.write(
+				machine,
+				"/tributary/extract.cjs",
+				ARCHIL_EXTRACT_SOURCE,
+				{ mode: 0o700, user: "root" },
+			),
+		]);
+		const materialized = await client.machine.exec(
+			machine,
+			["node", "extract.cjs"],
+			{ cwd: "/tributary", timeout: 20 },
+		);
+		if (materialized.code !== 0) {
+			throw new Error(
+				`virtax gate materialization exited ${materialized.code}: ${decodeVirtaxOutput(materialized.errors) || decodeVirtaxOutput(materialized.output)}`,
+			);
+		}
+		const execStarted = Date.now();
+		const gate = await client.machine.exec(
+			machine,
+			["node", "--experimental-vm-modules", GATE_FILENAME],
+			{
+				cwd: "/tributary/work",
+				timeout: Math.ceil((TIMEOUT_MS + 5_000) / 1000),
+			},
+		);
+		const execDurationMs = Date.now() - execStarted;
+		const rawStdout = decodeVirtaxOutput(gate.output);
+		const rawStderr = decodeVirtaxOutput(gate.errors);
+		const parsed = parseGateStdout(rawStdout);
+		const stdout = parsed.clean.trim();
+		const stderr = rawStderr.trim();
+		const output = [stdout, stderr].filter(Boolean).join("\n").trim();
+		await cleanup();
+		const timedOut =
+			gate.code === 128 && execDurationMs >= TIMEOUT_MS ? true : undefined;
+		const evidence: GateEvidence = {
+			provider: "virtax",
+			spec,
+			output,
+			stdout,
+			stderr,
+			exitCode: gate.code,
+			durationMs: Date.now() - started,
+			timedOut,
+			verification: parsed.verification,
+		};
+		if (gate.code === 0 && cleanupErrors.length === 0) {
+			console.log(`[Sandbox:virtax] ${output}`);
+			return { ok: true, evidence };
+		}
+		let reason = `sandbox gate (virtax): ${output || `exit ${gate.code}`}`;
+		const verification = parsed.verification;
+		if (verification && !verification.skipped && verification.exitCode !== 0) {
+			const detail = (verification.stderr || verification.stdout).trim();
+			reason += ` — ${verification.command} exited ${verification.exitCode}${detail ? `: ${detail}` : ""}`;
+		}
+		if (cleanupErrors.length > 0) {
+			reason += ` — virtax cleanup failed: ${cleanupErrors.join("; ")}`;
+		}
+		return { ok: false, reason, evidence };
+	} catch (err) {
+		await cleanup();
+		let message = errorMessage(err);
+		if (cleanupErrors.length > 0) {
+			message += ` — virtax cleanup failed: ${cleanupErrors.join("; ")}`;
+		}
+		return {
+			ok: false,
+			reason: `sandbox gate (virtax): ${message}`,
+			evidence: {
+				provider: "virtax",
+				spec,
+				output: message,
+				stdout: "",
+				stderr: message,
+				exitCode: 1,
+				durationMs: Date.now() - started,
+			},
+		};
+	}
+}
+
 /**
  * Build the gate runner wired into the merge pipeline as env.SANDBOX_GATE.
  * Returns undefined when the provider is "off" so the pipeline keeps its
@@ -628,6 +1020,7 @@ async function runGate(
 	provider: Exclude<SandboxProvider, "off">,
 ): Promise<SandboxGateResult> {
 	if (provider === "archil") return runArchilGate(files);
+	if (provider === "virtax") return runVirtaxGate(files);
 	const dir = mkdtempSync(join(tmpdir(), "tributary-gate-"));
 	chmodSync(dir, 0o755);
 	try {
@@ -686,6 +1079,92 @@ async function runGate(
 
 const clipText = (s: string, n = 8000) =>
 	s.length > n ? `${s.slice(0, n)}\n… [truncated ${s.length - n} chars]` : s;
+
+async function runVirtaxProbe(probe: ContainmentProbe): Promise<{
+	result: RunResult;
+	spec: Record<string, string>;
+}> {
+	const started = Date.now();
+	const runId = randomUUID();
+	const spec: Record<string, string> = {
+		...VIRTAX_SPEC,
+		image: virtaxGateImage(),
+		cpus: String(virtaxGateCpus()),
+		memoryMiB: String(virtaxGateMemory() / 1024 ** 2),
+		probe: probe.id,
+	};
+	let client: VirtaxClient | undefined;
+	let machine: OciMachine | undefined;
+	let cleanupErrors: string[] = [];
+	let cleanupStarted = false;
+	const cleanup = async (): Promise<void> => {
+		if (cleanupStarted) return;
+		cleanupStarted = true;
+		if (client && machine) {
+			cleanupErrors = await removeVirtaxGateMachine(client, machine);
+		}
+	};
+	try {
+		client = await requireVirtaxClient();
+		const created = await createVirtaxGateMachine(client, runId);
+		machine = created.machine;
+		spec.machineId = machine.id;
+		spec.cpus = String(machine.cpus);
+		spec.memoryMiB = String(Math.round(machine.memory / 1024 ** 2));
+		spec.baseDiskId = created.baseDiskId;
+		spec.bootDiskId = created.bootDiskId;
+		if (created.pointId) {
+			spec.pointId = created.pointId;
+			spec.workspace = "copy-on-write boot disk resumed from captured point";
+		}
+		await client.machine.fs.mkdir(machine, "/tributary", {
+			mode: 0o755,
+			user: "root",
+		});
+		await client.machine.fs.write(
+			machine,
+			"/tributary/probe.mjs",
+			probe.script,
+			{ mode: 0o700, user: "root" },
+		);
+		const execStarted = Date.now();
+		const result = await client.machine.exec(machine, ["node", "probe.mjs"], {
+			cwd: "/tributary",
+			timeout: Math.ceil(probe.timeoutMs / 1000) + 1,
+		});
+		const durationMs = Date.now() - execStarted;
+		await cleanup();
+		return {
+			result: {
+				code: result.code,
+				stdout: decodeVirtaxOutput(result.output),
+				stderr: decodeVirtaxOutput(result.errors),
+				durationMs: Date.now() - started,
+				timedOut: result.code === 128 && durationMs >= probe.timeoutMs,
+			},
+			spec: {
+				...spec,
+				cleanup:
+					cleanupErrors.length === 0
+						? "machine stopped and removed with its copy-on-write boot disk"
+						: `failed: ${cleanupErrors.join("; ")}`,
+			},
+		};
+	} catch (err) {
+		await cleanup();
+		const message = errorMessage(err);
+		return {
+			result: {
+				code: 1,
+				stdout: "",
+				stderr: message,
+				durationMs: Date.now() - started,
+				timedOut: false,
+			},
+			spec: { ...spec, error: message },
+		};
+	}
+}
 
 async function runArchilProbe(probe: ContainmentProbe): Promise<{
 	result: RunResult;
@@ -844,9 +1323,36 @@ export async function runContainmentLab(): Promise<{
 			? DOCKER_SPEC
 			: provider === "archil"
 				? ARCHIL_SPEC
-				: LOCAL_SPEC;
+				: provider === "virtax"
+					? VIRTAX_SPEC
+					: LOCAL_SPEC;
+	const probeSet =
+		provider === "virtax"
+			? CONTAINMENT_PROBES.filter((probe) =>
+					["fork-bomb", "infinite-loop", "network-egress"].includes(probe.id),
+				)
+			: CONTAINMENT_PROBES;
 	const probes: ContainmentProbeResult[] = [];
-	for (const probe of CONTAINMENT_PROBES) {
+	for (const probe of probeSet) {
+		if (provider === "virtax") {
+			const { result, spec: probeSpec } = await runVirtaxProbe(probe);
+			const stdout = clipText(result.stdout);
+			const stderr = clipText(result.stderr);
+			probes.push({
+				id: probe.id,
+				title: probe.title,
+				command: "node probe.mjs",
+				provider,
+				spec: probeSpec,
+				exitCode: result.code,
+				durationMs: result.durationMs,
+				timedOut: result.timedOut,
+				stdout,
+				stderr,
+				contained: probe.contained({ ...result, stdout, stderr }),
+			});
+			continue;
+		}
 		if (provider === "archil") {
 			const { result, spec: probeSpec } = await runArchilProbe(probe);
 			const stdout = clipText(result.stdout);

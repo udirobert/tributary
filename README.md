@@ -68,6 +68,123 @@ Docker CI evidence: [`eval_results/inferathon-containment-ci.md`](eval_results/i
 and [`eval_results/inferathon-containment-ci.json`](eval_results/inferathon-containment-ci.json) ·
 corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
+## virtax Holiday Hackathon integration
+
+Tributary is participating in the virtax hackathon as an existing project under
+the explicit rule that the README distinguish prior work from work built during
+the hackathon.
+
+**Built before the hackathon:** the Tributary control plane, watershed claims,
+serial confluence, semantic gate, task/evidence model, dashboard, pinned Hono
+target, Infer-a-Thon workload, Archil provider, and all Archil/Vultr evidence
+below. Those are the base system and comparison prior art; they are not virtax
+hackathon work.
+
+**Built during the hackathon:** the `TRIBUTARY_SANDBOX=virtax` provider, its
+compressed workspace bundle and offline control-plane regression harness, the
+live boxd/virtax host bring-up, the runtime-disk plus captured-point
+provisioning workflow, the live smoke/end-to-end/containment evidence linked
+here, dashboard evidence rendering for machine/disk/point identifiers, and the
+documentation/disclosure in
+[`docs/VIRTAX_HACKATHON.md`](docs/VIRTAX_HACKATHON.md).
+
+With `TRIBUTARY_SANDBOX=virtax`, every confluence candidate is packed into a
+compressed SHA-256-manifested tree, materialized through the virtax filesystem
+API, and executed in a fresh KVM microVM. The preferred lifecycle resumes from
+a captured runtime point while still giving each candidate its own
+copy-on-write boot disk; the fallback lifecycle copies a reusable runtime disk
+for each candidate. Either way, the machine is created **without a network
+device**; control-plane `exec` and filesystem access still work through virtax.
+After verification the machine and its copy-on-write disk are stopped and
+removed. The evidence record carries the machine id, point id when used,
+base/copy disk ids, bundle hash/file count, exact verification command,
+stdout/stderr/exit code, and cleanup statement.
+
+Live evidence, all captured on 2026-12-26 inside a stock boxd machine running a
+single-node virtax 0.1.21 cluster:
+
+- [`eval_results/virtax-point-smoke.json`](eval_results/virtax-point-smoke.json)
+  — one live gate resumed from the captured runtime point in **1.13 seconds**;
+  control-plane readback confirmed the machine and per-candidate copy disk were
+  gone after cleanup.
+- [`eval_results/virtax-runtime.json`](eval_results/virtax-runtime.json) — the
+  checksum-verified musl Bun 1.4.5 runtime workflow. The artifact records the
+  reusable runtime disk `dsk_25a48a55acbf5c741255` and ready captured point
+  `pnt_0fe281e0ef71a528f541`; the point-capture/self-test pass completed in
+  2.87 seconds on the rerun where the runtime disk already existed.
+- [`eval_results/virtax-point-inferathon-demo.json`](eval_results/virtax-point-inferathon-demo.json)
+  — the full pinned Hono workload. Against Hono commit `717dc17` (96,329 source
+  lines), the clean change landed, the semantic arity break was rejected after
+  its executed Bun verification exited green, the unsafe force-merge instruction
+  was blocked before execution, and three concurrent same-footprint tasks queued
+  and landed serially. Five candidate trees of 525–528 files / ~536 KB compressed
+  ran in five separate no-network virtax machines resumed from the same captured
+  point. Mean gate wall time was about **1.60 seconds** per candidate; final Bun
+  totals in the serial concurrency chain were 18/19/20 passing tests with 0
+  failures.
+- [`eval_results/virtax-point-containment-lab.json`](eval_results/virtax-point-containment-lab.json)
+  — hostile probes in fresh point-resumed machines: fork bomb and infinite loop
+  hit their execution timeouts without escaping the machine lifecycle, and the
+  egress probe printed `EGRESS_BLOCKED EAI_AGAIN` because the machine had no
+  network device.
+
+The pre-point copy-disk evidence remains useful as a fallback/comparison:
+[`eval_results/virtax-smoke.json`](eval_results/virtax-smoke.json),
+[`eval_results/virtax-inferathon-demo.json`](eval_results/virtax-inferathon-demo.json)
+(mean gate wall time about 3.47 seconds), and
+[`eval_results/virtax-containment-lab.json`](eval_results/virtax-containment-lab.json).
+
+virtax-specific pieces:
+
+- `server/sandbox.ts` — `TRIBUTARY_SANDBOX=virtax` provider, compressed
+  workspace upload, point-resume/copy-on-write lifecycle, no-network KVM
+  execution, machine/disk/point lifecycle evidence, and virtax containment
+  probes.
+- `scripts/test-virtax-sandbox.ts` — offline regression harness using virtax's
+  fake control plane; verifies bundle safety, filesystem writes, exec ordering,
+  no-network machine shape, disk reuse, copy-on-write isolation, point resume, and cleanup.
+- `scripts/smoke-virtax.ts` — live one-gate smoke test with control-plane
+  readback after cleanup.
+- `scripts/provision-virtax-runtime.ts` — pinned Bun runtime-disk provisioning
+  plus captured-point workflow for the Hono verification workload.
+
+Run it on a virtax control node (the direct/private control endpoint is a host
+or address such as `10.x.x.x`, not an `https://` public API name):
+
+```sh
+# .env or exports:
+# VIRTAX_API=<control-node-address>
+# VIRTAX_API_KEY=<api-key>
+
+npm run test:virtax          # offline fake-control regressions
+npm run smoke:virtax         # one live virtax machine gate
+npm run provision:virtax     # after placing checksum-verified musl Bun at VIRTAX_BUN_BINARY
+
+npm run prepare:hono-target -- /tmp/hono-target
+VERIFY=$(node -e "console.log(JSON.parse(require('fs').readFileSync('eval_results/virtax-runtime.json','utf8')).verifyCommandEnv)")
+RUNTIME_POINT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('eval_results/virtax-runtime.json','utf8')).runtimePointId)")
+TRIBUTARY_DB=/tmp/tributary-virtax.db \
+TRIBUTARY_TARGET_REPO=/tmp/hono-target \
+TRIBUTARY_SANDBOX=virtax \
+VIRTAX_GATE_POINT_ID="$RUNTIME_POINT" \
+TRIBUTARY_VERIFY_COMMAND="$VERIFY" \
+TRIBUTARY_DEMO_PER_IP_HOURLY=20 \
+TRIBUTARY_DEMO_GLOBAL_DAILY=100 \
+PORT=8791 npm run dev:node
+
+# in another shell
+TRIBUTARY_URL=http://127.0.0.1:8791 \
+INFERATHON_EVIDENCE=eval_results/virtax-point-inferathon-demo.json \
+npm run demo:inferathon
+```
+
+For the slower non-point fallback, omit `VIRTAX_GATE_POINT_ID` and set
+`VIRTAX_BOOT_DISK_ID` to `runtimeDiskId` from the runtime evidence instead. The
+two rate-limit variables are private-run overrides for the six-task evidence
+script; the public-demo defaults remain strict. The Archil integration below is
+kept as pre-existing comparison evidence and as an alternative provider, not as
+virtax evidence.
+
 ## Archil Holiday Hackathon integration
 
 **Demo film:** [Tributary on Archil: Firecracker-verified agent merges](https://youtu.be/cmdo-qA6Ucc) — 72 seconds, narrated and captioned.
@@ -437,23 +554,31 @@ API_BASE=http://127.0.0.1:8787 npm run simulate
 
 Environment variables:
 
-| Var                         | Default                                    | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PORT` / `HOST`             | `8787` / `0.0.0.0`                         | Listen address                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `TRIBUTARY_DB`              | `.tributary-state.db`                      | node:sqlite path backing the claim registry (`:memory:` for ephemeral)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `VULTR_INFERENCE_API_KEY`   | unset                                      | Enables the rapids' LLM resolver via Vultr Serverless Inference; without it resolutions fall back to deterministic yield-to-trunk                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `VULTR_INFERENCE_MODEL`     | `vultr/glm-5.3-flash`                      | Model id from `GET /v1/models`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `TRIBUTARY_SANDBOX`         | auto (`docker` if available, else `local`) | `docker` = throwaway container per gate; `local` = isolated child process with empty env (dev fallback); `off` = in-process fixture gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `TRIBUTARY_TARGET_REPO`     | unset                                      | Local real repository snapshotted as the trunk target                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `TRIBUTARY_VERIFY_COMMAND`  | unset                                      | JSON `{command,args}` for the target repo's own verification command inside the sandbox                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `SIE_API_KEY`               | unset                                      | Enables live SIE retrieval, reranking and GLiNER task triage; absent = deterministic/lexical fallback                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `SIE_EMBEDDING_MODEL`       | `Qwen/Qwen3-Embedding-4B`                  | Dense retrieval model                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `SIE_RERANK_MODEL`          | `Qwen/Qwen3-Reranker-4B`                   | Cross-encoder reranker                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `SIE_TRIAGE_MODEL`          | `fastino/GLiNER2.5-Decide`                 | Task-risk classifier                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `SIE_GUARD_MODEL`           | `Qwen/Qwen3Guard-Gen-4B`                   | Incoming-request safety classifier                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `SIE_ACTION_TRIAGE_MODEL`   | `fastino/GLiNER2.5-Decide`                 | Proposed-patch risk classifier                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `OPENAI_API_KEY`            | unset                                      | OpenAI-compatible planner/resolver fallback when no Vultr key is set                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `TRIBUTARY_INFERENCE_CHAIN` | `openrouter,vultr,openai`                  | Planner/resolver fallback order — free capacity first, paid capacity last. Each slug needs `<SLUG>_INFERENCE_API_KEY` (plus `_URL`/`_MODEL`; free tiers are model-specific, so the model is the whole point). Slugs are arbitrary — the live demo runs `or-glm,or-ember,or-nemo`: three OpenRouter free models behind one key, each its own chain entry so congestion on one never blocks the others. Unconfigured slugs are skipped. A failed or empty completion cools the provider for two minutes and the call falls through; `/config` reports each entry's live state and task evidence records which provider actually served |
+| Var                                                            | Default                                    | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PORT` / `HOST`                                                | `8787` / `0.0.0.0`                         | Listen address                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `TRIBUTARY_DB`                                                 | `.tributary-state.db`                      | node:sqlite path backing the claim registry (`:memory:` for ephemeral)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `VULTR_INFERENCE_API_KEY`                                      | unset                                      | Enables the rapids' LLM resolver via Vultr Serverless Inference; without it resolutions fall back to deterministic yield-to-trunk. The `agent-inference` subscription backing existing keys was deleted 2026-12-24 (Vultr credits exhausted) — provision a new subscription and rotate the key to re-enable; an unset key behaves exactly as before                                                                                                                                                                                                                                                                                  |
+| `VULTR_INFERENCE_MODEL`                                        | `vultr/glm-5.3-flash`                      | Model id from `GET /v1/models`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `TRIBUTARY_SANDBOX`                                            | auto (`docker` if available, else `local`) | `virtax` = fresh no-network KVM microVM per gate (explicit opt-in); `archil` = fresh Archil Firecracker execution (explicit opt-in); `docker` = throwaway container per gate; `local` = isolated child process with empty env (dev fallback); `off` = in-process fixture gate                                                                                                                                                                                                                                                                                                                                                        |
+| `VIRTAX_API`                                                   | unset                                      | virtax control endpoint address required when `TRIBUTARY_SANDBOX=virtax`; use the direct/private control-node address form, not a public `https://` hostname                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `VIRTAX_API_KEY`                                               | unset                                      | API key for the virtax control endpoint                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `VIRTAX_GATE_IMAGE`                                            | `docker.io/library/node:22-alpine`         | OCI image used to create the base virtax gate disk                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `VIRTAX_BOOT_DISK_ID`                                          | unset                                      | Existing base/runtime disk to copy for each virtax gate; set this to `runtimeDiskId` after `npm run provision:virtax` for Bun/Hono verification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `VIRTAX_GATE_POINT_ID`                                         | unset                                      | Captured virtax point to resume for each gate; preferred after `npm run provision:virtax`. Per-candidate writes still use a fresh copy-on-write boot disk; unset falls back to copying `VIRTAX_BOOT_DISK_ID` or the base image disk                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `VIRTAX_GATE_CPUS` / `VIRTAX_GATE_MEMORY_MIB`                  | `1` / `1024`                               | Per-candidate virtax machine resources                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `SANDBOX_IMAGE`                                                | `node:22-alpine`                           | Image each Docker gate container is created from                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `TRIBUTARY_TARGET_REPO`                                        | unset                                      | Local real repository snapshotted as the trunk target                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `TRIBUTARY_VERIFY_COMMAND`                                     | unset                                      | JSON `{command,args}` for the target repo's own verification command inside the sandbox                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `TRIBUTARY_DEMO_PER_IP_HOURLY` / `TRIBUTARY_DEMO_GLOBAL_DAILY` | `5` / `80`                                 | Node-entry-only overrides for the public-demo dispatch caps; intended for private evidence runs, not the hosted zero-cost demo                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `SIE_API_KEY`                                                  | unset                                      | Enables live SIE retrieval, reranking and GLiNER task triage; absent = deterministic/lexical fallback                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `SIE_EMBEDDING_MODEL`                                          | `Qwen/Qwen3-Embedding-4B`                  | Dense retrieval model                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `SIE_RERANK_MODEL`                                             | `Qwen/Qwen3-Reranker-4B`                   | Cross-encoder reranker                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `SIE_TRIAGE_MODEL`                                             | `fastino/GLiNER2.5-Decide`                 | Task-risk classifier                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `SIE_GUARD_MODEL`                                              | `Qwen/Qwen3Guard-Gen-4B`                   | Incoming-request safety classifier                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `SIE_ACTION_TRIAGE_MODEL`                                      | `fastino/GLiNER2.5-Decide`                 | Proposed-patch risk classifier                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `OPENAI_API_KEY`                                               | unset                                      | OpenAI-compatible planner/resolver fallback when no Vultr key is set                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `TRIBUTARY_INFERENCE_CHAIN`                                    | `openrouter,vultr,openai`                  | Planner/resolver fallback order — free capacity first, paid capacity last. Each slug needs `<SLUG>_INFERENCE_API_KEY` (plus `_URL`/`_MODEL`; free tiers are model-specific, so the model is the whole point). Slugs are arbitrary — the live demo runs `or-glm,or-ember,or-nemo`: three OpenRouter free models behind one key, each its own chain entry so congestion on one never blocks the others. Unconfigured slugs are skipped. A failed or empty completion cools the provider for two minutes and the call falls through; `/config` reports each entry's live state and task evidence records which provider actually served |
 
 The chain is the zero-spend posture for a public demo: inference is a cost
 the control plane should never structurally carry (production agents bring
@@ -473,7 +598,6 @@ embarrassing. Dispatch is additionally rate-limited (per-visitor hourly,
 global daily, both in `/config` under `limits`) because even free quotas
 die under scripted abuse. Provider findings that shaped this — including
 a negative one — are dated in `DECISIONS.md`.
-| `SANDBOX_IMAGE` | `node:22-alpine` | Image each gate container is created from |
 
 **Containment.** With `TRIBUTARY_SANDBOX=docker`, every merge's gate runs
 inside a fresh container: `--network none`, read-only mount, `--cap-drop
@@ -529,7 +653,9 @@ sources.
 22 + systemd unit on :8787); `deploy/docker-compose.yml` runs the control
 plane as a container with the host's Docker socket mounted so the gate can
 spawn sibling sandboxes. Then set `VULTR_INFERENCE_API_KEY` in
-`/etc/tributary.env` for the resolver's LLM calls.
+`/etc/tributary.env` for the resolver's LLM calls. (2026-12-24: the previous
+`agent-inference` subscription was deleted when the Vultr free credits ran
+out, so any key issued from it is dead until a new subscription exists.)
 
 The claim registry is SQLite-backed. If `wrangler dev` refuses its storage on a
 first run after pulling a storage change, clear local state and retry:

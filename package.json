@@ -17,7 +17,7 @@
 		"test:typescript": "tsx scripts/test-typescript-gate.ts",
 		"test:node": "tsx scripts/test-node-env.ts",
 		"test:sandbox": "tsx scripts/test-sandbox.ts",
-		"test": "tsx scripts/test-merge.ts && tsx scripts/test-typescript-gate.ts && tsx scripts/test-node-env.ts && tsx scripts/test-sandbox.ts && tsx scripts/test-archil-sandbox.ts && tsx scripts/test-inferathon.ts",
+		"test": "tsx scripts/test-merge.ts && tsx scripts/test-typescript-gate.ts && tsx scripts/test-node-env.ts && tsx scripts/test-sandbox.ts && tsx scripts/test-archil-sandbox.ts && tsx scripts/test-virtax-sandbox.ts && tsx scripts/test-inferathon.ts",
 		"bench": "tsx eval/runner.ts",
 		"audit": "tsx scripts/audit.ts",
 		"pr-gate": "tsx scripts/pr-gate.ts",
@@ -36,7 +36,10 @@
 		"measure:inferathon-external-intake": "tsx scripts/inferathon-external-intake-measure.ts",
 		"test:archil": "tsx scripts/test-archil-sandbox.ts",
 		"smoke:archil": "tsx scripts/smoke-archil.ts",
-		"provision:archil": "tsx scripts/provision-archil-runtime.ts"
+		"provision:archil": "tsx scripts/provision-archil-runtime.ts",
+		"test:virtax": "tsx scripts/test-virtax-sandbox.ts",
+		"smoke:virtax": "tsx scripts/smoke-virtax.ts",
+		"provision:virtax": "tsx scripts/provision-virtax-runtime.ts"
 	},
 	"keywords": [],
 	"author": "",
@@ -70,6 +73,7 @@
 		"acorn": "^8.19.0",
 		"disk": "1.19.2",
 		"isomorphic-git": "^1.42.6",
-		"memfs": "^4.80.0"
+		"memfs": "^4.80.0",
+		"virtax": "^0.1.21"
 	}
 }

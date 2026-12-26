@@ -9,6 +9,13 @@
 > disk first. Full checklist in `DECISIONS.md` ("Archil access window",
 > Dec 15 2026 entry); summary in the README Archil section.
 
+> **virtax hackathon status — 2026-12-26:** the `TRIBUTARY_SANDBOX=virtax`
+> implementation, runtime-disk/captured-point workflow, offline harness, live
+> Hono evidence and containment evidence are green. Read
+> `docs/VIRTAX_HACKATHON.md` before any submission work; the remaining required
+> artifacts are the ≤3-minute video and final hand-in. Sections below are older
+> operational history unless they explicitly mention virtax.
+
 Last updated: Nov 8, 2026 (Vultr Agent Rush Challenge 1 submitted on lablab
 under team "Tributary" — demo film + slide deck delivered; project on pause
 until judging). Note: sections below predate the Archil integration
@@ -132,10 +139,13 @@ unchanged — they are plumbing, not prose. See DECISIONS.md.
   (`server/sandbox.ts`) ran real `node:22-alpine` gate containers on the Vultr
   VM, and `https://tributary.persidian.com` exposes the same deployment
   through Coolify Traefik (`/config` reports `sandbox: "docker"`).
-- **Vultr Inference is configured on the deployment.** `nuncio-vultr` runs
-  with `VULTR_INFERENCE_API_KEY` set (`/config` reports
-  `vultr/glm-5.3-flash`); without the key, planning/resolution fall back to
-  supplied edits and deterministic yield-to-trunk behavior.
+- **Vultr Inference was configured on the deployment — now deleted.**
+  `nuncio-vultr` ran with `VULTR_INFERENCE_API_KEY` set (`/config` reported
+  `vultr/glm-5.3-flash`). The backing `agent-inference` subscription was
+  deleted 2026-12-24 (Vultr free credits exhausted), so that key is dead:
+  unset/rotate it per `README.md` (until a new subscription is provisioned,
+  planning/resolution fall back to supplied edits and deterministic
+  yield-to-trunk behavior, as with no key set).
 - **Node mode is single-process.** The DO namespaces are singleton instances
   and the queue drain is in-process — correct for one VM control plane, not a
   distributed deployment.

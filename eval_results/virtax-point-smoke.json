@@ -1,0 +1,48 @@
+{
+  "schema": "tributary.virtax-smoke/v1",
+  "at": "2026-12-26T07:14:38.720Z",
+  "wallTimeMs": 1132,
+  "gate": {
+    "provider": "virtax",
+    "spec": {
+      "isolation": "kvm microvm",
+      "workspace": "copy-on-write boot disk resumed from captured point",
+      "network": "none — no net device",
+      "lifecycle": "fresh machine per gate; stopped and removed after run",
+      "evidence": "input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
+      "image": "docker.io/library/node:22-alpine",
+      "cpus": "1",
+      "memoryMiB": "1024",
+      "machineId": "mch_d6a4b3b211d8f5d02540",
+      "baseDiskId": "dsk_01e124526ba2feba2514",
+      "bootDiskId": "dsk_4173bf2ce130c1004f38",
+      "pointId": "pnt_0fe281e0ef71a528f541",
+      "bundleSha256": "ad70a12560ec6f37189124b481bc917d97c1e1a4cf0a43e5f8329a67d54a2b42",
+      "bundleBytes": "2447",
+      "fileCount": "3",
+      "cleanup": "machine stopped and removed with its copy-on-write boot disk"
+    },
+    "output": "sandbox gate: checked 3 file(s), ran node verify.cjs",
+    "stdout": "sandbox gate: checked 3 file(s), ran node verify.cjs",
+    "stderr": "",
+    "exitCode": 0,
+    "durationMs": 1111,
+    "verification": {
+      "command": "node verify.cjs",
+      "exitCode": 0,
+      "durationMs": 125,
+      "timedOut": false,
+      "skipped": false,
+      "stdout": "virtax verification ok\n",
+      "stderr": ""
+    }
+  },
+  "readback": {
+    "machineId": "mch_d6a4b3b211d8f5d02540",
+    "baseDiskId": "dsk_01e124526ba2feba2514",
+    "bootDiskId": "dsk_4173bf2ce130c1004f38",
+    "machineGone": true,
+    "bootDiskGone": true,
+    "baseDiskReady": true
+  }
+}
