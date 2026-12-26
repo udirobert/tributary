@@ -497,6 +497,21 @@ The off-screen `referral` input is a honeypot (`tabindex="-1"`, positioned at
 the virtax page did not produce a frame to Chromium's capture API; the DOM/text
 confirmation above was captured directly from the success page.
 
+### Updated hand-in receipt — version 2
+
+After the verifier-integrity hardening, repeated live stability pass, and judge
+evidence documentation were pushed in commit `5824a05`, the entry was handed in
+again at approximately **2026-12-26 15:07 UTC**. The success page reported:
+
+> **VERSION 2 RECEIVED — Tributary's entry is in.**
+
+The updated description keeps the same public code/video links and adds the
+post-hardening verifier-control boundary: candidate-supplied verification
+configuration is stripped, the operator command is control-plane-owned, and the
+live evidence includes the 10/10 repeated point-resumed pass plus the probe
+where the candidate override never ran. The original receipt remains above as
+history; the hackathon form states that the last hand-in counts.
+
 ## Acceptance gates
 
 | Gate            | Pass condition                                                                           | Status 2026-12-26                                                                                               | Failure action                                       |
@@ -509,7 +524,7 @@ confirmation above was captured directly from the success page.
 | Containment     | at least one hostile probe demonstrates the machine/network boundary                     | **Passed** — `eval_results/virtax-point-containment-lab.json`                                                   | Narrow containment claims                            |
 | Verifier trust  | candidate-controlled verification config cannot choose the judging command               | **Passed** offline plus live — `virtax-stability.json`; `npm run test:sandbox`, `test:challenge`, `test:virtax` | Treat green verification as insufficient evidence    |
 | Disclosure      | README precisely separates prior and in-window work                                      | **Passed** in README                                                                                            | Submission is not ready                              |
-| Hand-in         | official form accepts the entry and returns a receipt                                    | **Passed** — “RECEIVED — Tributary's entry is in.”                                                              | Fix/re-hand-in before the deadline                   |
+| Hand-in         | official form accepts the entry and returns a receipt                                    | **Passed** — initial receipt plus “VERSION 2 RECEIVED — Tributary's entry is in.”                               | Fix/re-hand-in before the deadline                   |
 
 Timebox recommendation: resolve the host and live smoke gates by **26 December**.
 If a trivial machine cannot execute by then, the remaining week is better spent
