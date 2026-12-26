@@ -458,10 +458,13 @@ Other required artifacts:
 
 ### Official hand-in receipt
 
-Submitted through the official form at approximately **2026-12-26 07:56 UTC**.
+Submitted through the official form at approximately **2026-12-26 07:55 UTC**.
 The success page reported:
 
 > **RECEIVED — Tributary's entry is in.**
+
+A confirmation email from the virtax team arrived at **07:55 UTC** with subject
+“We got your hackathon entry” and repeated the submitted code/video links.
 
 Submitted public links:
 
