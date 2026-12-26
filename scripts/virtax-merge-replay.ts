@@ -94,6 +94,7 @@ async function main() {
 		assert.ok(worker.health === "alive" && worker.cpus && worker.memoryTotal);
 		const report: ReplayReport = {
 			schema,
+			maxInFlight: 2,
 			generatedAt: new Date().toISOString(),
 			revision,
 			hono,

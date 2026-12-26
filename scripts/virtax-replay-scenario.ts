@@ -124,15 +124,20 @@ export async function replayScenario(
 	const trees = { base, a, b, combined };
 	for (const round of ["forward", "reverse"] as const) {
 		const order = round === "forward" ? roles : [...roles].reverse();
-		const settled = await Promise.allSettled(
-			order.map((role) => run(round, role, trees[role])),
-		);
-		// Drain all four even on failure; preserve launch order, not finish order.
-		for (const item of settled)
-			if (item.status === "fulfilled") report.attempts.push(item.value.row);
-		for (const item of settled) {
-			if (item.status === "rejected") throw item.reason;
-			checkAttempt(item.value.row, report.runtime);
+		// Four simultaneous guests caused unrelated Hono streaming timeouts.
+		// Bound contention without skipping tests, retrying or raising timeouts.
+		for (let i = 0; i < order.length; i += report.maxInFlight) {
+			const batch = order.slice(i, i + report.maxInFlight);
+			const settled = await Promise.allSettled(
+				batch.map((role) => run(round, role, trees[role])),
+			);
+			// Drain the batch before checking it so every guest gets cleaned up.
+			for (const item of settled)
+				if (item.status === "fulfilled") report.attempts.push(item.value.row);
+			for (const item of settled) {
+				if (item.status === "rejected") throw item.reason;
+				checkAttempt(item.value.row, report.runtime);
+			}
 		}
 		assert.deepEqual(await tip(), report.tips.afterA);
 	}

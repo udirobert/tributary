@@ -29,6 +29,7 @@ function exercise(fault = "") {
 	};
 	const report: ReplayReport = {
 		schema,
+		maxInFlight: 2,
 		runtime,
 		generatedAt: new Date().toISOString(),
 		revision: "d".repeat(40),
@@ -109,7 +110,7 @@ function exercise(fault = "") {
 			bootDiskGone: true,
 		}));
 		checkReplay(report);
-		assert.equal(peak, 4);
+		assert.equal(peak, 2);
 	};
 	return { run, report };
 }
@@ -169,6 +170,9 @@ async function main() {
 		},
 		"unrelated failure": (r) => {
 			r.attempts[1].namedFailure = false;
+		},
+		"test timeout despite normal process exit": (r) => {
+			r.attempts[1].testTimedOut = true;
 		},
 		"missing observation": (r) => {
 			r.attempts[1].response = undefined;

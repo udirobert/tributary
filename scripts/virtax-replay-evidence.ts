@@ -44,6 +44,9 @@ export function observation(stdout: string, stderr: string) {
 	const failures = lines.filter((line) => line.startsWith("(fail) "));
 	return {
 		response,
+		testTimedOut: lines.some((line) =>
+			/this test timed out after \d+ms/i.test(line),
+		),
 		passed: total("pass"),
 		failed: total("fail"),
 		namedFailure:
@@ -106,6 +109,7 @@ export type Attempt = ReturnType<typeof attempt>;
 export type Tip = { head: string; treeHash: string };
 export interface ReplayReport {
 	schema: typeof schema;
+	maxInFlight: 2;
 	generatedAt: string;
 	revision: string;
 	hono: string;
@@ -158,6 +162,7 @@ export function checkAttempt(row: Attempt, runtime: ReplayReport["runtime"]) {
 	assert.equal(row.command, command);
 	assert.equal(row.skipped, false);
 	assert.equal(row.timedOut, false);
+	assert.equal(row.testTimedOut, false);
 	assert.equal(row.cleaned, true);
 	assert.equal(row.machineGone, true);
 	assert.equal(row.bootDiskGone, true);
@@ -186,6 +191,7 @@ export function checkAttempt(row: Attempt, runtime: ReplayReport["runtime"]) {
 // Consistency check, not an attestation of the origin of a JSON document.
 export function checkReplay(report: ReplayReport) {
 	assert.equal(report.schema, schema);
+	assert.equal(report.maxInFlight, 2);
 	assert.match(report.revision, /^[a-f0-9]{40}$/);
 	assert.ok(Number.isFinite(Date.parse(report.generatedAt)));
 	assert.equal(report.hono, HONO_TARGET_COMMIT);
