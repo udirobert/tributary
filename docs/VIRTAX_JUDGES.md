@@ -9,10 +9,11 @@ that never moves trunk.
 
 ![Two green branches, one red merge](assets/virtax-merge-replay.svg)
 
-**Initial integration film:** [Tributary on virtax — verified agent merges in no-network KVM machines](https://youtu.be/90XDNwfaKiM)
-(73 seconds, narrated and captioned). The film predates the split-host
-counterfactual replay; the replay artifacts and visual above are the current
-centerpiece evidence.
+**Replay film:** [Tributary on virtax — counterfactual merge replay](https://youtu.be/CFX4RF9-F5I)
+(73 seconds, narrated and captioned). It walks through the split-host
+counterfactual replay, trunk ledger, bounded fanout and cleanup evidence.
+[The initial integration film](https://youtu.be/90XDNwfaKiM) remains useful
+for the broader sandbox workflow.
 
 ---
 

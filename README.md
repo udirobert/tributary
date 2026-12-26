@@ -74,7 +74,8 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 ## virtax Holiday Hackathon integration
 
-**Demo film:** [Tributary on virtax — verified agent merges in no-network KVM machines](https://youtu.be/90XDNwfaKiM) — 73 seconds, narrated and captioned.
+**Replay film:** [Tributary on virtax — counterfactual merge replay](https://youtu.be/CFX4RF9-F5I) — 73 seconds, narrated and captioned.
+**Initial integration film:** [Tributary on virtax — verified agent merges in no-network KVM machines](https://youtu.be/90XDNwfaKiM) — 73 seconds, narrated and captioned.
 **Judge guide:** [`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md) ·
 **evidence digest:** [`eval_results/VIRTAX_EVIDENCE_DIGEST.md`](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
 
