@@ -61,10 +61,11 @@ export interface GateEvidence {
 	durationMs: number;
 	timedOut?: boolean;
 	/**
-	 * The repo's own verification command run inside the sandbox —
-	 * `verify.cjs`/`verify.js` or `npm test`. This is the executed-work proof:
-	 * stdout/stderr/exit code from the merged tree itself, separate from the
-	 * gate harness's own syntax/package checks.
+	 * The verification command run inside the sandbox — normally the operator's
+	 * configured command or a trusted challenge, with the repo's
+	 * `verify.cjs`/`verify.js`/`npm test` as fallback. This is the
+	 * executed-work proof: stdout/stderr/exit code from the merged tree itself,
+	 * separate from the gate harness's own syntax/package checks.
 	 */
 	verification?: {
 		command: string;
@@ -91,14 +92,32 @@ export interface RemoteRepo {
 }
 
 /**
+ * A verification command supplied by the control plane, never by the candidate
+ * tree. The operator uses this for the repository verification command;
+ * challenge replay uses it for a generated invariant check.
+ */
+export interface TrustedVerificationCommand {
+	command: string;
+	args?: string[];
+	timeoutMs?: number;
+}
+
+export interface SandboxGateOptions {
+	trustedVerification?: TrustedVerificationCommand;
+}
+
+/**
  * Sandboxed gate runner: receives the merged tree's files (path -> content)
  * and returns a verdict plus evidence. The Node/Vultr runtime runs this in
  * a throwaway container (server/sandbox.ts) so agent-influenced code never
  * executes in the control-plane process. When absent, the in-process
  * `runTestGate` stands in — the Workers deployment has no container runtime.
+ * Trusted verification is passed out-of-band precisely so a candidate file
+ * cannot replace it.
  */
 export type SandboxGate = (
 	files: Record<string, string>,
+	options?: SandboxGateOptions,
 ) => Promise<SandboxGateResult>;
 
 /**

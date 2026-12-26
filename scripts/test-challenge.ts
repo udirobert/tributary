@@ -68,6 +68,37 @@ async function main() {
 	);
 
 	console.log(
+		"\nCase: trusted challenge wins over the ambient operator verify command",
+	);
+	const previousVerify = process.env.TRIBUTARY_VERIFY_COMMAND;
+	process.env.TRIBUTARY_VERIFY_COMMAND = JSON.stringify({
+		command: "node",
+		args: ["operator-verify.cjs"],
+	});
+	let challengedWhileOperatorConfigured;
+	try {
+		challengedWhileOperatorConfigured = await replayChallenge({
+			trunk: { "lib.cjs": LIB },
+			merged: { "lib.cjs": BROKEN },
+			challenge: CHALLENGE,
+		});
+	} finally {
+		if (previousVerify === undefined)
+			delete process.env.TRIBUTARY_VERIFY_COMMAND;
+		else process.env.TRIBUTARY_VERIFY_COMMAND = previousVerify;
+	}
+	check(
+		"status is reproduced",
+		challengedWhileOperatorConfigured?.status === "reproduced",
+		JSON.stringify(challengedWhileOperatorConfigured),
+	);
+	check(
+		"recorded command is the trusted challenge",
+		challengedWhileOperatorConfigured?.command === "node challenge.cjs",
+		JSON.stringify(challengedWhileOperatorConfigured),
+	);
+
+	console.log(
 		"\nCase: challenge fails on trunk too — invalid, measures nothing",
 	);
 	const invalid = await replayChallenge({

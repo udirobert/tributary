@@ -61,6 +61,10 @@ function bundleChecks() {
 	const bundle = unpackedBundle({
 		"package.json": JSON.stringify({ name: "fixture" }),
 		"src/index.js": "exports.x = 1;\n",
+		".tributary-verify.json": JSON.stringify({
+			command: "node",
+			args: ["attacker-verify.cjs"],
+		}),
 	});
 	check(
 		"schema is versioned",
@@ -75,6 +79,23 @@ function bundleChecks() {
 		"verification overlay is injected",
 		JSON.parse(bundle.files[".tributary-verify.json"]).command ===
 			"node verify.cjs",
+	);
+	if (previousVerify === undefined) delete process.env.TRIBUTARY_VERIFY_COMMAND;
+	else process.env.TRIBUTARY_VERIFY_COMMAND = previousVerify;
+
+	delete process.env.TRIBUTARY_VERIFY_COMMAND;
+	const fallbackBundle = unpackedBundle({
+		"package.json": JSON.stringify({ name: "fixture" }),
+		"verify.cjs": "console.log('repository verification');\n",
+		".tributary-verify.json": JSON.stringify({
+			command: "node",
+			args: ["attacker-verify.cjs"],
+		}),
+	});
+	check(
+		"candidate verify config is stripped without an operator command",
+		fallbackBundle.files[".tributary-verify.json"] === undefined,
+		JSON.stringify(fallbackBundle.files),
 	);
 	if (previousVerify === undefined) delete process.env.TRIBUTARY_VERIFY_COMMAND;
 	else process.env.TRIBUTARY_VERIFY_COMMAND = previousVerify;

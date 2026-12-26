@@ -3,8 +3,9 @@
  *
  * Exercises server/sandbox.ts in `local` provider mode (no Docker required):
  * the merged tree is materialized to a temp dir, the gate compiles the JS,
- * validates package.json, then executes the repo's verification command and
- * returns structured stdout/stderr/exit-code evidence.
+ * validates package.json, then executes the control-plane-owned verification
+ * command or repository fallback and returns structured stdout/stderr/exit-code
+ * evidence.
  */
 import { makeSandboxGate } from "../server/sandbox";
 
@@ -97,6 +98,76 @@ async function main() {
 		syntax.evidence.verification === undefined,
 		JSON.stringify(syntax.evidence.verification),
 	);
+
+	console.log(
+		"\nCase: candidate cannot replace the operator verification command",
+	);
+	const previousVerify = process.env.TRIBUTARY_VERIFY_COMMAND;
+	process.env.TRIBUTARY_VERIFY_COMMAND = JSON.stringify({
+		command: "node",
+		args: ["operator-verify.cjs"],
+	});
+	try {
+		const controlled = await gate({
+			"package.json": PKG,
+			"src/index.js": "exports.x = 1;\n",
+			"operator-verify.cjs": "console.log('operator verification ran');\n",
+			"attacker-verify.cjs": "console.log('attacker verification ran');\n",
+			".tributary-verify.json": JSON.stringify({
+				command: "node",
+				args: ["attacker-verify.cjs"],
+			}),
+		});
+		check("gate passes", controlled.ok, JSON.stringify(controlled));
+		check(
+			"operator verification command ran",
+			controlled.evidence.verification?.command === "node operator-verify.cjs",
+			JSON.stringify(controlled.evidence.verification),
+		);
+		check(
+			"attacker verification did not run",
+			!(controlled.evidence.verification?.stdout ?? "").includes(
+				"attacker verification ran",
+			),
+			JSON.stringify(controlled.evidence.verification),
+		);
+		check(
+			"stripped candidate config is evidence",
+			controlled.evidence.spec?.candidateVerificationConfig ===
+				"stripped-untrusted",
+			JSON.stringify(controlled.evidence.spec),
+		);
+	} finally {
+		if (previousVerify === undefined)
+			delete process.env.TRIBUTARY_VERIFY_COMMAND;
+		else process.env.TRIBUTARY_VERIFY_COMMAND = previousVerify;
+	}
+
+	console.log("\nCase: malformed operator verification config fails closed");
+	process.env.TRIBUTARY_VERIFY_COMMAND = JSON.stringify({
+		args: ["missing-command.cjs"],
+	});
+	try {
+		const malformed = await gate({
+			"package.json": PKG,
+			"src/index.js": "exports.x = 1;\n",
+		});
+		check("gate rejects", !malformed.ok, JSON.stringify(malformed));
+		check(
+			"missing command is reported",
+			(malformed.evidence.output ?? "").includes("missing a non-empty command"),
+			malformed.evidence.output,
+		);
+		check(
+			"verification does not silently pass",
+			malformed.evidence.verification === undefined,
+			JSON.stringify(malformed.evidence.verification),
+		);
+	} finally {
+		if (previousVerify === undefined)
+			delete process.env.TRIBUTARY_VERIFY_COMMAND;
+		else process.env.TRIBUTARY_VERIFY_COMMAND = previousVerify;
+	}
 
 	console.log(
 		failures === 0 ? "\nAll cases passed." : `\n${failures} case(s) failed.`,

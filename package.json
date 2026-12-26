@@ -17,7 +17,8 @@
 		"test:typescript": "tsx scripts/test-typescript-gate.ts",
 		"test:node": "tsx scripts/test-node-env.ts",
 		"test:sandbox": "tsx scripts/test-sandbox.ts",
-		"test": "tsx scripts/test-merge.ts && tsx scripts/test-typescript-gate.ts && tsx scripts/test-node-env.ts && tsx scripts/test-sandbox.ts && tsx scripts/test-archil-sandbox.ts && tsx scripts/test-virtax-sandbox.ts && tsx scripts/test-inferathon.ts",
+		"test:challenge": "tsx scripts/test-challenge.ts",
+		"test": "tsx scripts/test-merge.ts && tsx scripts/test-typescript-gate.ts && tsx scripts/test-node-env.ts && tsx scripts/test-sandbox.ts && tsx scripts/test-challenge.ts && tsx scripts/test-archil-sandbox.ts && tsx scripts/test-virtax-sandbox.ts && tsx scripts/test-inferathon.ts",
 		"bench": "tsx eval/runner.ts",
 		"audit": "tsx scripts/audit.ts",
 		"pr-gate": "tsx scripts/pr-gate.ts",
@@ -39,7 +40,8 @@
 		"provision:archil": "tsx scripts/provision-archil-runtime.ts",
 		"test:virtax": "tsx scripts/test-virtax-sandbox.ts",
 		"smoke:virtax": "tsx scripts/smoke-virtax.ts",
-		"provision:virtax": "tsx scripts/provision-virtax-runtime.ts"
+		"provision:virtax": "tsx scripts/provision-virtax-runtime.ts",
+		"stability:virtax": "tsx scripts/virtax-stability.ts"
 	},
 	"keywords": [],
 	"author": "",

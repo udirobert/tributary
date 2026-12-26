@@ -116,6 +116,16 @@ executed.
   base-disk reuse, fresh copy disks per gate, point resume, and machine/disk cleanup calls.
 - The dashboard now labels virtax gates as KVM microVMs and renders machine,
   point, boot-copy and base-disk identifiers in the task evidence drawer.
+- After post-mortem review on 2026-12-26, verification configuration was
+  hardened as a control-plane boundary: candidate-supplied
+  `.tributary-verify.json` is stripped before materialization, the operator's
+  command is injected by the control plane, trusted challenge replay passes its
+  command out-of-band, malformed verification configuration fails closed, and
+  gate evidence records `verificationCommandSource` plus
+  `candidateVerificationConfig` for new runs.
+- The concise reviewer path is now `docs/VIRTAX_JUDGES.md` plus
+  `eval_results/VIRTAX_EVIDENCE_DIGEST.md`; this file remains the fuller
+  operational/decision log.
 
 ### Live artifacts
 
@@ -125,6 +135,7 @@ executed.
 | [`../eval_results/virtax-runtime.json`](../eval_results/virtax-runtime.json)                             | Runtime disk `dsk_25a48a55acbf5c741255` plus ready point `pnt_0fe281e0ef71a528f541`. The artifact records the 100,988,344-byte musl Bun 1.4.5 runtime, successful in-machine self-tests, provisioning machine id, frozen point disk, and exact Hono verification command. The final capture/self-test pass took 2.87 s on a rerun where the runtime disk already existed.                                                                                                |
 | [`../eval_results/virtax-point-inferathon-demo.json`](../eval_results/virtax-point-inferathon-demo.json) | Full pinned Hono run passed through the point path: clean change landed; semantic arity break rejected after executed verification exited green; unsafe force-merge instruction blocked before execution; three concurrent same-footprint tasks queued and landed serially. Five separate no-network machines verified candidate trees of 525–528 files / ~536 KB compressed. Mean gate wall time **1.60 s**; serial Bun totals were 18/19/20 passing tests, 0 failures. |
 | [`../eval_results/virtax-point-containment-lab.json`](../eval_results/virtax-point-containment-lab.json) | Fork-bomb and infinite-loop probes hit their execution timeouts without escaping lifecycle control; network egress probe printed `EGRESS_BLOCKED EAI_AGAIN` because the point-resumed machine had no network device.                                                                                                                                                                                                                                                     |
+| [`../eval_results/virtax-stability.json`](../eval_results/virtax-stability.json)                         | Post-hardening direct-gate repeat passed **10/10** in distinct point-resumed machines/copy disks: mean **1.505 s**, median **1.474 s**, min **1.437 s**, max **1.793 s**. Its live verifier-control probe stripped a candidate verification override, ran the operator Bun command, and never observed the attacker marker in stdout or stderr.                                                                                                                          |
 | [`../eval_results/virtax-smoke.json`](../eval_results/virtax-smoke.json)                                 | Initial pre-point live gate passed in 11.05 s including initial image/disk preparation. Retained as implementation-history/fallback evidence.                                                                                                                                                                                                                                                                                                                            |
 | [`../eval_results/virtax-inferathon-demo.json`](../eval_results/virtax-inferathon-demo.json)             | Full pre-point copy-disk Hono run passed with mean gate wall time about **3.47 s**. Retained as the fallback lifecycle comparison.                                                                                                                                                                                                                                                                                                                                       |
 | [`../eval_results/virtax-containment-lab.json`](../eval_results/virtax-containment-lab.json)             | Pre-point containment run passed with the same three probe outcomes.                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -134,6 +145,14 @@ showed **no machines** and `vx network list` showed **no networks**. The only
 remaining disks were intentional reusable/frozen disks: the original
 `node:22-alpine` image disk, the Bun runtime disk, and the frozen boot disk
 belonging to the captured point. Per-candidate copy disks were removed.
+
+The original point-backed end-to-end and containment artifacts predate the
+verifier-integrity hardening because they were captured for the initial
+hand-in; they remain frozen historical evidence. The post-receipt
+`virtax-stability.json` artifact is new rather than an edit of those artifacts,
+and it carries the expected `verificationCommandSource` /
+`candidateVerificationConfig` metadata. Its control probe demonstrates the
+hardened boundary in live virtax machines.
 
 ### Remaining honest gaps
 
@@ -480,16 +499,17 @@ confirmation above was captured directly from the success page.
 
 ## Acceptance gates
 
-| Gate            | Pass condition                                                                           | Status 2026-12-26                                                               | Failure action                                       |
-| --------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Host spike      | virtax preflight passes and one machine executes a trivial command                       | **Passed** on a stock boxd machine                                              | Stop or provision a different host; no provider work |
-| Offline seam    | archive format, extraction safety and evidence schema have regression tests              | **Passed** in `scripts/test-virtax-sandbox.ts` / `npm test`                     | Fix before any live run                              |
-| Live smoke      | one machine write/exec/read/remove cycle returns green evidence                          | **Passed** — `eval_results/virtax-point-smoke.json`                             | Do not scale the demo                                |
-| Template/point  | candidate machine starts from captured point or the limitation is measured and disclosed | **Passed** — `eval_results/virtax-runtime.json` and point-resumed gate evidence | Keep simpler lifecycle; do not overclaim             |
-| End-to-end Hono | the full multi-task evidence run is green on virtax                                      | **Passed** — `eval_results/virtax-point-inferathon-demo.json`                   | Reduce scope or do not submit                        |
-| Containment     | at least one hostile probe demonstrates the machine/network boundary                     | **Passed** — `eval_results/virtax-point-containment-lab.json`                   | Narrow containment claims                            |
-| Disclosure      | README precisely separates prior and in-window work                                      | **Passed** in README                                                            | Submission is not ready                              |
-| Hand-in         | official form accepts the entry and returns a receipt                                    | **Passed** — “RECEIVED — Tributary's entry is in.”                              | Fix/re-hand-in before the deadline                   |
+| Gate            | Pass condition                                                                           | Status 2026-12-26                                                                                               | Failure action                                       |
+| --------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Host spike      | virtax preflight passes and one machine executes a trivial command                       | **Passed** on a stock boxd machine                                                                              | Stop or provision a different host; no provider work |
+| Offline seam    | archive format, extraction safety and evidence schema have regression tests              | **Passed** in `scripts/test-virtax-sandbox.ts` / `npm test`                                                     | Fix before any live run                              |
+| Live smoke      | one machine write/exec/read/remove cycle returns green evidence                          | **Passed** — `eval_results/virtax-point-smoke.json`                                                             | Do not scale the demo                                |
+| Template/point  | candidate machine starts from captured point or the limitation is measured and disclosed | **Passed** — `eval_results/virtax-runtime.json` and point-resumed gate evidence                                 | Keep simpler lifecycle; do not overclaim             |
+| End-to-end Hono | the full multi-task evidence run is green on virtax                                      | **Passed** — `eval_results/virtax-point-inferathon-demo.json`                                                   | Reduce scope or do not submit                        |
+| Containment     | at least one hostile probe demonstrates the machine/network boundary                     | **Passed** — `eval_results/virtax-point-containment-lab.json`                                                   | Narrow containment claims                            |
+| Verifier trust  | candidate-controlled verification config cannot choose the judging command               | **Passed** offline plus live — `virtax-stability.json`; `npm run test:sandbox`, `test:challenge`, `test:virtax` | Treat green verification as insufficient evidence    |
+| Disclosure      | README precisely separates prior and in-window work                                      | **Passed** in README                                                                                            | Submission is not ready                              |
+| Hand-in         | official form accepts the entry and returns a receipt                                    | **Passed** — “RECEIVED — Tributary's entry is in.”                                                              | Fix/re-hand-in before the deadline                   |
 
 Timebox recommendation: resolve the host and live smoke gates by **26 December**.
 If a trivial machine cannot execute by then, the remaining week is better spent

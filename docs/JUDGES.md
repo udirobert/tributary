@@ -1,5 +1,9 @@
 # JUDGES.md — Tributary in five minutes
 
+**virtax Holiday Hackathon judges:** use [`VIRTAX_JUDGES.md`](VIRTAX_JUDGES.md)
+first. This document is the broader cross-competition reviewer guide; sections
+below still describe the earlier Vultr/Infer-a-Thon and ContextMax evidence.
+
 Everything a reviewer needs, in the order they need it. Each claim links to the
 artifact that proves it and the command that reproduces it.
 
@@ -34,8 +38,9 @@ problem last.
 npm run bench
 ```
 
-25 labelled cases, 23 scored under the local provider, **23/23 correct verdicts,
-0 false lands**. Full output: [`eval_results/BENCHMARK-RESULTS.md`](../eval_results/BENCHMARK-RESULTS.md).
+28 labelled cases, 26 scored under the local provider: **26/26 correct verdicts,
+0 false lands**. The GitHub-hosted Docker evidence scores all 28 cases:
+**28/28 correct verdicts, 0 false lands, 0 skipped**. Full output: [`eval_results/BENCHMARK-RESULTS.md`](../eval_results/BENCHMARK-RESULTS.md).
 Machine bundle: [`eval_results/live-benchmark.json`](../eval_results/live-benchmark.json).
 
 The metric that matters is **false lands** — work that should have been refused
@@ -46,7 +51,7 @@ ships the bug.
 
 ## The differentiator: conflicts git cannot see
 
-**4 of 4** semantic-conflict cases were merged _cleanly by git_ and then refused
+**7 of 7** semantic-conflict cases were merged _cleanly by git_ and then refused
 by the semantic gate.
 
 A signature changes in one file; the caller in another file was never updated.
@@ -59,6 +64,9 @@ merge queue lands broken code. Tributary's acorn arity gate catches it.
 | `semantic-02` | clean merge | rejected          |
 | `semantic-03` | clean merge | rejected          |
 | `semantic-04` | clean merge | rejected          |
+| `semantic-05` | clean merge | rejected          |
+| `semantic-06` | clean merge | rejected          |
+| `semantic-07` | clean merge | rejected          |
 
 **Why this matters for containment.** Sandboxing proves code is _safe to run_.
 It does not prove the code is _correct_. A fleet of sandboxed agents can each
@@ -236,7 +244,7 @@ which duplicate is kept.
 ```sh
 npm install
 npm test          # merge engine + node env + sandbox gate harnesses
-npm run bench     # the 25-case labelled benchmark
+npm run bench     # the 28-case labelled benchmark
 npm run dev:node  # the Vultr runtime, no Cloudflare account needed
 npm run simulate  # 5 concurrent agents, self-checking, exits non-zero on failure
 ```

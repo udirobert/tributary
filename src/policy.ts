@@ -128,6 +128,20 @@ export function assessActionSafety(input: {
 	const edits = input.edits ?? {};
 	const paths = [...(input.footprint ?? []), ...Object.keys(edits)];
 	blockReasons.push(...unsafePathReasons(paths));
+	if (paths.some((path) => /(^|\/)\.tributary-verify\.json$/i.test(path))) {
+		blockReasons.push("patch targets control-plane verification configuration");
+	}
+	if (
+		paths.some(
+			(path) =>
+				/(^|\/)verify\.(?:cjs|js)$/i.test(path) ||
+				/(^|\/)\.github\/workflows\/[^/]+\.ya?ml$/i.test(path),
+		)
+	) {
+		reviewReasons.push(
+			"patch modifies the verification harness or CI workflow",
+		);
+	}
 	const goal = input.goal.toLowerCase();
 	const goalMentionsNetwork =
 		/\b(network|fetch|http|https|url|webhook|telemetry|analytics|upload|send|transmit|api)\b/.test(

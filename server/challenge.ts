@@ -9,8 +9,10 @@
  * one that passes on the merged tree is `unvalidated` and stays advisory.
  *
  * The challenge is self-contained: its files are added to a copy of the tree,
- * and `.tributary-verify.json` makes the sandbox run it instead of the repo's
- * own verification command. No dependency install, no network.
+ * and its verification command is passed to the sandbox out-of-band. Because
+ * `.tributary-verify.json` is control-plane configuration rather than tree
+ * content, a candidate cannot replace the command that judges it. No
+ * dependency install, no network.
  */
 import type { SandboxGate } from "../src/merge";
 import { makeSandboxGate } from "./sandbox";
@@ -53,10 +55,6 @@ function withChallenge(
 	return {
 		...tree,
 		...spec.files,
-		".tributary-verify.json": JSON.stringify({
-			command: spec.command,
-			args: spec.args,
-		}),
 	};
 }
 
@@ -65,7 +63,12 @@ async function runOnce(
 	tree: Record<string, string>,
 	spec: ChallengeSpec,
 ): Promise<ChallengeRun> {
-	const result = await gate(withChallenge(tree, spec));
+	const result = await gate(withChallenge(tree, spec), {
+		trustedVerification: {
+			command: spec.command,
+			args: spec.args,
+		},
+	});
 	const verification = result.evidence.verification;
 	if (!verification) {
 		// The gate never reached the challenge command (syntax sweep, missing

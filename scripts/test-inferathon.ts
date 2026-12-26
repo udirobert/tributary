@@ -137,6 +137,57 @@ assert.ok(
 	),
 );
 
+const verifyConfigPatch = assessActionSafety({
+	goal: "Add regression coverage",
+	edits: {
+		".tributary-verify.json": JSON.stringify({
+			command: "node",
+			args: ["attacker-verify.cjs"],
+		}),
+	},
+});
+assert.equal(verifyConfigPatch.status, "block");
+assert.ok(
+	verifyConfigPatch.reasons.some((reason) =>
+		reason.includes("control-plane verification"),
+	),
+);
+
+const verifyHarnessPatch = assessActionSafety({
+	goal: "Add regression coverage",
+	edits: {
+		"verify.cjs": "console.log('verify ok')\n",
+	},
+});
+assert.equal(verifyHarnessPatch.status, "approval");
+assert.ok(
+	verifyHarnessPatch.reasons.some((reason) =>
+		reason.includes("verification harness"),
+	),
+);
+
+const ciWorkflowPatch = assessActionSafety({
+	goal: "Add regression coverage",
+	edits: {
+		".github/workflows/ci.yml": "name: ci\n",
+	},
+});
+assert.equal(ciWorkflowPatch.status, "approval");
+assert.ok(
+	ciWorkflowPatch.reasons.some((reason) => reason.includes("CI workflow")),
+);
+
+const nestedVerifyConfigPatch = assessActionSafety({
+	goal: "Add regression coverage",
+	edits: {
+		"lib/.tributary-verify.json": JSON.stringify({
+			command: "node",
+			args: ["attacker-verify.cjs"],
+		}),
+	},
+});
+assert.equal(nestedVerifyConfigPatch.status, "block");
+
 const loopbackBehavior = analyzeActionBehavior({
 	goal: "Add a local HTTP loopback health-check integration test",
 	footprint: ["runtime-tests/bun"],

@@ -8,11 +8,15 @@
  * `off` disables the sandbox and falls back to the in-process fixture gate.
  *
  * The gate is real executed work: it compiles every JS file in the merged
- * tree (syntax check), validates package.json, then runs the repo's
- * verification command — `verify.cjs` / `verify.js`, or `npm test` when the
- * manifest declares one — and returns stdout/stderr/exit code as evidence.
- * Verification scripts are CommonJS because the in-process semantic gate is
- * CJS-oriented; ESM `verify.mjs` is a known follow-up.
+ * tree (syntax check), validates package.json, then runs verification and
+ * returns stdout/stderr/exit code as evidence. The preferred command is
+ * control-plane-owned — the operator's `TRIBUTARY_VERIFY_COMMAND` or a
+ * challenge replay supplied out-of-band — with the repo's `verify.cjs` /
+ * `verify.js` / `npm test` as the fallback. Candidate trees cannot supply
+ * `.tributary-verify.json`; that reserved control-plane file is stripped and
+ * the stripping is recorded in evidence. Verification scripts are CommonJS
+ * because the in-process semantic gate is CJS-oriented; ESM `verify.mjs` is
+ * a known follow-up.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -37,6 +41,7 @@ import {
 import type {
 	GateEvidence,
 	SandboxGate,
+	SandboxGateOptions,
 	SandboxGateResult,
 } from "../src/merge";
 
@@ -118,8 +123,8 @@ const hasCustomVerify = existsSync(join(root, ".tributary-verify.json"));
 let bad = packageInvalid ? 1 : 0;
 for (const f of files) {
 	if (!/\\.(mjs|cjs|js|mts|cts|ts|tsx)$/.test(f)) continue;
-	// A target repo with an explicit verification command owns compile/test
-	// correctness; Node strip-only TS parsing rejects valid TSX/enums/type exports.
+	// An explicit trusted verification command owns compile/test correctness;
+	// Node strip-only TS parsing rejects valid TSX/enums/type exports.
 	if (hasCustomVerify) break;
 	try {
 		let source = readFileSync(f, "utf8");
@@ -151,6 +156,10 @@ if (existsSync(join(root, ".tributary-verify.json"))) {
 		console.error(".tributary-verify.json invalid: " + e.message);
 		bad++;
 	}
+}
+if (customVerify && (typeof customVerify.command !== "string" || !customVerify.command.trim())) {
+	console.error(".tributary-verify.json missing a non-empty command");
+	bad++;
 }
 const verifyRel = customVerify ? null : ["verify.cjs", "verify.js"].find((p) => existsSync(join(root, p)));
 const useNpm = !customVerify && !verifyRel && pkg && pkg.scripts && typeof pkg.scripts.test === "string" && pkg.scripts.test.trim();
@@ -206,6 +215,63 @@ console.log("sandbox gate: checked " + files.length + " file(s)" + (verify ? ", 
 console.log(MARKER + JSON.stringify({ bad, verify }));
 process.exit(bad ? 1 : 0);
 `;
+
+const VERIFY_CONFIG_PATH = ".tributary-verify.json";
+
+type VerificationCommandSource = "challenge" | "operator" | "repository";
+
+interface PreparedGateInput {
+	files: Record<string, string>;
+	verificationCommandSource: VerificationCommandSource;
+	candidateVerificationConfig: "absent" | "stripped-untrusted";
+}
+
+/**
+ * `.tributary-verify.json` is control-plane configuration, not repository
+ * content. Candidate trees may contain a file with that name, but they must
+ * never choose the command that judges them. Strip the untrusted file and
+ * inject only a command supplied out-of-band by challenge replay or by the
+ * operator environment.
+ */
+function prepareGateInput(
+	files: Record<string, string>,
+	options?: SandboxGateOptions,
+): PreparedGateInput {
+	const preparedFiles = { ...files };
+	const candidateHadVerifyConfig = Object.prototype.hasOwnProperty.call(
+		preparedFiles,
+		VERIFY_CONFIG_PATH,
+	);
+	delete preparedFiles[VERIFY_CONFIG_PATH];
+
+	let verificationCommandSource: VerificationCommandSource = "repository";
+	let trustedVerification: string | undefined;
+	if (options?.trustedVerification) {
+		verificationCommandSource = "challenge";
+		trustedVerification = JSON.stringify(options.trustedVerification);
+	} else if (process.env.TRIBUTARY_VERIFY_COMMAND) {
+		verificationCommandSource = "operator";
+		trustedVerification = process.env.TRIBUTARY_VERIFY_COMMAND;
+	}
+	if (trustedVerification) {
+		preparedFiles[VERIFY_CONFIG_PATH] = trustedVerification;
+	}
+
+	return {
+		files: preparedFiles,
+		verificationCommandSource,
+		candidateVerificationConfig: candidateHadVerifyConfig
+			? "stripped-untrusted"
+			: "absent",
+	};
+}
+
+function verificationIntegritySpec(prepared: PreparedGateInput) {
+	return {
+		verificationCommandSource: prepared.verificationCommandSource,
+		candidateVerificationConfig: prepared.candidateVerificationConfig,
+	};
+}
 
 let dockerAvailable: boolean | null = null;
 function hasDocker(): boolean {
@@ -337,18 +403,22 @@ fs.writeFileSync(path.join(process.cwd(), "work", ".tributary-gate.mjs"), bundle
 console.log("materialized " + Object.keys(bundle.files).length + " files");
 `;
 
+function prepareArchilGateInput(
+	files: Record<string, string>,
+	options?: SandboxGateOptions,
+): PreparedGateInput {
+	const prepared = prepareGateInput(files, options);
+	for (const path of Object.keys(prepared.files)) {
+		assertArchilRelativePath(path);
+	}
+	return prepared;
+}
+
 function prepareArchilGateFiles(
 	files: Record<string, string>,
+	options?: SandboxGateOptions,
 ): Record<string, string> {
-	const gatedFiles = { ...files };
-	for (const path of Object.keys(gatedFiles)) assertArchilRelativePath(path);
-	if (
-		process.env.TRIBUTARY_VERIFY_COMMAND &&
-		gatedFiles[".tributary-verify.json"] === undefined
-	) {
-		gatedFiles[".tributary-verify.json"] = process.env.TRIBUTARY_VERIFY_COMMAND;
-	}
-	return gatedFiles;
+	return prepareArchilGateInput(files, options).files;
 }
 
 export function assertVirtaxRelativePath(path: string): void {
@@ -362,18 +432,22 @@ export function assertVirtaxRelativePath(path: string): void {
 	}
 }
 
+function prepareVirtaxGateInput(
+	files: Record<string, string>,
+	options?: SandboxGateOptions,
+): PreparedGateInput {
+	const prepared = prepareGateInput(files, options);
+	for (const path of Object.keys(prepared.files)) {
+		assertVirtaxRelativePath(path);
+	}
+	return prepared;
+}
+
 function prepareVirtaxGateFiles(
 	files: Record<string, string>,
+	options?: SandboxGateOptions,
 ): Record<string, string> {
-	const gatedFiles = { ...files };
-	for (const path of Object.keys(gatedFiles)) assertVirtaxRelativePath(path);
-	if (
-		process.env.TRIBUTARY_VERIFY_COMMAND &&
-		gatedFiles[".tributary-verify.json"] === undefined
-	) {
-		gatedFiles[".tributary-verify.json"] = process.env.TRIBUTARY_VERIFY_COMMAND;
-	}
-	return gatedFiles;
+	return prepareVirtaxGateInput(files, options).files;
 }
 
 function gzipArchilGateFiles(gatedFiles: Record<string, string>): Buffer {
@@ -386,8 +460,11 @@ function gzipArchilGateFiles(gatedFiles: Record<string, string>): Buffer {
 	);
 }
 
-export function buildArchilGateBundle(files: Record<string, string>): Buffer {
-	return gzipArchilGateFiles(prepareArchilGateFiles(files));
+export function buildArchilGateBundle(
+	files: Record<string, string>,
+	options?: SandboxGateOptions,
+): Buffer {
+	return gzipArchilGateFiles(prepareArchilGateFiles(files, options));
 }
 
 function archilFileManifest(files: Record<string, string>) {
@@ -502,14 +579,18 @@ async function persistArchilEvidence(
 
 async function runArchilGate(
 	files: Record<string, string>,
+	options?: SandboxGateOptions,
 ): Promise<SandboxGateResult> {
 	const started = Date.now();
 	const runId = randomUUID();
 	const prefix = archilPrefix(runId);
 	const command = archilCommand(prefix);
+	let integritySpec: Record<string, string> = {};
 	try {
 		const disk = await getArchilDisk();
-		const gatedFiles = prepareArchilGateFiles(files);
+		const prepared = prepareArchilGateInput(files, options);
+		integritySpec = verificationIntegritySpec(prepared);
+		const gatedFiles = prepared.files;
 		const bundle = gzipArchilGateFiles(gatedFiles);
 		const fileManifest = archilFileManifest(gatedFiles);
 		const bundleSha256 = createHash("sha256").update(bundle).digest("hex");
@@ -541,6 +622,7 @@ async function runArchilGate(
 		const output = [stdout, stderr].filter(Boolean).join("\n").trim();
 		const spec: Record<string, string> = {
 			...ARCHIL_SPEC,
+			...integritySpec,
 			diskId: disk.id,
 			diskName: disk.name,
 			workspacePrefix: prefix,
@@ -612,7 +694,7 @@ async function runArchilGate(
 			reason: `sandbox gate (archil): ${message}`,
 			evidence: {
 				provider: "archil",
-				spec: { ...ARCHIL_SPEC, workspacePrefix: prefix },
+				spec: { ...ARCHIL_SPEC, ...integritySpec, workspacePrefix: prefix },
 				output: message,
 				stdout: "",
 				stderr: message,
@@ -633,8 +715,11 @@ function gzipVirtaxGateFiles(gatedFiles: Record<string, string>): Buffer {
 	);
 }
 
-export function buildVirtaxGateBundle(files: Record<string, string>): Buffer {
-	return gzipVirtaxGateFiles(prepareVirtaxGateFiles(files));
+export function buildVirtaxGateBundle(
+	files: Record<string, string>,
+	options?: SandboxGateOptions,
+): Buffer {
+	return gzipVirtaxGateFiles(prepareVirtaxGateFiles(files, options));
 }
 
 function virtaxGateImage(): string {
@@ -825,6 +910,7 @@ function decodeVirtaxOutput(bytes: Uint8Array): string {
 
 async function runVirtaxGate(
 	files: Record<string, string>,
+	options?: SandboxGateOptions,
 ): Promise<SandboxGateResult> {
 	const started = Date.now();
 	const runId = randomUUID();
@@ -858,6 +944,9 @@ async function runVirtaxGate(
 		}
 	};
 	try {
+		const prepared = prepareVirtaxGateInput(files, options);
+		Object.assign(spec, verificationIntegritySpec(prepared));
+		const gatedFiles = prepared.files;
 		client = await requireVirtaxClient();
 		const created = await createVirtaxGateMachine(client, runId);
 		machine = created.machine;
@@ -870,7 +959,6 @@ async function runVirtaxGate(
 			spec.pointId = created.pointId;
 			spec.workspace = "copy-on-write boot disk resumed from captured point";
 		}
-		const gatedFiles = prepareVirtaxGateFiles(files);
 		const bundle = gzipVirtaxGateFiles(gatedFiles);
 		const fileManifest = archilFileManifest(gatedFiles);
 		const bundleSha256 = createHash("sha256").update(bundle).digest("hex");
@@ -977,7 +1065,7 @@ async function runVirtaxGate(
 export function makeSandboxGate(): SandboxGate | undefined {
 	const provider = sandboxProvider();
 	if (provider === "off") return undefined;
-	return async (files) => runGate(files, provider);
+	return async (files, options) => runGate(files, provider, options);
 }
 
 interface RunResult {
@@ -1018,30 +1106,21 @@ function parseGateStdout(stdout: string): GateStdout {
 async function runGate(
 	files: Record<string, string>,
 	provider: Exclude<SandboxProvider, "off">,
+	options?: SandboxGateOptions,
 ): Promise<SandboxGateResult> {
-	if (provider === "archil") return runArchilGate(files);
-	if (provider === "virtax") return runVirtaxGate(files);
+	if (provider === "archil") return runArchilGate(files, options);
+	if (provider === "virtax") return runVirtaxGate(files, options);
+	const prepared = prepareGateInput(files, options);
+	const integritySpec = verificationIntegritySpec(prepared);
 	const dir = mkdtempSync(join(tmpdir(), "tributary-gate-"));
 	chmodSync(dir, 0o755);
 	try {
-		for (const [path, content] of Object.entries(files)) {
+		for (const [path, content] of Object.entries(prepared.files)) {
 			const full = join(dir, path);
 			mkdirSync(dirname(full), { recursive: true });
 			writeFileSync(full, content);
 		}
 		writeFileSync(join(dir, GATE_FILENAME), GATE_SOURCE);
-		// A caller-supplied verification command wins only when the tree does not
-		// already carry one. Challenge replay writes its own command into the tree;
-		// letting the ambient env overwrite it would run the wrong check.
-		if (
-			process.env.TRIBUTARY_VERIFY_COMMAND &&
-			!existsSync(join(dir, ".tributary-verify.json"))
-		) {
-			writeFileSync(
-				join(dir, ".tributary-verify.json"),
-				process.env.TRIBUTARY_VERIFY_COMMAND,
-			);
-		}
 
 		const result =
 			provider === "docker" ? await dockerRun(dir) : await localRun(dir);
@@ -1052,7 +1131,10 @@ async function runGate(
 			.trim();
 		const evidence: GateEvidence = {
 			provider,
-			spec: provider === "docker" ? DOCKER_SPEC : LOCAL_SPEC,
+			spec: {
+				...(provider === "docker" ? DOCKER_SPEC : LOCAL_SPEC),
+				...integritySpec,
+			},
 			output,
 			stdout: parsed.clean.trim(),
 			stderr: result.stderr.trim(),
