@@ -1,0 +1,72 @@
+{
+	"model_id": "macos-say",
+	"voice_id": "Shelley",
+	"voice_name": "macOS Shelley",
+	"rate": 165,
+	"lines": [
+		{
+			"id": "v01",
+			"text": "Many agents. One trunk. virtax runs the untrusted verification.",
+			"file": "assets/voice/v01.mp3",
+			"bytes": 29746,
+			"characters": 63,
+			"duration": 5.956
+		},
+		{
+			"id": "v02",
+			"text": "Candidate code never runs on the control plane. virtax verifies each tree in a fresh no-network KVM microVM.",
+			"file": "assets/voice/v02.mp3",
+			"bytes": 50686,
+			"characters": 108,
+			"duration": 8.908
+		},
+		{
+			"id": "v03",
+			"text": "A captured runtime point resumes each gate, while every candidate writes to its own copy-on-write disk.",
+			"file": "assets/voice/v03.mp3",
+			"bytes": 42006,
+			"characters": 103,
+			"duration": 7.34
+		},
+		{
+			"id": "v04",
+			"text": "When footprints overlap, Tributary queues the losers, verifies serially, and lands all three in order.",
+			"file": "assets/voice/v04.mp3",
+			"bytes": 38453,
+			"characters": 102,
+			"duration": 7.262
+		},
+		{
+			"id": "v05",
+			"text": "Verification is green: seventeen tests pass. The semantic gate still catches an arity conflict Git cannot see, so the merge is rejected.",
+			"file": "assets/voice/v05.mp3",
+			"bytes": 58384,
+			"characters": 136,
+			"duration": 11.024
+		},
+		{
+			"id": "v06",
+			"text": "Fork bombs and infinite loops hit the timeout. The egress probe fails with EAI AGAIN because there is no network device.",
+			"file": "assets/voice/v06.mp3",
+			"bytes": 46450,
+			"characters": 120,
+			"duration": 8.333
+		},
+		{
+			"id": "v07",
+			"text": "Five virtax executions. Mean gate time one point six seconds. Three concurrent landings. One semantic rejection.",
+			"file": "assets/voice/v07.mp3",
+			"bytes": 52455,
+			"characters": 112,
+			"duration": 10.083
+		},
+		{
+			"id": "v08",
+			"text": "Tributary on virtax: isolated execution, machine-state evidence, verification before landing.",
+			"file": "assets/voice/v08.mp3",
+			"bytes": 42802,
+			"characters": 93,
+			"duration": 8.046
+		}
+	]
+}

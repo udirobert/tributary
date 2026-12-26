@@ -98,6 +98,35 @@ Both scripts import Playwright and launch the local Chrome binary; edit the
 dimension, so a 1920 px page is out of contract while a 1000 px page is not, and
 the slide documents are fixed-size so they scale without reflowing.
 
+## virtax hackathon film
+
+`virtax-film/` is the HyperFrames source for the 72.5-second virtax Holiday
+Hackathon hand-in. It reuses the blueprint visual system and shared music/SFX
+assets from the earlier Archil film, but its claims, captions and evidence
+references were rewritten for the captured-point virtax run recorded on
+2026-12-26:
+
+- `eval_results/virtax-point-smoke.json`
+- `eval_results/virtax-point-inferathon-demo.json`
+- `eval_results/virtax-point-containment-lab.json`
+
+The voiceover is local macOS speech (`Shelley`, rate 165); the exact lines and
+per-file durations are recorded in `virtax-film/assets/voice/voiceover-meta.json`.
+Rendered output remains uncommitted because `virtax-film/renders/` is ignored.
+Rebuild it with:
+
+```bash
+cd docs/submission-media/virtax-film
+npm run check
+npx hyperframes snapshot --at 2,8,16,27,38,48,60,68
+npx hyperframes render --quality looks -o renders/tributary-virtax-16x9.mp4
+```
+
+Validation status at capture: zero errors and zero runtime/layout/motion/audio
+warnings. The standing craft warnings are inherited from the blueprint template:
+the film is one monolithic composition rather than sub-compositions, and many
+small drafting labels are intentional texture below the phone-reading floor.
+
 ## Known, accepted imperfections
 
 - `hyperframes check` reports one standing warning: ~86 micro-type elements
