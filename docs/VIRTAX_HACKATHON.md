@@ -1,8 +1,8 @@
 # virtax Holiday Hackathon — Tributary assessment
 
-> **Status:** core implementation, captured-point runtime path, and live
-> evidence green as of 2026-12-26; submission artifacts (final public README
-> polish, video, hand-in) remain.
+> **Status:** core implementation, captured-point runtime path, live evidence,
+> README disclosure, and the 73-second submission video are green as of
+> 2026-12-26; only the official hand-in remains.
 > **Window:** 21 December 2026–2 January 2027; submissions close **2 January
 > 2027, 23:59 CET**.
 > **Canonical rules:** <https://virtax.dev/hackathon/#rules> and
@@ -69,7 +69,7 @@ The pitch should stay narrow and falsifiable:
 | Archil provider                  | Existing: compressed tree upload, Firecracker execution, durable disk evidence, egress limitation disclosure | None — prior art and comparison baseline only                                                              |
 | virtax provider                  | Absent before the window; implemented 2026-12-26                                                             | Done: `TRIBUTARY_SANDBOX=virtax`, offline fake-control tests and live smoke/end-to-end evidence            |
 | Template/point/evidence workflow | Absent before the window; runtime-disk and captured-point workflow implemented 2026-12-26                    | Done: reusable runtime disk, captured runtime point, and point-resumed fresh copy-on-write candidate disks |
-| README disclosure/video          | Existing README had no virtax section before the window                                                      | README disclosure/evidence links now exist; the ≤3-minute video and final hand-in remain                   |
+| README disclosure/video          | Existing README had no virtax section before the window                                                      | README disclosure/evidence links and the ≤3-minute video now exist; final hand-in remains                  |
 
 ## Implementation result — live evidence captured 2026-12-26
 
@@ -150,7 +150,8 @@ belonging to the captured point. Per-candidate copy disks were removed.
   runtime point uses the same 1 vCPU / 1 GiB shape as the fallback gates, but
   changing `VIRTAX_GATE_CPUS`/`VIRTAX_GATE_MEMORY_MIB` alone does not reshape an
   already captured point.
-- The video and final submission are still missing.
+- The official submission is still missing; the video is uploaded unlisted and
+  linked from the README.
 
 ## In-window implementation plan
 
@@ -447,7 +448,7 @@ no-network containment evidence, live evidence, tests, scripts, docs>.
 
 Run it on virtax: <commands>.
 Evidence: <machine-readable artifacts>.
-Video: <link>.
+Video: https://youtu.be/90XDNwfaKiM.
 ```
 
 Other required artifacts:
@@ -467,7 +468,7 @@ Other required artifacts:
 | Template/point  | candidate machine starts from captured point or the limitation is measured and disclosed | **Passed** — `eval_results/virtax-runtime.json` and point-resumed gate evidence | Keep simpler lifecycle; do not overclaim             |
 | End-to-end Hono | the full multi-task evidence run is green on virtax                                      | **Passed** — `eval_results/virtax-point-inferathon-demo.json`                   | Reduce scope or do not submit                        |
 | Containment     | at least one hostile probe demonstrates the machine/network boundary                     | **Passed** — `eval_results/virtax-point-containment-lab.json`                   | Narrow containment claims                            |
-| Disclosure      | README precisely separates prior and in-window work                                      | **Mostly passed** in README; final submission polish still required             | Submission is not ready                              |
+| Disclosure      | README precisely separates prior and in-window work                                      | **Passed** in README; official hand-in still required                           | Submission is not ready                              |
 
 Timebox recommendation: resolve the host and live smoke gates by **26 December**.
 If a trivial machine cannot execute by then, the remaining week is better spent

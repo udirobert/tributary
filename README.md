@@ -70,6 +70,8 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 ## virtax Holiday Hackathon integration
 
+**Demo film:** [Tributary on virtax — verified agent merges in no-network KVM machines](https://youtu.be/90XDNwfaKiM) — 73 seconds, narrated and captioned.
+
 Tributary is participating in the virtax hackathon as an existing project under
 the explicit rule that the README distinguish prior work from work built during
 the hackathon.

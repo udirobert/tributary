@@ -101,8 +101,9 @@ the slide documents are fixed-size so they scale without reflowing.
 ## virtax hackathon film
 
 `virtax-film/` is the HyperFrames source for the 72.5-second virtax Holiday
-Hackathon hand-in. It reuses the blueprint visual system and shared music/SFX
-assets from the earlier Archil film, but its claims, captions and evidence
+Hackathon hand-in. The unlisted submission video is
+<https://youtu.be/90XDNwfaKiM>. It reuses the blueprint visual system and
+shared music/SFX assets from the earlier Archil film, but its claims, captions and evidence
 references were rewritten for the captured-point virtax run recorded on
 2026-12-26:
 
