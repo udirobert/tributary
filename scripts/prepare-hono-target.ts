@@ -8,8 +8,9 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { HONO_TARGET_COMMIT } from "./hono-target";
 
-export const HONO_TARGET_COMMIT = "717dc17cb80bff270ddc557614fe3c3e1b916a1f";
+export { HONO_TARGET_COMMIT };
 const HONO_REPOSITORY = "https://github.com/honojs/hono.git";
 
 const target = resolve(process.argv[2] ?? "/tmp/hono-target");

@@ -1,9 +1,11 @@
+import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
-import { connect } from "virtax";
+import { connect, type Client as VirtaxClient } from "virtax";
 import { control } from "virtax/testing";
 import {
 	assertVirtaxRelativePath,
 	buildVirtaxGateBundle,
+	createVirtaxGateMachine,
 	makeSandboxGate,
 	resetVirtaxSandboxForTests,
 	sandboxProvider,
@@ -22,7 +24,7 @@ function check(name: string, cond: boolean, detail = "") {
 
 function unpackedBundle(files: Record<string, string>) {
 	return JSON.parse(
-		gunzipSync(buildVirtaxGateBundle(files)).toString("utf8"),
+		Buffer.from(gunzipSync(buildVirtaxGateBundle(files))).toString("utf8"),
 	) as {
 		schema: string;
 		files: Record<string, string>;
@@ -147,7 +149,7 @@ async function fakeControlPlaneChecks() {
 				const packed = files.get("/tributary/bundle.json.gz")?.bytes;
 				if (!packed) return { errors: "bundle missing\n", code: 1 };
 				const bundle = JSON.parse(
-					gunzipSync(Buffer.from(packed)).toString("utf8"),
+					Buffer.from(gunzipSync(Buffer.from(packed))).toString("utf8"),
 				) as {
 					schema: string;
 					files: Record<string, string>;
@@ -236,6 +238,14 @@ async function fakeControlPlaneChecks() {
 			"bundle hash and file count are evidence",
 			/^[0-9a-f]{64}$/.test(result.evidence.spec?.bundleSha256 ?? "") &&
 				result.evidence.spec?.fileCount === "2",
+		);
+		check(
+			"observed machine facts are evidence",
+			Boolean(result.evidence.spec?.worker) &&
+				result.evidence.spec?.networkDeviceCount === "0" &&
+				result.evidence.spec?.observedBootDiskId ===
+					result.evidence.spec?.bootDiskId,
+			JSON.stringify(result.evidence.spec),
 		);
 		check(
 			"cleanup is evidence",
@@ -352,6 +362,14 @@ async function fakeControlPlaneChecks() {
 			cluster.server.calls.filter((call) => call.method === "Disk.FromImage")
 				.length === imagesBeforePointGate,
 		);
+		check(
+			"point-resumed observed facts are evidence",
+			Boolean(pointResult.evidence.spec?.worker) &&
+				pointResult.evidence.spec?.networkDeviceCount === "0" &&
+				pointResult.evidence.spec?.observedBootDiskId ===
+					pointResult.evidence.spec?.bootDiskId,
+			JSON.stringify(pointResult.evidence.spec),
+		);
 	} finally {
 		await resetVirtaxSandboxForTests();
 		await cluster.close();
@@ -366,11 +384,182 @@ async function fakeControlPlaneChecks() {
 	}
 }
 
+const STUB_BASE = "dsk_base000000000000";
+const STUB_COPY = "dsk_copy000000000000";
+const STUB_MACHINE = "mch_gate00000000000";
+
+interface CreateFault {
+	name: string;
+	devices?: unknown[];
+	until?: () => Promise<unknown>;
+	create?: () => Promise<unknown>;
+	readyFails?: boolean;
+	copyReturnsId?: string;
+	want: RegExp;
+	events: string[];
+}
+
+/**
+ * Ordered cleanup events recorded by a minimal injected client. The
+ * control-plane fake cannot misreport a machine's own devices, so the
+ * create-validation fault cases drive createVirtaxGateMachine directly.
+ */
+function stubVirtaxClient(fault: CreateFault) {
+	const events: string[] = [];
+	const running = {
+		kind: "oci",
+		id: STUB_MACHINE,
+		phase: "running",
+		on: "worker-1",
+		cpus: 1,
+		memory: 1024 ** 3,
+		devices: fault.devices ?? [
+			{ kind: "block", name: "block0", disk: STUB_COPY, boot: true },
+		],
+	};
+	const client = {
+		disk: {
+			get: async () => ({ id: STUB_BASE, ready: true }),
+			copy: async () => ({ id: fault.copyReturnsId ?? STUB_COPY }),
+			remove: async (ref: unknown) => {
+				events.push(`disk:${ref}`);
+			},
+		},
+		image: {
+			oci: async (d: { id: string }) => ({ kind: "oci", disk: d.id }),
+		},
+		machine: {
+			create: async () => {
+				if (fault.create) return fault.create();
+				return { id: STUB_MACHINE, kind: "oci" };
+			},
+			until: async () => {
+				if (fault.until) return fault.until();
+				return running;
+			},
+			stop: async () => {
+				events.push("stop");
+			},
+			remove: async (_m: unknown, options?: { disks?: string }) => {
+				events.push(
+					options?.disks
+						? `remove-machine-${options.disks}`
+						: "remove-machine-only",
+				);
+			},
+		},
+		waitForReady: async (thing: { id: string }) => {
+			if (fault.readyFails) throw new Error("not-ready");
+			return { ...thing, ready: true };
+		},
+	} as unknown as VirtaxClient;
+	return { client, events };
+}
+
+async function createFaultChecks() {
+	console.log("\nCase: create validates the machine readback and owns cleanup");
+	const previous = {
+		boot: process.env.VIRTAX_BOOT_DISK_ID,
+		point: process.env.VIRTAX_GATE_POINT_ID,
+	};
+	process.env.VIRTAX_BOOT_DISK_ID = STUB_BASE;
+	delete process.env.VIRTAX_GATE_POINT_ID;
+	const goodBoot = {
+		kind: "block",
+		name: "block0",
+		disk: STUB_COPY,
+		boot: true,
+	};
+	const ownedCleanup = ["stop", "remove-machine-only", `disk:${STUB_COPY}`];
+	const cases: CreateFault[] = [
+		{
+			name: "unexpected NIC",
+			devices: [goodBoot, { kind: "net", name: "net0", network: "net_x" }],
+			want: /unexpected virtax gate devices/,
+			events: ownedCleanup,
+		},
+		{
+			name: "extra block device",
+			devices: [goodBoot, { kind: "block", name: "block1", disk: "dsk_x" }],
+			want: /unexpected virtax gate devices/,
+			events: ownedCleanup,
+		},
+		{
+			name: "foreign boot disk",
+			devices: [{ ...goodBoot, disk: "dsk_other00000000000" }],
+			want: /unexpected virtax gate devices/,
+			events: ownedCleanup,
+		},
+		{
+			name: "missing worker metadata",
+			until: async () => ({
+				kind: "oci",
+				id: STUB_MACHINE,
+				phase: "running",
+				on: "",
+				cpus: 1,
+				memory: 1024 ** 3,
+				devices: [goodBoot],
+			}),
+			want: /incomplete virtax machine readback/,
+			events: ownedCleanup,
+		},
+		{
+			name: "machine.create fails",
+			create: async () => {
+				throw new Error("quota exceeded");
+			},
+			want: /quota exceeded/,
+			events: [`disk:${STUB_COPY}`],
+		},
+		{
+			name: "boot disk waitForReady fails after copy",
+			readyFails: true,
+			want: /not-ready/,
+			events: [`disk:${STUB_COPY}`],
+		},
+		{
+			name: "copy returns the base id",
+			copyReturnsId: STUB_BASE,
+			want: /invalid virtax boot disk copy/,
+			events: [],
+		},
+		{
+			name: "running wait fails",
+			until: async () => {
+				throw new Error("wait aborted");
+			},
+			want: /wait aborted/,
+			events: ownedCleanup,
+		},
+	];
+	try {
+		for (const fault of cases) {
+			await resetVirtaxSandboxForTests();
+			const stub = stubVirtaxClient(fault);
+			const spec: Record<string, string> = {};
+			await assert.rejects(
+				createVirtaxGateMachine(stub.client, `stub-${fault.name}`, spec),
+				fault.want,
+			);
+			assert.deepEqual(stub.events, fault.events);
+			check(`${fault.name}: owned-resource cleanup only`, true);
+		}
+	} finally {
+		await resetVirtaxSandboxForTests();
+		if (previous.boot === undefined) delete process.env.VIRTAX_BOOT_DISK_ID;
+		else process.env.VIRTAX_BOOT_DISK_ID = previous.boot;
+		if (previous.point === undefined) delete process.env.VIRTAX_GATE_POINT_ID;
+		else process.env.VIRTAX_GATE_POINT_ID = previous.point;
+	}
+}
+
 async function main() {
 	console.log("🧪 virtax sandbox harness\n");
 	providerSelectionChecks();
 	bundleChecks();
 	await fakeControlPlaneChecks();
+	await createFaultChecks();
 	if (failures > 0) {
 		console.error(`\n${failures} virtax sandbox check(s) failed`);
 		process.exit(1);

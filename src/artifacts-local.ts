@@ -440,6 +440,17 @@ export class LocalArtifacts extends DurableObject {
 		return files;
 	}
 
+	async readHead(args: { repo: string }): Promise<string> {
+		return this.run(async () => {
+			await this.boot();
+			return git.resolveRef({
+				fs: this.fs,
+				dir: DIR,
+				ref: this.branchFor(args.repo),
+			});
+		});
+	}
+
 	/**
 	 * Read a repo's full tree as path -> content. The agent planner uses the
 	 * trunk tree as its working context — what it is allowed to change.

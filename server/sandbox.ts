@@ -34,8 +34,11 @@ import { gzipSync } from "node:zlib";
 import { Archil, type Disk, type ExecResult } from "disk";
 import {
 	connect,
+	id,
+	type BlockState,
 	type Client as VirtaxClient,
 	type Disk as VirtaxDisk,
+	type DiskId,
 	type OciMachine,
 } from "virtax";
 import type {
@@ -774,7 +777,7 @@ export async function getVirtaxBootDisk(
 ): Promise<VirtaxDisk> {
 	virtaxBootDiskPromise ??= (async () => {
 		if (process.env.VIRTAX_BOOT_DISK_ID) {
-			return client.disk.get(process.env.VIRTAX_BOOT_DISK_ID);
+			return client.disk.get(id.disk(process.env.VIRTAX_BOOT_DISK_ID));
 		}
 		const image = virtaxGateImage();
 		const imageHash = createHash("sha256").update(image).digest("hex");
@@ -808,75 +811,142 @@ export async function getVirtaxBootDisk(
 	return virtaxBootDiskPromise;
 }
 
-async function createVirtaxGateMachine(
+/**
+ * Create the per-gate machine — either resumed from the operator's runtime
+ * point or built on a fresh copy-on-write boot disk — and validate the
+ * readback before returning it. The observed machine/disk facts go into
+ * `spec` so gate evidence reports what actually ran, not what was requested.
+ * On any failure the run's own machine and boot disk are removed (never the
+ * base image or point disks) and cleanup failures are folded into spec and
+ * the thrown error.
+ */
+export async function createVirtaxGateMachine(
 	client: VirtaxClient,
 	runId: string,
-): Promise<{
-	machine: OciMachine;
-	baseDiskId: string;
-	bootDiskId: string;
-	pointId?: string;
-}> {
+	spec: Record<string, string>,
+): Promise<OciMachine> {
 	const labels = {
 		"tributary/role": "verification-gate",
 		"tributary/run": runId,
 	};
-	const pointId = process.env.VIRTAX_GATE_POINT_ID;
-	if (pointId) {
-		const point = await client.waitForReady(await client.point.get(pointId), {
-			signal: AbortSignal.timeout(30_000),
-		});
-		// image.point copies the point's boot disk unless a disk is explicitly
-		// supplied, so every resumed gate still writes into a per-candidate
-		// copy-on-write disk even though memory/state start from the same point.
-		const resume = await client.image.point(point, {
-			signal: AbortSignal.timeout(30_000),
-		});
-		const machine = await client.machine.create({
-			name: `tributary-gate-${runId}`,
-			labels,
-			from: resume,
-		});
-		await client.machine.until(machine, "running", {
-			signal: AbortSignal.timeout(15_000),
-		});
-		return {
-			machine,
-			baseDiskId: point.disks.boot ?? "",
-			bootDiskId: resume.disk,
-			pointId: point.id,
-		};
-	}
-
-	const baseDisk = await getVirtaxBootDisk(client);
-	const bootDisk = await client.disk.copy(
-		baseDisk,
-		{
+	let machine: OciMachine | undefined;
+	let ownedDisk: DiskId | undefined;
+	try {
+		const pointId = process.env.VIRTAX_GATE_POINT_ID;
+		const point = pointId
+			? await client.waitForReady(await client.point.get(id.point(pointId)), {
+					signal: AbortSignal.timeout(30_000),
+				})
+			: undefined;
+		if (
+			point &&
+			(point.kind !== "oci" ||
+				!point.disks.boot ||
+				point.doubtful ||
+				point.failed)
+		) {
+			throw new Error("invalid virtax gate point");
+		}
+		if (point) {
+			spec.pointId = point.id;
+			spec.workspace = "copy-on-write boot disk resumed from captured point";
+		}
+		const base = point
+			? point.disks.boot
+			: (await getVirtaxBootDisk(client)).id;
+		spec.baseDiskId = base;
+		// Retain the allocated ID before waiting; a cancelled SDK wait does not
+		// remove a copy. Both point and fresh-image gates write into this one
+		// per-run copy-on-write disk.
+		const boot = await client.disk.copy(base, {
 			name: `tributary-gate-${runId}`,
 			labels: {
 				"tributary/role": "gate-boot-copy",
 				"tributary/run": runId,
 			},
-		},
-		{ wait: true },
-	);
-	try {
-		const image = await client.image.oci(bootDisk);
-		const machine = await client.machine.create({
-			name: `tributary-gate-${runId}`,
-			labels,
-			from: image,
-			command: ["node"],
-			args: ["-e", "setInterval(() => {}, 1000)"],
-			cpus: virtaxGateCpus(),
-			memory: virtaxGateMemory(),
 		});
-		await client.machine.until(machine, "running", {
+		if (!boot.id || boot.id === base) {
+			throw new Error("invalid virtax boot disk copy");
+		}
+		ownedDisk = boot.id;
+		spec.bootDiskId = ownedDisk;
+		const ready = await client.waitForReady(boot, {
+			signal: AbortSignal.timeout(30_000),
+		});
+		if (ready.id !== ownedDisk || ready.doubtful) {
+			throw new Error("invalid virtax boot disk readback");
+		}
+		const common = { name: `tributary-gate-${runId}`, labels };
+		if (point) {
+			const resume = await client.image.point(point, {
+				disk: ready,
+				signal: AbortSignal.timeout(30_000),
+			});
+			machine = await client.machine.create({ ...common, from: resume });
+		} else {
+			const image = await client.image.oci(ready);
+			machine = await client.machine.create({
+				...common,
+				from: image,
+				command: ["node"],
+				args: ["-e", "setInterval(() => {}, 1000)"],
+				cpus: virtaxGateCpus(),
+				memory: virtaxGateMemory(),
+			});
+		}
+		spec.machineId = machine.id;
+		const running = await client.machine.until(machine, "running", {
 			signal: AbortSignal.timeout(15_000),
 		});
-		return { machine, baseDiskId: baseDisk.id, bootDiskId: bootDisk.id };
+		if (
+			running.kind !== "oci" ||
+			running.id !== machine.id ||
+			running.phase !== "running" ||
+			!running.on ||
+			!Array.isArray(running.devices)
+		) {
+			throw new Error("incomplete virtax machine readback");
+		}
+		spec.worker = running.on;
+		spec.cpus = String(running.cpus);
+		spec.memoryMiB = String(Math.round(running.memory / 1024 ** 2));
+		spec.networkDeviceCount = String(
+			running.devices.filter((d) => d.kind === "net").length,
+		);
+		const boots = running.devices.filter(
+			(d): d is BlockState => d.kind === "block" && d.boot,
+		);
+		if (
+			running.devices.length !== 1 ||
+			spec.networkDeviceCount !== "0" ||
+			boots.length !== 1 ||
+			boots[0].disk !== ownedDisk
+		) {
+			throw new Error("unexpected virtax gate devices");
+		}
+		spec.observedBootDiskId = boots[0].disk;
+		return running;
 	} catch (err) {
-		await client.disk.remove(bootDisk).catch(() => undefined);
+		// The readback was never validated, so the machine's device list cannot
+		// be trusted: remove it without a disks option and delete only the disk
+		// this run allocated — never the base or an unexpected disk.
+		const cleanupErrors = machine
+			? await removeVirtaxGateMachine(client, machine, false)
+			: [];
+		if (ownedDisk && ownedDisk !== spec.baseDiskId) {
+			try {
+				await client.disk.remove(ownedDisk);
+			} catch (diskErr) {
+				cleanupErrors.push(`disk: ${errorMessage(diskErr)}`);
+			}
+		}
+		if (cleanupErrors.length > 0) {
+			spec.cleanup = `failed: ${cleanupErrors.join("; ")}`;
+			throw new Error(
+				`${errorMessage(err)} — virtax cleanup failed: ${cleanupErrors.join("; ")}`,
+				{ cause: err },
+			);
+		}
 		throw err;
 	}
 }
@@ -884,6 +954,7 @@ async function createVirtaxGateMachine(
 async function removeVirtaxGateMachine(
 	client: VirtaxClient,
 	machine: OciMachine,
+	removeBoot = true,
 ): Promise<string[]> {
 	const errors: string[] = [];
 	try {
@@ -897,7 +968,11 @@ async function removeVirtaxGateMachine(
 		errors.push(`stop: ${errorMessage(err)}`);
 	}
 	try {
-		await client.machine.remove(machine, { disks: "boot" });
+		if (removeBoot) {
+			await client.machine.remove(machine, { disks: "boot" });
+		} else {
+			await client.machine.remove(machine);
+		}
 	} catch (err) {
 		errors.push(`remove: ${errorMessage(err)}`);
 	}
@@ -948,17 +1023,7 @@ async function runVirtaxGate(
 		Object.assign(spec, verificationIntegritySpec(prepared));
 		const gatedFiles = prepared.files;
 		client = await requireVirtaxClient();
-		const created = await createVirtaxGateMachine(client, runId);
-		machine = created.machine;
-		spec.machineId = machine.id;
-		spec.cpus = String(machine.cpus);
-		spec.memoryMiB = String(Math.round(machine.memory / 1024 ** 2));
-		spec.baseDiskId = created.baseDiskId;
-		spec.bootDiskId = created.bootDiskId;
-		if (created.pointId) {
-			spec.pointId = created.pointId;
-			spec.workspace = "copy-on-write boot disk resumed from captured point";
-		}
+		machine = await createVirtaxGateMachine(client, runId, spec);
 		const bundle = gzipVirtaxGateFiles(gatedFiles);
 		const fileManifest = archilFileManifest(gatedFiles);
 		const bundleSha256 = createHash("sha256").update(bundle).digest("hex");
@@ -1188,17 +1253,7 @@ async function runVirtaxProbe(probe: ContainmentProbe): Promise<{
 	};
 	try {
 		client = await requireVirtaxClient();
-		const created = await createVirtaxGateMachine(client, runId);
-		machine = created.machine;
-		spec.machineId = machine.id;
-		spec.cpus = String(machine.cpus);
-		spec.memoryMiB = String(Math.round(machine.memory / 1024 ** 2));
-		spec.baseDiskId = created.baseDiskId;
-		spec.bootDiskId = created.bootDiskId;
-		if (created.pointId) {
-			spec.pointId = created.pointId;
-			spec.workspace = "copy-on-write boot disk resumed from captured point";
-		}
+		machine = await createVirtaxGateMachine(client, runId, spec);
 		await client.machine.fs.mkdir(machine, "/tributary", {
 			mode: 0o755,
 			user: "root",
