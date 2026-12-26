@@ -1,0 +1,48 @@
+{
+  "at": "2026-12-26T16:42:55.909Z",
+  "sdkVersion": "0.1.21",
+  "nodes": [
+    {
+      "name": "ctl-0",
+      "build": "8c7846ee18fee6db",
+      "kind": "control"
+    },
+    {
+      "name": "worker-0",
+      "build": "8c7846ee18fee6db",
+      "kind": "worker",
+      "cpus": 8,
+      "memoryTotal": 33678483456,
+      "membership": "serving",
+      "placement": "included",
+      "health": "alive"
+    }
+  ],
+  "machines": [],
+  "disks": [
+    {
+      "id": "dsk_fb8f5195172bbb282484",
+      "ready": true,
+      "frozen": false
+    },
+    {
+      "id": "dsk_144122c361600054c3f5",
+      "ready": true,
+      "frozen": false
+    },
+    {
+      "id": "dsk_f2b208547147f0cf42fb",
+      "ready": true,
+      "frozen": true
+    }
+  ],
+  "points": [
+    {
+      "id": "pnt_9d9ee6b383b553edc3ec",
+      "ready": true,
+      "disks": {
+        "boot": "dsk_f2b208547147f0cf42fb"
+      }
+    }
+  ]
+}

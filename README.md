@@ -78,6 +78,11 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 **Judge guide:** [`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md) ·
 **evidence digest:** [`eval_results/VIRTAX_EVIDENCE_DIGEST.md`](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
 
+**Centerpiece evidence:** [counterfactual confluence — two green branches, one red merge](docs/VIRTAX_MERGE_REPLAY.md).
+Two agents edit disjoint files and pass independently; their clean Git merge fails verification; Tributary rejects it without moving trunk, reproduces the interaction in forward and reverse isolated replays, and lands a repaired candidate.
+
+![Two green branches, one red merge](docs/assets/virtax-merge-replay.svg)
+
 Tributary is participating in the virtax hackathon as an existing project under
 the explicit rule that the README distinguish prior work from work built during
 the hackathon.
@@ -93,7 +98,9 @@ compressed workspace bundle and offline control-plane regression harness, the
 live boxd/virtax host bring-up, the runtime-disk plus captured-point
 provisioning workflow, the live smoke/end-to-end/containment/stability evidence linked
 here, dashboard evidence rendering for machine/disk/point identifiers,
-control-plane-owned verification hardening, and the documentation/disclosure in
+control-plane-owned verification hardening, split control/worker deployment,
+the counterfactual merge replay plus its independent checker and visual evidence
+renderer, and the documentation/disclosure in
 [`docs/VIRTAX_HACKATHON.md`](docs/VIRTAX_HACKATHON.md).
 
 With `TRIBUTARY_SANDBOX=virtax`, every confluence candidate is packed into a
@@ -120,8 +127,39 @@ edits as high blast-radius review surface. This does not claim that a repo's
 tests are sufficient — it prevents the candidate from choosing the command
 that judges it.
 
-Live evidence, all captured on 2026-12-26 inside a stock boxd machine running a
-single-node virtax 0.1.21 cluster:
+Live evidence was captured on 2026-12-26 in two generations: first inside a
+stock boxd machine running a single-node virtax 0.1.21 cluster, then on a
+private split control/worker deployment. The split-host counterfactual merge
+replay is the centerpiece:
+
+- [`eval_results/virtax-merge-replay.json`](eval_results/virtax-merge-replay.json)
+  — 11 verification attempts in 11 distinct point-resumed machines and 11
+  distinct copy-on-write disks, all with zero network devices. Base, A and B
+  pass independently in forward and reverse diagnostic rounds; only the actual
+  merged A+B tree fails `DEFAULT_PAGE_ACCEPTED`; the rejected merge leaves the
+  exact post-A trunk head and tree unchanged; a repaired candidate lands.
+  Inspect it with `npm run check:virtax-replay -- eval_results/virtax-merge-replay.json`.
+- [`docs/VIRTAX_MERGE_REPLAY.md`](docs/VIRTAX_MERGE_REPLAY.md) — the detailed
+  method, trunk ledger, execution discipline and honest width-four anomaly.
+  [`docs/VIRTAX_SPLIT_HOST.md`](docs/VIRTAX_SPLIT_HOST.md) documents the
+  split-host deployment shape.
+  [`eval_results/virtax-merge-width-probe.json`](eval_results/virtax-merge-width-probe.json)
+  preserves that width comparison rather than hiding it.
+- [`eval_results/virtax-split-runtime.json`](eval_results/virtax-split-runtime.json)
+  and [`eval_results/virtax-split-inventory.json`](eval_results/virtax-split-inventory.json)
+  — fresh checksum-verified Bun runtime point `pnt_9d9ee6b383b553edc3ec`, one
+  control node, one serving worker, and an empty machine inventory after
+  cleanup.
+- [`eval_results/virtax-split-inferathon-demo.json`](eval_results/virtax-split-inferathon-demo.json)
+  — the full Hono workflow re-run on the split topology: clean change landed,
+  semantic regression rejected, unsafe intake blocked, and three overlapping
+  tasks queued then landed serially.
+- [`eval_results/virtax-split-stability.json`](eval_results/virtax-split-stability.json)
+  — 10/10 repeated point-resumed Hono gates on the split worker, mean
+  **1.588 s**, plus a live verifier-control probe in which a candidate override
+  was stripped and never executed.
+
+The original single-node virtax evidence remains useful comparison evidence:
 
 - [`eval_results/virtax-point-smoke.json`](eval_results/virtax-point-smoke.json)
   — one live gate resumed from the captured runtime point in **1.13 seconds**;
@@ -181,6 +219,15 @@ virtax-specific pieces:
   plus captured-point workflow for the Hono verification workload.
 - `scripts/virtax-stability.ts` — repeated live Hono gate measurement plus a
   live verifier-control probe.
+- `scripts/virtax-merge-replay.ts` / `scripts/virtax-replay-scenario.ts` —
+  live counterfactual merge replay through the real Git merge, rollback and
+  repair path.
+- `scripts/virtax-replay-evidence.ts` / `scripts/check-virtax-replay.ts` —
+  strict evidence schema and independent consistency checker.
+- `scripts/render-virtax-replay-svg.ts` — validated visual evidence renderer;
+  it refuses to render if replay and inventory evidence disagree.
+- `scripts/test-virtax-merge-replay.ts` — offline real-Git merge/rollback
+  regressions with simulated VM observations and tamper cases.
 
 Run it on a virtax control node (the direct/private control endpoint is a host
 or address such as `10.x.x.x`, not an `https://` public API name):
@@ -218,6 +265,20 @@ PORT=8791 npm run dev:node
 TRIBUTARY_URL=http://127.0.0.1:8791 \
 INFERATHON_EVIDENCE=eval_results/virtax-point-inferathon-demo.json \
 npm run demo:inferathon
+```
+
+Run the live counterfactual merge replay after provisioning the same runtime
+point and preparing the pinned Hono target:
+
+```sh
+TRIBUTARY_SANDBOX=virtax \
+VIRTAX_GATE_POINT_ID="$RUNTIME_POINT" \
+TRIBUTARY_TARGET_REPO=/tmp/hono-target \
+TRIBUTARY_VERIFY_COMMAND="$VERIFY" \
+VIRTAX_REPLAY_EVIDENCE=/tmp/virtax-merge-replay.json \
+npm run replay:virtax
+
+npm run check:virtax-replay -- /tmp/virtax-merge-replay.json
 ```
 
 For the slower non-point fallback, omit `VIRTAX_GATE_POINT_ID` and set

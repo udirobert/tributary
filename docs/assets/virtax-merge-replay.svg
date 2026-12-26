@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780">
+<defs>
+  <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+    <stop offset="0" stop-color="#08111f"/>
+    <stop offset="1" stop-color="#101a2e"/>
+  </linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="7" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#69a8ff"/>
+  </marker>
+  <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#30c48d"/>
+  </marker>
+</defs>
+<rect width="1200" height="780" fill="url(#bg)"/>
+<circle cx="1030" cy="80" r="170" fill="#69a8ff" opacity="0.07"/>
+<circle cx="120" cy="680" r="210" fill="#30c48d" opacity="0.05"/>
+<text x="48" y="48" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="31" font-weight="900" text-anchor="start" letter-spacing="0.5">TWO GREEN BRANCHES. ONE RED MERGE.</text>
+<text x="48" y="76" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" font-weight="400" text-anchor="start">Counterfactual confluence · live virtax replay · 26 Dec 2026 · pinned Hono 717dc17c</text>
+<rect x="48" y="104" width="246" height="290" rx="16" fill="#182a46" stroke="#3b4d6d" opacity="1"/>
+<text x="72" y="136" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" font-weight="800" text-anchor="start">captured runtime point</text>
+<text x="72" y="166" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" text-anchor="start">pnt_9d9ee6b383b5…</text>
+<text x="72" y="196" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="400" text-anchor="start">one immutable machine state</text>
+<text x="72" y="234" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="400" text-anchor="start">each gate receives</text>
+<text x="72" y="256" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="700" text-anchor="start">a fresh copy-on-write disk</text>
+<text x="72" y="294" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" text-anchor="start">1 vCPU · 1 GiB · no NIC</text>
+<text x="72" y="326" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="400" text-anchor="start">serving worker: worker-0</text>
+<text x="72" y="350" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="400" text-anchor="start">control plane: separate host</text>
+<path d="M294 167 C326 167 324 137 352 137" stroke="#69a8ff" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.65"/>
+<path d="M294 219 C326 219 324 213 352 213" stroke="#69a8ff" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.65"/>
+<path d="M294 271 C326 271 324 289 352 289" stroke="#69a8ff" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.65"/>
+<path d="M294 323 C326 323 324 365 352 365" stroke="#69a8ff" stroke-width="2" fill="none" marker-end="url(#arrow)" opacity="0.65"/>
+<rect x="352" y="105" width="798" height="64" rx="12" fill="#132239" stroke="#3b4d6d" opacity="1"/>
+<text x="374" y="129" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" font-weight="750" text-anchor="start">base tree</text>
+<text x="374" y="151" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="400" text-anchor="start">default 20 / cap 50 · tree e3e5f1fa…</text>
+
+<rect x="772" y="122" width="142" height="28" rx="8" fill="#0b352b" stroke="#30c48d" opacity="1"/>
+<text x="843" y="141" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">FWD PASS 200</text>
+<rect x="924" y="122" width="142" height="28" rx="8" fill="#0b352b" stroke="#30c48d" opacity="1"/>
+<text x="995" y="141" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">REV PASS 200</text>
+<rect x="352" y="181" width="798" height="64" rx="12" fill="#132239" stroke="#3b4d6d" opacity="1"/>
+<text x="374" y="205" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" font-weight="750" text-anchor="start">agent A alone</text>
+<text x="374" y="227" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="400" text-anchor="start">default 40 / cap 50 · tree 86901858…</text>
+<rect x="620" y="198" width="142" height="28" rx="8" fill="#0b352b" stroke="#30c48d" opacity="1"/>
+<text x="691" y="217" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">MERGE PASS 200</text>
+<rect x="772" y="198" width="142" height="28" rx="8" fill="#0b352b" stroke="#30c48d" opacity="1"/>
+<text x="843" y="217" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">FWD PASS 200</text>
+<rect x="924" y="198" width="142" height="28" rx="8" fill="#0b352b" stroke="#30c48d" opacity="1"/>
+<text x="995" y="217" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">REV PASS 200</text>
+<rect x="352" y="257" width="798" height="64" rx="12" fill="#132239" stroke="#3b4d6d" opacity="1"/>
+<text x="374" y="281" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" font-weight="750" text-anchor="start">agent B alone</text>
+<text x="374" y="303" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="400" text-anchor="start">default 20 / cap 30 · tree 1adcf98d…</text>
+
+<rect x="772" y="274" width="142" height="28" rx="8" fill="#0b352b" stroke="#30c48d" opacity="1"/>
+<text x="843" y="293" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">FWD PASS 200</text>
+<rect x="924" y="274" width="142" height="28" rx="8" fill="#0b352b" stroke="#30c48d" opacity="1"/>
+<text x="995" y="293" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">REV PASS 200</text>
+<rect x="352" y="333" width="798" height="64" rx="12" fill="#132239" stroke="#3b4d6d" opacity="1"/>
+<text x="374" y="357" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" font-weight="750" text-anchor="start">merged A+B</text>
+<text x="374" y="379" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="400" text-anchor="start">default 40 / cap 30 · tree dba21355…</text>
+<rect x="620" y="350" width="142" height="28" rx="8" fill="#4a1824" stroke="#ff6b7a" opacity="1"/>
+<text x="691" y="369" fill="#ff6b7a" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">MERGE FAIL 400</text>
+<rect x="772" y="350" width="142" height="28" rx="8" fill="#4a1824" stroke="#ff6b7a" opacity="1"/>
+<text x="843" y="369" fill="#ff6b7a" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">FWD FAIL 400</text>
+<rect x="924" y="350" width="142" height="28" rx="8" fill="#4a1824" stroke="#ff6b7a" opacity="1"/>
+<text x="995" y="369" fill="#ff6b7a" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">REV FAIL 400</text>
+<text x="48" y="442" fill="#69a8ff" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="900" text-anchor="start" letter-spacing="1.8">TRUNK LEDGER</text>
+<text x="48" y="466" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="400" text-anchor="start">The rejected merge does not move the verified trunk.</text>
+<line x1="170" x2="405" y1="526" y2="526" stroke="#30c48d" stroke-width="3" marker-end="url(#arrowGreen)"/>
+<line x1="545" x2="905" y1="526" y2="526" stroke="#30c48d" stroke-width="3" marker-end="url(#arrowGreen)"/>
+<circle cx="140" cy="526" r="24" fill="#182a46" stroke="#69a8ff" stroke-width="2"/>
+<circle cx="480" cy="526" r="28" fill="#0b352b" stroke="#30c48d" stroke-width="3" filter="url(#glow)"/>
+<circle cx="980" cy="526" r="24" fill="#182a46" stroke="#30c48d" stroke-width="2"/>
+<text x="140" y="531" fill="#edf4ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="900" text-anchor="middle">BASE</text>
+<text x="480" y="531" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="18" font-weight="900" text-anchor="middle">A</text>
+<text x="980" y="531" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" font-weight="900" text-anchor="middle">REPAIR</text>
+<text x="140" y="572" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="400" text-anchor="middle">2c856c84…</text>
+<text x="480" y="572" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">24e9002d…</text>
+<text x="980" y="572" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="400" text-anchor="middle">de42f98a…</text>
+<text x="140" y="594" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" font-weight="400" text-anchor="middle">tree e3e5f1fa…</text>
+<text x="480" y="594" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" font-weight="400" text-anchor="middle">tree 86901858…</text>
+<text x="980" y="594" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" font-weight="400" text-anchor="middle">tree d437b7c0…</text>
+<path d="M480 554 C480 608 560 616 630 606" stroke="#ff6b7a" stroke-width="2.5" stroke-dasharray="7 7" fill="none"/>
+<rect x="635" y="576" width="264" height="54" rx="10" fill="#4a1824" stroke="#ff6b7a" opacity="1"/>
+<text x="651" y="598" fill="#ff6b7a" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="850" text-anchor="start">A+B verification FAIL / HTTP 400</text>
+<text x="651" y="617" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="400" text-anchor="start">trunk held at 24e9002d…</text>
+<text x="287" y="501" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">merge A</text>
+<text x="720" y="501" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">merge repaired B</text>
+<text x="48" y="664" fill="#69a8ff" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="900" text-anchor="start" letter-spacing="1.8">EVIDENCE READBACK</text>
+<text x="48" y="696" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="23" font-weight="850" text-anchor="start">11</text>
+<text x="48" y="718" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="400" text-anchor="start" letter-spacing="0.3">distinct KVM machines</text>
+<text x="238" y="696" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="23" font-weight="850" text-anchor="start">11</text>
+<text x="238" y="718" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="400" text-anchor="start" letter-spacing="0.3">distinct copy disks</text>
+<text x="438" y="696" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="23" font-weight="850" text-anchor="start">0</text>
+<text x="438" y="718" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="400" text-anchor="start" letter-spacing="0.3">guest network devices</text>
+<text x="676" y="696" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="23" font-weight="850" text-anchor="start">2</text>
+<text x="676" y="718" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="400" text-anchor="start" letter-spacing="0.3">max diagnostic fanout</text>
+<text x="896" y="696" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="23" font-weight="850" text-anchor="start">11/11</text>
+<text x="896" y="718" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="400" text-anchor="start" letter-spacing="0.3">cleanup readbacks green</text>
+<text x="48" y="758" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="400" text-anchor="start">Constructed application fixture layered on pinned Hono — not a Hono vulnerability. Machine-readable source: eval_results/virtax-merge-replay.json</text>
+</svg>
+

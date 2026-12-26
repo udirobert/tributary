@@ -1,0 +1,223 @@
+[
+  {
+    "width": 4,
+    "role": "base",
+    "ok": true,
+    "id": "mch_df6cf847f779db399c5e",
+    "disk": "dsk_b2f9044a5c5a685dfc6f",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 3011,
+    "verifyMs": 344,
+    "exit": 0,
+    "details": [
+      " 17 pass",
+      " 0 fail"
+    ]
+  },
+  {
+    "width": 4,
+    "role": "a",
+    "ok": true,
+    "id": "mch_77745f9ddb6c0c804564",
+    "disk": "dsk_04bfa9a8cda1c93003b6",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 2980,
+    "verifyMs": 330,
+    "exit": 0,
+    "details": [
+      " 17 pass",
+      " 0 fail"
+    ]
+  },
+  {
+    "width": 4,
+    "role": "b",
+    "ok": false,
+    "id": "mch_fa3691dbcf677c00637a",
+    "disk": "dsk_81522f62242f0cdd48f6",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 12934,
+    "verifyMs": 10285,
+    "exit": 1,
+    "details": [
+      "(fail) streaming > stream > Should call onAbort [10013.79ms]",
+      "  ^ this test timed out after 10000ms.",
+      " 16 pass",
+      " 1 fail"
+    ]
+  },
+  {
+    "width": 4,
+    "role": "combined",
+    "ok": false,
+    "id": "mch_a4c91ddc6d574e54f089",
+    "disk": "dsk_c68e7c2cf8329015b452",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 2958,
+    "verifyMs": 333,
+    "exit": 1,
+    "details": [
+      "(fail) DEFAULT_PAGE_ACCEPTED [7.26ms]",
+      " 16 pass",
+      " 1 fail"
+    ]
+  },
+  {
+    "width": 2,
+    "role": "base",
+    "ok": true,
+    "id": "mch_7fb3df4045d4bceff2c9",
+    "disk": "dsk_e24da248bfef7e9a89e0",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 1897,
+    "verifyMs": 276,
+    "exit": 0,
+    "details": [
+      " 17 pass",
+      " 0 fail"
+    ]
+  },
+  {
+    "width": 2,
+    "role": "a",
+    "ok": true,
+    "id": "mch_b442450e92fbe2b5de41",
+    "disk": "dsk_305d4c1805c0facae8ab",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 1833,
+    "verifyMs": 260,
+    "exit": 0,
+    "details": [
+      " 17 pass",
+      " 0 fail"
+    ]
+  },
+  {
+    "width": 2,
+    "role": "b",
+    "ok": true,
+    "id": "mch_2a4c8b8b76858c104774",
+    "disk": "dsk_778cad58ec72d30bc1ea",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 1905,
+    "verifyMs": 255,
+    "exit": 0,
+    "details": [
+      " 17 pass",
+      " 0 fail"
+    ]
+  },
+  {
+    "width": 2,
+    "role": "combined",
+    "ok": false,
+    "id": "mch_c842ce026f144398bed7",
+    "disk": "dsk_2d2c4b21cdf30324dbc8",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 1834,
+    "verifyMs": 248,
+    "exit": 1,
+    "details": [
+      "(fail) DEFAULT_PAGE_ACCEPTED [6.01ms]",
+      " 16 pass",
+      " 1 fail"
+    ]
+  },
+  {
+    "width": 1,
+    "role": "base",
+    "ok": true,
+    "id": "mch_f337a95a310062a86a3e",
+    "disk": "dsk_db3f9a0925d90c270de1",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 1569,
+    "verifyMs": 226,
+    "exit": 0,
+    "details": [
+      " 17 pass",
+      " 0 fail"
+    ]
+  },
+  {
+    "width": 1,
+    "role": "a",
+    "ok": true,
+    "id": "mch_88770e33f2a870068e15",
+    "disk": "dsk_31e1d70ca902703e2a75",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 1572,
+    "verifyMs": 222,
+    "exit": 0,
+    "details": [
+      " 17 pass",
+      " 0 fail"
+    ]
+  },
+  {
+    "width": 1,
+    "role": "b",
+    "ok": true,
+    "id": "mch_50f8aa2529d32b7959c2",
+    "disk": "dsk_b9fbf70a604f91c5d766",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 1539,
+    "verifyMs": 225,
+    "exit": 0,
+    "details": [
+      " 17 pass",
+      " 0 fail"
+    ]
+  },
+  {
+    "width": 1,
+    "role": "combined",
+    "ok": false,
+    "id": "mch_c77130886ba7229ab95e",
+    "disk": "dsk_84eec2e5e7cb6fac0944",
+    "point": "pnt_9d9ee6b383b553edc3ec",
+    "worker": "worker-0",
+    "networkDevices": "0",
+    "cleanup": "machine stopped and removed with its copy-on-write boot disk",
+    "ms": 1653,
+    "verifyMs": 235,
+    "exit": 1,
+    "details": [
+      "(fail) DEFAULT_PAGE_ACCEPTED [5.79ms]",
+      " 16 pass",
+      " 1 fail"
+    ]
+  }
+]

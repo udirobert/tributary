@@ -2,9 +2,69 @@
 
 This is the short reading guide for the live virtax evidence captured on
 2026-12-26. It is a digest only; the linked JSON artifacts remain the source of
-truth.
+truth. There are two generations below: the later split-host counterfactual
+merge replay is the centerpiece; the earlier single-host workflow remains
+supporting evidence.
 
-## Runtime identity
+## Centerpiece: counterfactual merge replay
+
+Read the human explanation first:
+[`docs/VIRTAX_MERGE_REPLAY.md`](../docs/VIRTAX_MERGE_REPLAY.md). The canonical
+machine-readable artifact is [`virtax-merge-replay.json`](virtax-merge-replay.json)
+(SHA-256 `7fb5f17722c2f0abe9f6f53cbffaed87748c6f0f034ba035246583d95657c780`).
+
+Two agents forked the same trunk and edited disjoint files. Each passed alone.
+Git merged them cleanly. The actual merged tree failed verification. Tributary
+rejected it, preserved the exact post-A trunk head and tree, reproduced the
+result in forward and reverse diagnostic rounds, and landed a repaired change.
+
+| tree | default / cap | HTTP | outcome |
+| --- | --- | ---: | --- |
+| base | 20 / 50 | 200 | pass 17/17 in both replay rounds |
+| A alone | 40 / 50 | 200 | serial merge gate plus both rounds pass 17/17 |
+| B alone | 20 / 30 | 200 | both replay rounds pass 17/17 |
+| merged A+B | 40 / 30 | **400** | serial merge gate plus both rounds fail 16/17 |
+| repaired candidate | 40 / 40 | 200 | lands after passing 17/17 |
+
+Infrastructure and lifecycle facts:
+
+- split control/worker virtax deployment, one serving 8 vCPU / 32 GiB-class worker;
+- captured runtime point `pnt_9d9ee6b383b553edc3ec` and boot disk
+  `dsk_f2b208547147f0cf42fb`;
+- 11 distinct machines and 11 distinct copy-on-write boot disks;
+- zero network devices in every gate;
+- operator-controlled verification in every row;
+- machine and copy-disk cleanup verified by control-plane readback;
+- post-A and post-rejection trunk both `24e9002d357fdf196d2e476683bd689d5e4f190f`,
+  with identical tree hash `869018585e638b9728a4ac4547cdc83aab691ceae3b547b27e8a3632375b8d00`;
+- repaired trunk `de42f98a8f76991382a831b82278ff49490f2db1`.
+
+Independent consistency check:
+
+```sh
+npm run check:virtax-replay -- eval_results/virtax-merge-replay.json
+```
+
+Supporting split-host artifacts:
+
+- [`virtax-split-runtime.json`](virtax-split-runtime.json) — fresh checksum-verified
+  Bun 1.4.5 runtime point provisioning;
+- [`virtax-split-inventory.json`](virtax-split-inventory.json) — control/worker
+  inventory and no remaining machines after cleanup;
+- [`virtax-split-inferathon-demo.json`](virtax-split-inferathon-demo.json) — full
+  Hono workflow re-run on the split topology;
+- [`virtax-split-stability.json`](virtax-split-stability.json) — 10/10 repeated
+  direct gates, mean 1.588 s, plus live verifier-control probe;
+- [`virtax-merge-width-probe.json`](virtax-merge-width-probe.json) — honest
+  diagnostic-width comparison showing why the final replay bounds fanout to two;
+- [`VIRTAX_SPLIT_SHA256SUMS`](VIRTAX_SPLIT_SHA256SUMS) — checksums for the six
+  split-host JSON artifacts.
+
+The checksums help detect accidental modification of the public files. They do
+not authenticate origin, and the checker is a consistency check rather than a
+cryptographic attestation.
+
+## Earlier single-host runtime identity
 
 Source artifact: [`virtax-runtime.json`](virtax-runtime.json)
 

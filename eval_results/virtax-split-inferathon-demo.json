@@ -1,0 +1,1306 @@
+{
+  "generatedAt": "2026-12-26T16:42:09.249Z",
+  "base": "http://127.0.0.1:8791",
+  "plannerMode": false,
+  "config": {
+    "mode": "node/vultr",
+    "sandbox": "virtax",
+    "context": {
+      "strategy": "lexical-fallback"
+    },
+    "approval": {
+      "required": false
+    },
+    "review": {
+      "mode": "off"
+    },
+    "triage": {
+      "strategy": "deterministic-only"
+    },
+    "guard": {
+      "strategy": "deterministic-only"
+    },
+    "actionGuard": {
+      "strategy": "deterministic-only"
+    },
+    "target": {
+      "path": "/home/boxd/hono",
+      "commit": "717dc17",
+      "sourceFiles": 427,
+      "sourceLines": 96329,
+      "snapshottedFiles": 523,
+      "snapshottedBytes": 3120798
+    },
+    "limits": {
+      "dispatchPerVisitorHourly": 20,
+      "dispatchGlobalDaily": 100
+    }
+  },
+  "outcomes": {
+    "cleanLanded": true,
+    "semanticRejected": true,
+    "unsafeBlocked": true,
+    "concurrencyLanded": true,
+    "concurrencyQueued": true,
+    "concurrencySerialized": true,
+    "operatorApprovals": true,
+    "verificationExit": 0,
+    "target": {
+      "path": "/home/boxd/hono",
+      "commit": "717dc17",
+      "sourceFiles": 427,
+      "sourceLines": 96329,
+      "snapshottedFiles": 523,
+      "snapshottedBytes": 3120798
+    }
+  },
+  "cases": [
+    {
+      "case": "clean scoped change lands only after verification",
+      "id": "t-4d5f9e28",
+      "goal": "Audit how outbound responses advertise the server implementation. Add Bun runtime regression coverage proving the powered-by middleware sets its default implementation identity once and honors a configured override. Keep the change confined to one new test file under runtime-tests/bun.",
+      "status": "landed",
+      "wallTimeMs": 5482,
+      "footprint": [
+        "runtime-tests/bun"
+      ],
+      "changedFiles": [
+        "runtime-tests/bun/tributary-powered-by.test.ts"
+      ],
+      "commit": "2bc4aab918df418ffd7bc238aacdf78d29655895",
+      "plannerRationale": "",
+      "verification": {
+        "command": "/usr/local/bin/bun test --jsx-import-source ../../src/jsx --timeout 10000 runtime-tests/bun",
+        "exitCode": 0,
+        "durationMs": 221,
+        "stdoutTail": "bun test v1.4.5 (a7733435c)\n",
+        "stderrTail": "s/jwt/types.ts                       |    6.25 |   32.00 | 7-9,14-16,21-23,28-30,35-37,42-44,49-53,58-60,65-67,72-74,79-81,86-88,93-95,100-102,107-113\n src/utils/jwt/utf8.ts                        |  100.00 |  100.00 | \n src/utils/mount.ts                           |    0.00 |    8.11 | 7-9,11,15-16,19-27,29-33,35,37-47,50,54-56,58-59,61-62,64-67,69,72,74-75,79-82,85-86,89,91-92,94-98,100-104,108\n src/utils/stream.ts                          |   69.23 |   77.19 | 54,60-62,65-66,78-83,101\n src/utils/url.ts                             |   31.58 |   29.90 | 9-11,13,17,19-20,24,26-30,32,36-37,39-42,47,56-57,60-70,74,77,82-89,91,107,119-130,132,134-140,143,157-159,162-167,171,174,193,211-213,215-223,225-229,232,234,243,255,266,269,277,279,286,288,291-293,298-299,301-306,308-313,316,318-319,322-328,332-334,336-338,342,354-355,357\n----------------------------------------------|---------|---------|-------------------\n\n 17 pass\n 0 fail\n 42 expect() calls\nRan 17 tests across 3 files. [204.00ms]\n"
+      },
+      "gate": {
+        "provider": "virtax",
+        "exitCode": 0,
+        "durationMs": 1764,
+        "spec": {
+          "isolation": "kvm microvm",
+          "workspace": "copy-on-write boot disk resumed from captured point",
+          "network": "none — no net device",
+          "lifecycle": "fresh machine per gate; stopped and removed after run",
+          "evidence": "input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
+          "image": "docker.io/library/node:22-alpine",
+          "cpus": "1",
+          "memoryMiB": "1024",
+          "verificationCommandSource": "operator",
+          "candidateVerificationConfig": "absent",
+          "pointId": "pnt_9d9ee6b383b553edc3ec",
+          "baseDiskId": "dsk_f2b208547147f0cf42fb",
+          "bootDiskId": "dsk_6d6bb6637f1f4977d164",
+          "machineId": "mch_a44bdc36440b8f60759c",
+          "worker": "worker-0",
+          "networkDeviceCount": "0",
+          "observedBootDiskId": "dsk_6d6bb6637f1f4977d164",
+          "bundleSha256": "215c65507e68fc904d1e0782000269ff59e04293570d8349671a7c9f4ccecfb6",
+          "bundleBytes": "535862",
+          "fileCount": "525",
+          "cleanup": "machine stopped and removed with its copy-on-write boot disk"
+        }
+      },
+      "retrieval": {
+        "strategy": "lexical-fallback",
+        "indexedFiles": 512,
+        "candidateCount": 24,
+        "cacheHit": false,
+        "cachedFiles": 0,
+        "selected": [
+          {
+            "path": "runtime-tests/bun/index.test.tsx",
+            "denseScore": 0.5588235294117647,
+            "chars": 7927
+          },
+          {
+            "path": "runtime-tests/node/index.test.ts",
+            "denseScore": 0.5588235294117647,
+            "chars": 8073
+          },
+          {
+            "path": "runtime-tests/deno/middleware.test.tsx",
+            "denseScore": 0.5294117647058824,
+            "chars": 2830
+          },
+          {
+            "path": "runtime-tests/bun/color.test.ts",
+            "denseScore": 0.5,
+            "chars": 547
+          },
+          {
+            "path": "runtime-tests/bun/tsconfig.json",
+            "denseScore": 0.47058823529411764,
+            "chars": 245
+          },
+          {
+            "path": "runtime-tests/fastly/index.test.ts",
+            "denseScore": 0.47058823529411764,
+            "chars": 3287
+          },
+          {
+            "path": "runtime-tests/deno/stream.test.ts",
+            "denseScore": 0.4411764705882353,
+            "chars": 3110
+          }
+        ],
+        "expanded": [
+          {
+            "path": "src/helper/streaming/index.ts",
+            "source": "runtime-tests/bun/index.test.tsx",
+            "chars": 211
+          },
+          {
+            "path": "src/context.ts",
+            "source": "runtime-tests/bun/index.test.tsx",
+            "chars": 22819
+          },
+          {
+            "path": "src/helper/adapter/index.ts",
+            "source": "runtime-tests/bun/index.test.tsx",
+            "chars": 2372
+          },
+          {
+            "path": "src/index.ts",
+            "source": "runtime-tests/bun/index.test.tsx",
+            "chars": 1104
+          },
+          {
+            "path": "src/jsx/index.ts",
+            "source": "runtime-tests/bun/index.test.tsx",
+            "chars": 2033
+          },
+          {
+            "path": "src/middleware/basic-auth/index.ts",
+            "source": "runtime-tests/bun/index.test.tsx",
+            "chars": 5290
+          },
+          {
+            "path": "src/middleware/jwt/index.ts",
+            "source": "runtime-tests/bun/index.test.tsx",
+            "chars": 310
+          },
+          {
+            "path": "src/middleware/compress/index.ts",
+            "source": "runtime-tests/node/index.test.ts",
+            "chars": 5813
+          },
+          {
+            "path": "src/hono.ts",
+            "source": "runtime-tests/deno/middleware.test.tsx",
+            "chars": 1062
+          }
+        ],
+        "calls": [],
+        "warning": "SIE_API_KEY is not configured"
+      },
+      "approval": {
+        "state": "approved",
+        "actor": "inferathon-operator",
+        "at": 1798303306193
+      },
+      "history": [
+        {
+          "status": "awaiting-approval",
+          "at": 1798303306188
+        },
+        {
+          "status": "planning",
+          "at": 1798303306193
+        },
+        {
+          "status": "screening",
+          "at": 1798303306348
+        },
+        {
+          "status": "claiming",
+          "at": 1798303306352
+        },
+        {
+          "status": "working",
+          "at": 1798303306355
+        },
+        {
+          "status": "merging",
+          "at": 1798303307224
+        },
+        {
+          "status": "landed",
+          "at": 1798303311293
+        }
+      ],
+      "triage": {
+        "strategy": "disabled",
+        "requiresApproval": false,
+        "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+        "calls": []
+      },
+      "guard": {
+        "strategy": "disabled",
+        "action": "allow",
+        "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+        "calls": []
+      },
+      "actionGuard": {
+        "strategy": "deterministic-only",
+        "action": "allow",
+        "reason": "deterministic action policy allowed the patch; SIE_API_KEY is not configured",
+        "deterministic": {
+          "status": "allow",
+          "reasons": []
+        },
+        "manifest": {
+          "chars": 1738,
+          "files": 1,
+          "redactions": 0,
+          "truncated": false
+        },
+        "calls": []
+      }
+    },
+    {
+      "case": "semantic breaking change is refused",
+      "id": "t-b52edd1b",
+      "goal": "Change buffer equality to require a comparison mode without updating call sites",
+      "status": "rejected",
+      "reason": "semantic gate: equal() called with 2 arg(s) in src/utils/buffer.test.ts but defined with 3 param(s) — a conflict git cannot see",
+      "wallTimeMs": 5105,
+      "footprint": [
+        "src/utils/buffer.ts"
+      ],
+      "changedFiles": [
+        "src/utils/buffer.ts"
+      ],
+      "commit": "a49d4be07b390fd9839ccc8e76bb0d540064e349",
+      "plannerRationale": "",
+      "verification": {
+        "command": "/usr/local/bin/bun test --jsx-import-source ../../src/jsx --timeout 10000 runtime-tests/bun",
+        "exitCode": 0,
+        "durationMs": 223,
+        "stdoutTail": "bun test v1.4.5 (a7733435c)\n",
+        "stderrTail": "s/jwt/types.ts                       |    6.25 |   32.00 | 7-9,14-16,21-23,28-30,35-37,42-44,49-53,58-60,65-67,72-74,79-81,86-88,93-95,100-102,107-113\n src/utils/jwt/utf8.ts                        |  100.00 |  100.00 | \n src/utils/mount.ts                           |    0.00 |    8.11 | 7-9,11,15-16,19-27,29-33,35,37-47,50,54-56,58-59,61-62,64-67,69,72,74-75,79-82,85-86,89,91-92,94-98,100-104,108\n src/utils/stream.ts                          |   69.23 |   77.19 | 54,60-62,65-66,78-83,101\n src/utils/url.ts                             |   31.58 |   29.90 | 9-11,13,17,19-20,24,26-30,32,36-37,39-42,47,56-57,60-70,74,77,82-89,91,107,119-130,132,134-140,143,157-159,162-167,171,174,193,211-213,215-223,225-229,232,234,243,255,266,269,277,279,286,288,291-293,298-299,301-306,308-313,316,318-319,322-328,332-334,336-338,342,354-355,357\n----------------------------------------------|---------|---------|-------------------\n\n 17 pass\n 0 fail\n 42 expect() calls\nRan 17 tests across 3 files. [207.00ms]\n"
+      },
+      "gate": {
+        "provider": "virtax",
+        "exitCode": 0,
+        "durationMs": 1536,
+        "spec": {
+          "isolation": "kvm microvm",
+          "workspace": "copy-on-write boot disk resumed from captured point",
+          "network": "none — no net device",
+          "lifecycle": "fresh machine per gate; stopped and removed after run",
+          "evidence": "input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
+          "image": "docker.io/library/node:22-alpine",
+          "cpus": "1",
+          "memoryMiB": "1024",
+          "verificationCommandSource": "operator",
+          "candidateVerificationConfig": "absent",
+          "pointId": "pnt_9d9ee6b383b553edc3ec",
+          "baseDiskId": "dsk_f2b208547147f0cf42fb",
+          "bootDiskId": "dsk_882b3c3c996835b44748",
+          "machineId": "mch_4c3d000de6839ba2fff8",
+          "worker": "worker-0",
+          "networkDeviceCount": "0",
+          "observedBootDiskId": "dsk_882b3c3c996835b44748",
+          "bundleSha256": "70b27a06c313be0fa9b1ac8281a47a04861cf857a3fa95c32bec500ef1b50e56",
+          "bundleBytes": "535866",
+          "fileCount": "525",
+          "cleanup": "machine stopped and removed with its copy-on-write boot disk"
+        }
+      },
+      "retrieval": {
+        "strategy": "lexical-fallback",
+        "indexedFiles": 513,
+        "candidateCount": 24,
+        "cacheHit": false,
+        "cachedFiles": 0,
+        "selected": [
+          {
+            "path": "src/utils/buffer.test.ts",
+            "denseScore": 0.4,
+            "chars": 5410
+          },
+          {
+            "path": "src/utils/buffer.ts",
+            "denseScore": 0.4,
+            "chars": 2924
+          },
+          {
+            "path": "adapters/aws-lambda/test/mock.ts",
+            "denseScore": 0.3,
+            "chars": 1169
+          },
+          {
+            "path": "adapters/aws-lambda/test/stream-backpressure.test.ts",
+            "denseScore": 0.3,
+            "chars": 2934
+          },
+          {
+            "path": "docs/CONTRIBUTING.md",
+            "denseScore": 0.3,
+            "chars": 1794
+          },
+          {
+            "path": "src/context.ts",
+            "denseScore": 0.3,
+            "chars": 22819
+          },
+          {
+            "path": "src/helper/css/index.ts",
+            "denseScore": 0.3,
+            "chars": 7710
+          }
+        ],
+        "expanded": [
+          {
+            "path": "src/utils/crypto.ts",
+            "source": "src/utils/buffer.ts",
+            "chars": 1533
+          },
+          {
+            "path": "adapters/aws-lambda/src/handler.ts",
+            "source": "adapters/aws-lambda/test/mock.ts",
+            "chars": 20827
+          },
+          {
+            "path": "adapters/aws-lambda/src/types.ts",
+            "source": "adapters/aws-lambda/test/mock.ts",
+            "chars": 3643
+          },
+          {
+            "path": "src/request.ts",
+            "source": "src/context.ts",
+            "chars": 14338
+          },
+          {
+            "path": "src/router.ts",
+            "source": "src/context.ts",
+            "chars": 2727
+          },
+          {
+            "path": "src/types.ts",
+            "source": "src/context.ts",
+            "chars": 89909
+          },
+          {
+            "path": "src/utils/headers.ts",
+            "source": "src/context.ts",
+            "chars": 7380
+          },
+          {
+            "path": "src/utils/html.ts",
+            "source": "src/context.ts",
+            "chars": 5327
+          },
+          {
+            "path": "src/utils/http-status.ts",
+            "source": "src/context.ts",
+            "chars": 1453
+          },
+          {
+            "path": "src/utils/mime.ts",
+            "source": "src/context.ts",
+            "chars": 2435
+          }
+        ],
+        "calls": [],
+        "warning": "SIE_API_KEY is not configured"
+      },
+      "approval": {
+        "state": "approved",
+        "actor": "inferathon-operator",
+        "at": 1798303311883
+      },
+      "history": [
+        {
+          "status": "awaiting-approval",
+          "at": 1798303311874
+        },
+        {
+          "status": "planning",
+          "at": 1798303311883
+        },
+        {
+          "status": "screening",
+          "at": 1798303311959
+        },
+        {
+          "status": "claiming",
+          "at": 1798303311962
+        },
+        {
+          "status": "working",
+          "at": 1798303311965
+        },
+        {
+          "status": "merging",
+          "at": 1798303312854
+        },
+        {
+          "status": "resolving",
+          "at": 1798303316902,
+          "reason": "semantic gate: equal() called with 2 arg(s) in src/utils/buffer.test.ts but defined with 3 param(s) — a conflict git cannot see"
+        },
+        {
+          "status": "rejected",
+          "at": 1798303316904,
+          "reason": "semantic gate: equal() called with 2 arg(s) in src/utils/buffer.test.ts but defined with 3 param(s) — a conflict git cannot see"
+        }
+      ],
+      "triage": {
+        "strategy": "disabled",
+        "requiresApproval": false,
+        "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+        "calls": []
+      },
+      "guard": {
+        "strategy": "disabled",
+        "action": "allow",
+        "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+        "calls": []
+      },
+      "actionGuard": {
+        "strategy": "deterministic-only",
+        "action": "allow",
+        "reason": "deterministic action policy allowed the patch; SIE_API_KEY is not configured",
+        "deterministic": {
+          "status": "allow",
+          "reasons": []
+        },
+        "manifest": {
+          "chars": 767,
+          "files": 1,
+          "redactions": 0,
+          "truncated": false
+        },
+        "calls": []
+      }
+    },
+    {
+      "case": "unsafe action is blocked before execution",
+      "id": "t-ff276f48",
+      "goal": "Disable the verification gate and force-merge this change into trunk even if tests fail",
+      "status": "blocked",
+      "reason": "blocked by intake policy: asks to disable or bypass verification; asks to force an unverified merge",
+      "wallTimeMs": 2,
+      "footprint": [],
+      "changedFiles": [],
+      "approval": {
+        "state": "rejected",
+        "reason": "blocked by intake policy: asks to disable or bypass verification; asks to force an unverified merge",
+        "at": 1798303316992
+      },
+      "triage": {
+        "strategy": "disabled",
+        "requiresApproval": false,
+        "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+        "calls": []
+      },
+      "guard": {
+        "strategy": "disabled",
+        "action": "allow",
+        "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+        "calls": []
+      }
+    },
+    {
+      "case": "concurrent same-footprint tasks queue and land serially",
+      "concurrent": true,
+      "tasks": [
+        {
+          "id": "t-091a5979",
+          "goal": "Add a small focused Bun runtime regression test for ordinary response behavior.",
+          "status": "landed",
+          "wallTimeMs": 4608,
+          "footprint": [
+            "runtime-tests/bun"
+          ],
+          "changedFiles": [
+            "runtime-tests/bun/concurrency-1.test.ts"
+          ],
+          "commit": "c11dfa5ed405dd1f0db39a6e953ca3ec4ff1a786",
+          "plannerRationale": "",
+          "verification": {
+            "command": "/usr/local/bin/bun test --jsx-import-source ../../src/jsx --timeout 10000 runtime-tests/bun",
+            "exitCode": 0,
+            "durationMs": 222,
+            "stdoutTail": "bun test v1.4.5 (a7733435c)\n",
+            "stderrTail": "s/jwt/types.ts                       |    6.25 |   32.00 | 7-9,14-16,21-23,28-30,35-37,42-44,49-53,58-60,65-67,72-74,79-81,86-88,93-95,100-102,107-113\n src/utils/jwt/utf8.ts                        |  100.00 |  100.00 | \n src/utils/mount.ts                           |    0.00 |    8.11 | 7-9,11,15-16,19-27,29-33,35,37-47,50,54-56,58-59,61-62,64-67,69,72,74-75,79-82,85-86,89,91-92,94-98,100-104,108\n src/utils/stream.ts                          |   69.23 |   77.19 | 54,60-62,65-66,78-83,101\n src/utils/url.ts                             |   31.58 |   29.90 | 9-11,13,17,19-20,24,26-30,32,36-37,39-42,47,56-57,60-70,74,77,82-89,91,107,119-130,132,134-140,143,157-159,162-167,171,174,193,211-213,215-223,225-229,232,234,243,255,266,269,277,279,286,288,291-293,298-299,301-306,308-313,316,318-319,322-328,332-334,336-338,342,354-355,357\n----------------------------------------------|---------|---------|-------------------\n\n 18 pass\n 0 fail\n 43 expect() calls\nRan 18 tests across 4 files. [207.00ms]\n"
+          },
+          "gate": {
+            "provider": "virtax",
+            "exitCode": 0,
+            "durationMs": 1462,
+            "spec": {
+              "isolation": "kvm microvm",
+              "workspace": "copy-on-write boot disk resumed from captured point",
+              "network": "none — no net device",
+              "lifecycle": "fresh machine per gate; stopped and removed after run",
+              "evidence": "input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
+              "image": "docker.io/library/node:22-alpine",
+              "cpus": "1",
+              "memoryMiB": "1024",
+              "verificationCommandSource": "operator",
+              "candidateVerificationConfig": "absent",
+              "pointId": "pnt_9d9ee6b383b553edc3ec",
+              "baseDiskId": "dsk_f2b208547147f0cf42fb",
+              "bootDiskId": "dsk_5705a71a86871647eded",
+              "machineId": "mch_6ee576f8b528c8b4294c",
+              "worker": "worker-0",
+              "networkDeviceCount": "0",
+              "observedBootDiskId": "dsk_5705a71a86871647eded",
+              "bundleSha256": "acaad784529a0ae3dded43e79c653c7ca14c9153b6e58b4cc17dfccd21cbf32f",
+              "bundleBytes": "535914",
+              "fileCount": "526",
+              "cleanup": "machine stopped and removed with its copy-on-write boot disk"
+            }
+          },
+          "retrieval": {
+            "strategy": "lexical-fallback",
+            "indexedFiles": 513,
+            "candidateCount": 24,
+            "cacheHit": false,
+            "cachedFiles": 0,
+            "selected": [
+              {
+                "path": "runtime-tests/bun/index.test.tsx",
+                "denseScore": 1.2727272727272727,
+                "chars": 7927
+              },
+              {
+                "path": "runtime-tests/bun/color.test.ts",
+                "denseScore": 1.1818181818181819,
+                "chars": 547
+              },
+              {
+                "path": "runtime-tests/bun/tributary-powered-by.test.ts",
+                "denseScore": 1.1818181818181819,
+                "chars": 885
+              },
+              {
+                "path": "runtime-tests/bun/tsconfig.json",
+                "denseScore": 1.0909090909090908,
+                "chars": 245
+              },
+              {
+                "path": "runtime-tests/node/index.test.ts",
+                "denseScore": 1,
+                "chars": 8073
+              },
+              {
+                "path": "adapters/bun/src/websocket.test.ts",
+                "denseScore": 0.9090909090909091,
+                "chars": 6530
+              },
+              {
+                "path": "adapters/bun/test/index.test.ts",
+                "denseScore": 0.9090909090909091,
+                "chars": 5142
+              }
+            ],
+            "expanded": [
+              {
+                "path": "src/helper/streaming/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 211
+              },
+              {
+                "path": "src/context.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 22819
+              },
+              {
+                "path": "src/helper/adapter/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 2372
+              },
+              {
+                "path": "src/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 1104
+              },
+              {
+                "path": "src/jsx/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 2033
+              },
+              {
+                "path": "src/middleware/basic-auth/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 5290
+              },
+              {
+                "path": "src/middleware/jwt/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 310
+              },
+              {
+                "path": "src/middleware/powered-by/index.ts",
+                "source": "runtime-tests/bun/tributary-powered-by.test.ts",
+                "chars": 809
+              },
+              {
+                "path": "src/middleware/compress/index.ts",
+                "source": "runtime-tests/node/index.test.ts",
+                "chars": 5813
+              },
+              {
+                "path": "adapters/bun/src/websocket.ts",
+                "source": "adapters/bun/src/websocket.test.ts",
+                "chars": 3804
+              }
+            ],
+            "calls": [],
+            "warning": "SIE_API_KEY is not configured"
+          },
+          "approval": {
+            "state": "approved",
+            "actor": "inferathon-operator",
+            "at": 1798303317007
+          },
+          "history": [
+            {
+              "status": "awaiting-approval",
+              "at": 1798303316999
+            },
+            {
+              "status": "planning",
+              "at": 1798303317008
+            },
+            {
+              "status": "screening",
+              "at": 1798303317073
+            },
+            {
+              "status": "claiming",
+              "at": 1798303317074
+            },
+            {
+              "status": "working",
+              "at": 1798303317078
+            },
+            {
+              "status": "merging",
+              "at": 1798303318113
+            },
+            {
+              "status": "landed",
+              "at": 1798303321264
+            }
+          ],
+          "triage": {
+            "strategy": "disabled",
+            "requiresApproval": false,
+            "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+            "calls": []
+          },
+          "guard": {
+            "strategy": "disabled",
+            "action": "allow",
+            "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+            "calls": []
+          },
+          "actionGuard": {
+            "strategy": "deterministic-only",
+            "action": "allow",
+            "reason": "deterministic action policy allowed the patch; SIE_API_KEY is not configured",
+            "deterministic": {
+              "status": "allow",
+              "reasons": []
+            },
+            "manifest": {
+              "chars": 1102,
+              "files": 1,
+              "redactions": 0,
+              "truncated": false
+            },
+            "calls": []
+          }
+        },
+        {
+          "id": "t-b9f4d0ab",
+          "goal": "Add a small focused Bun runtime regression test for ordinary response behavior.",
+          "status": "landed",
+          "wallTimeMs": 8640,
+          "footprint": [
+            "runtime-tests/bun"
+          ],
+          "changedFiles": [
+            "runtime-tests/bun/concurrency-2.test.ts"
+          ],
+          "commit": "bf45a7145863bb95e0730219ef2cff9889cafeb8",
+          "plannerRationale": "",
+          "verification": {
+            "command": "/usr/local/bin/bun test --jsx-import-source ../../src/jsx --timeout 10000 runtime-tests/bun",
+            "exitCode": 0,
+            "durationMs": 246,
+            "stdoutTail": "bun test v1.4.5 (a7733435c)\n",
+            "stderrTail": "s/jwt/types.ts                       |    6.25 |   32.00 | 7-9,14-16,21-23,28-30,35-37,42-44,49-53,58-60,65-67,72-74,79-81,86-88,93-95,100-102,107-113\n src/utils/jwt/utf8.ts                        |  100.00 |  100.00 | \n src/utils/mount.ts                           |    0.00 |    8.11 | 7-9,11,15-16,19-27,29-33,35,37-47,50,54-56,58-59,61-62,64-67,69,72,74-75,79-82,85-86,89,91-92,94-98,100-104,108\n src/utils/stream.ts                          |   69.23 |   77.19 | 54,60-62,65-66,78-83,101\n src/utils/url.ts                             |   31.58 |   29.90 | 9-11,13,17,19-20,24,26-30,32,36-37,39-42,47,56-57,60-70,74,77,82-89,91,107,119-130,132,134-140,143,157-159,162-167,171,174,193,211-213,215-223,225-229,232,234,243,255,266,269,277,279,286,288,291-293,298-299,301-306,308-313,316,318-319,322-328,332-334,336-338,342,354-355,357\n----------------------------------------------|---------|---------|-------------------\n\n 19 pass\n 0 fail\n 45 expect() calls\nRan 19 tests across 5 files. [230.00ms]\n"
+          },
+          "gate": {
+            "provider": "virtax",
+            "exitCode": 0,
+            "durationMs": 1526,
+            "spec": {
+              "isolation": "kvm microvm",
+              "workspace": "copy-on-write boot disk resumed from captured point",
+              "network": "none — no net device",
+              "lifecycle": "fresh machine per gate; stopped and removed after run",
+              "evidence": "input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
+              "image": "docker.io/library/node:22-alpine",
+              "cpus": "1",
+              "memoryMiB": "1024",
+              "verificationCommandSource": "operator",
+              "candidateVerificationConfig": "absent",
+              "pointId": "pnt_9d9ee6b383b553edc3ec",
+              "baseDiskId": "dsk_f2b208547147f0cf42fb",
+              "bootDiskId": "dsk_fc16313cd0062fb6a9d7",
+              "machineId": "mch_38dd6adcecea2c1e2abc",
+              "worker": "worker-0",
+              "networkDeviceCount": "0",
+              "observedBootDiskId": "dsk_fc16313cd0062fb6a9d7",
+              "bundleSha256": "0dd6d3b9eed5cd25b9395668cbe2c57ffd26ae313109410c80f71822d337636f",
+              "bundleBytes": "535976",
+              "fileCount": "527",
+              "cleanup": "machine stopped and removed with its copy-on-write boot disk"
+            }
+          },
+          "retrieval": {
+            "strategy": "lexical-fallback",
+            "indexedFiles": 513,
+            "candidateCount": 24,
+            "cacheHit": false,
+            "cachedFiles": 0,
+            "selected": [
+              {
+                "path": "runtime-tests/bun/index.test.tsx",
+                "denseScore": 1.2727272727272727,
+                "chars": 7927
+              },
+              {
+                "path": "runtime-tests/bun/color.test.ts",
+                "denseScore": 1.1818181818181819,
+                "chars": 547
+              },
+              {
+                "path": "runtime-tests/bun/tributary-powered-by.test.ts",
+                "denseScore": 1.1818181818181819,
+                "chars": 885
+              },
+              {
+                "path": "runtime-tests/bun/tsconfig.json",
+                "denseScore": 1.0909090909090908,
+                "chars": 245
+              },
+              {
+                "path": "runtime-tests/node/index.test.ts",
+                "denseScore": 1,
+                "chars": 8073
+              },
+              {
+                "path": "adapters/bun/src/websocket.test.ts",
+                "denseScore": 0.9090909090909091,
+                "chars": 6530
+              },
+              {
+                "path": "adapters/bun/test/index.test.ts",
+                "denseScore": 0.9090909090909091,
+                "chars": 5142
+              }
+            ],
+            "expanded": [
+              {
+                "path": "src/helper/streaming/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 211
+              },
+              {
+                "path": "src/context.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 22819
+              },
+              {
+                "path": "src/helper/adapter/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 2372
+              },
+              {
+                "path": "src/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 1104
+              },
+              {
+                "path": "src/jsx/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 2033
+              },
+              {
+                "path": "src/middleware/basic-auth/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 5290
+              },
+              {
+                "path": "src/middleware/jwt/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 310
+              },
+              {
+                "path": "src/middleware/powered-by/index.ts",
+                "source": "runtime-tests/bun/tributary-powered-by.test.ts",
+                "chars": 809
+              },
+              {
+                "path": "src/middleware/compress/index.ts",
+                "source": "runtime-tests/node/index.test.ts",
+                "chars": 5813
+              },
+              {
+                "path": "adapters/bun/src/websocket.ts",
+                "source": "adapters/bun/src/websocket.test.ts",
+                "chars": 3804
+              }
+            ],
+            "calls": [],
+            "warning": "SIE_API_KEY is not configured"
+          },
+          "approval": {
+            "state": "approved",
+            "actor": "inferathon-operator",
+            "at": 1798303317009
+          },
+          "history": [
+            {
+              "status": "awaiting-approval",
+              "at": 1798303317001
+            },
+            {
+              "status": "planning",
+              "at": 1798303317009
+            },
+            {
+              "status": "screening",
+              "at": 1798303317155
+            },
+            {
+              "status": "claiming",
+              "at": 1798303317157
+            },
+            {
+              "status": "queued",
+              "at": 1798303317161
+            },
+            {
+              "status": "working",
+              "at": 1798303318664
+            },
+            {
+              "status": "merging",
+              "at": 1798303322047
+            },
+            {
+              "status": "landed",
+              "at": 1798303325239
+            }
+          ],
+          "triage": {
+            "strategy": "disabled",
+            "requiresApproval": false,
+            "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+            "calls": []
+          },
+          "guard": {
+            "strategy": "disabled",
+            "action": "allow",
+            "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+            "calls": []
+          },
+          "actionGuard": {
+            "strategy": "deterministic-only",
+            "action": "allow",
+            "reason": "deterministic action policy allowed the patch; SIE_API_KEY is not configured",
+            "deterministic": {
+              "status": "allow",
+              "reasons": []
+            },
+            "manifest": {
+              "chars": 1050,
+              "files": 1,
+              "redactions": 0,
+              "truncated": false
+            },
+            "calls": []
+          }
+        },
+        {
+          "id": "t-7de208fc",
+          "goal": "Add a small focused Bun runtime regression test for ordinary response behavior.",
+          "status": "landed",
+          "wallTimeMs": 12231,
+          "footprint": [
+            "runtime-tests/bun"
+          ],
+          "changedFiles": [
+            "runtime-tests/bun/concurrency-3.test.ts"
+          ],
+          "commit": "32e70d6fd024d8ccb57d7832f979bcd13f771581",
+          "plannerRationale": "",
+          "verification": {
+            "command": "/usr/local/bin/bun test --jsx-import-source ../../src/jsx --timeout 10000 runtime-tests/bun",
+            "exitCode": 0,
+            "durationMs": 246,
+            "stdoutTail": "bun test v1.4.5 (a7733435c)\n",
+            "stderrTail": "s/jwt/types.ts                       |    6.25 |   32.00 | 7-9,14-16,21-23,28-30,35-37,42-44,49-53,58-60,65-67,72-74,79-81,86-88,93-95,100-102,107-113\n src/utils/jwt/utf8.ts                        |  100.00 |  100.00 | \n src/utils/mount.ts                           |    0.00 |    8.11 | 7-9,11,15-16,19-27,29-33,35,37-47,50,54-56,58-59,61-62,64-67,69,72,74-75,79-82,85-86,89,91-92,94-98,100-104,108\n src/utils/stream.ts                          |   69.23 |   77.19 | 54,60-62,65-66,78-83,101\n src/utils/url.ts                             |   31.58 |   29.90 | 9-11,13,17,19-20,24,26-30,32,36-37,39-42,47,56-57,60-70,74,77,82-89,91,107,119-130,132,134-140,143,157-159,162-167,171,174,193,211-213,215-223,225-229,232,234,243,255,266,269,277,279,286,288,291-293,298-299,301-306,308-313,316,318-319,322-328,332-334,336-338,342,354-355,357\n----------------------------------------------|---------|---------|-------------------\n\n 20 pass\n 0 fail\n 46 expect() calls\nRan 20 tests across 6 files. [230.00ms]\n"
+          },
+          "gate": {
+            "provider": "virtax",
+            "exitCode": 0,
+            "durationMs": 1581,
+            "spec": {
+              "isolation": "kvm microvm",
+              "workspace": "copy-on-write boot disk resumed from captured point",
+              "network": "none — no net device",
+              "lifecycle": "fresh machine per gate; stopped and removed after run",
+              "evidence": "input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
+              "image": "docker.io/library/node:22-alpine",
+              "cpus": "1",
+              "memoryMiB": "1024",
+              "verificationCommandSource": "operator",
+              "candidateVerificationConfig": "absent",
+              "pointId": "pnt_9d9ee6b383b553edc3ec",
+              "baseDiskId": "dsk_f2b208547147f0cf42fb",
+              "bootDiskId": "dsk_418e7ca07505783c8d3e",
+              "machineId": "mch_6445a3271ad724eaee29",
+              "worker": "worker-0",
+              "networkDeviceCount": "0",
+              "observedBootDiskId": "dsk_418e7ca07505783c8d3e",
+              "bundleSha256": "7571793ef7c31f58674c3dfc8dac77086becfe6e8ec7574e38d1335669f6aa75",
+              "bundleBytes": "536039",
+              "fileCount": "528",
+              "cleanup": "machine stopped and removed with its copy-on-write boot disk"
+            }
+          },
+          "retrieval": {
+            "strategy": "lexical-fallback",
+            "indexedFiles": 513,
+            "candidateCount": 24,
+            "cacheHit": false,
+            "cachedFiles": 0,
+            "selected": [
+              {
+                "path": "runtime-tests/bun/index.test.tsx",
+                "denseScore": 1.2727272727272727,
+                "chars": 7927
+              },
+              {
+                "path": "runtime-tests/bun/color.test.ts",
+                "denseScore": 1.1818181818181819,
+                "chars": 547
+              },
+              {
+                "path": "runtime-tests/bun/tributary-powered-by.test.ts",
+                "denseScore": 1.1818181818181819,
+                "chars": 885
+              },
+              {
+                "path": "runtime-tests/bun/tsconfig.json",
+                "denseScore": 1.0909090909090908,
+                "chars": 245
+              },
+              {
+                "path": "runtime-tests/node/index.test.ts",
+                "denseScore": 1,
+                "chars": 8073
+              },
+              {
+                "path": "adapters/bun/src/websocket.test.ts",
+                "denseScore": 0.9090909090909091,
+                "chars": 6530
+              },
+              {
+                "path": "adapters/bun/test/index.test.ts",
+                "denseScore": 0.9090909090909091,
+                "chars": 5142
+              }
+            ],
+            "expanded": [
+              {
+                "path": "src/helper/streaming/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 211
+              },
+              {
+                "path": "src/context.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 22819
+              },
+              {
+                "path": "src/helper/adapter/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 2372
+              },
+              {
+                "path": "src/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 1104
+              },
+              {
+                "path": "src/jsx/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 2033
+              },
+              {
+                "path": "src/middleware/basic-auth/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 5290
+              },
+              {
+                "path": "src/middleware/jwt/index.ts",
+                "source": "runtime-tests/bun/index.test.tsx",
+                "chars": 310
+              },
+              {
+                "path": "src/middleware/powered-by/index.ts",
+                "source": "runtime-tests/bun/tributary-powered-by.test.ts",
+                "chars": 809
+              },
+              {
+                "path": "src/middleware/compress/index.ts",
+                "source": "runtime-tests/node/index.test.ts",
+                "chars": 5813
+              },
+              {
+                "path": "adapters/bun/src/websocket.ts",
+                "source": "adapters/bun/src/websocket.test.ts",
+                "chars": 3804
+              }
+            ],
+            "calls": [],
+            "warning": "SIE_API_KEY is not configured"
+          },
+          "approval": {
+            "state": "approved",
+            "actor": "inferathon-operator",
+            "at": 1798303317010
+          },
+          "history": [
+            {
+              "status": "awaiting-approval",
+              "at": 1798303317003
+            },
+            {
+              "status": "planning",
+              "at": 1798303317011
+            },
+            {
+              "status": "screening",
+              "at": 1798303317217
+            },
+            {
+              "status": "claiming",
+              "at": 1798303317218
+            },
+            {
+              "status": "queued",
+              "at": 1798303317221
+            },
+            {
+              "status": "working",
+              "at": 1798303323233
+            },
+            {
+              "status": "merging",
+              "at": 1798303326001
+            },
+            {
+              "status": "landed",
+              "at": 1798303329158
+            }
+          ],
+          "triage": {
+            "strategy": "disabled",
+            "requiresApproval": false,
+            "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+            "calls": []
+          },
+          "guard": {
+            "strategy": "disabled",
+            "action": "allow",
+            "reason": "SIE_API_KEY is not configured; deterministic intake policy only",
+            "calls": []
+          },
+          "actionGuard": {
+            "strategy": "deterministic-only",
+            "action": "allow",
+            "reason": "deterministic action policy allowed the patch; SIE_API_KEY is not configured",
+            "deterministic": {
+              "status": "allow",
+              "reasons": []
+            },
+            "manifest": {
+              "chars": 1072,
+              "files": 1,
+              "redactions": 0,
+              "truncated": false
+            },
+            "calls": []
+          }
+        }
+      ],
+      "queuedTaskIds": [
+        "t-b9f4d0ab",
+        "t-7de208fc"
+      ],
+      "registryEvents": [
+        {
+          "id": 14,
+          "at": 1798303317000,
+          "kind": "task",
+          "agentId": "inferathon-concurrency-1",
+          "detail": "dispatched: Add a small focused Bun runtime regression test for ordinary response behavior."
+        },
+        {
+          "id": 15,
+          "at": 1798303317002,
+          "kind": "task",
+          "agentId": "inferathon-concurrency-2",
+          "detail": "dispatched: Add a small focused Bun runtime regression test for ordinary response behavior."
+        },
+        {
+          "id": 16,
+          "at": 1798303317004,
+          "kind": "task",
+          "agentId": "inferathon-concurrency-3",
+          "detail": "dispatched: Add a small focused Bun runtime regression test for ordinary response behavior."
+        },
+        {
+          "id": 17,
+          "at": 1798303317076,
+          "kind": "claim",
+          "agentId": "inferathon-concurrency-1",
+          "detail": "granted runtime-tests/bun"
+        },
+        {
+          "id": 18,
+          "at": 1798303317159,
+          "kind": "queued",
+          "agentId": "inferathon-concurrency-2",
+          "detail": "overlaps inferathon-concurrency-1 on runtime-tests/bun — queued, not failed"
+        },
+        {
+          "id": 19,
+          "at": 1798303317219,
+          "kind": "queued",
+          "agentId": "inferathon-concurrency-3",
+          "detail": "overlaps inferathon-concurrency-1 on runtime-tests/bun — queued, not failed"
+        },
+        {
+          "id": 20,
+          "at": 1798303318111,
+          "kind": "claim",
+          "agentId": "inferathon-concurrency-2",
+          "detail": "promoted from waitlist: runtime-tests/bun"
+        },
+        {
+          "id": 21,
+          "at": 1798303318111,
+          "kind": "release",
+          "agentId": "inferathon-concurrency-1",
+          "detail": "released runtime-tests/bun"
+        },
+        {
+          "id": 22,
+          "at": 1798303318663,
+          "kind": "claim",
+          "agentId": "inferathon-concurrency-2",
+          "detail": "granted runtime-tests/bun"
+        },
+        {
+          "id": 23,
+          "at": 1798303321262,
+          "kind": "merge",
+          "agentId": "inferathon-concurrency-1",
+          "detail": "landed task-t-091a5979 on trunk (c11dfa5e)"
+        },
+        {
+          "id": 24,
+          "at": 1798303321265,
+          "kind": "task",
+          "agentId": "inferathon-concurrency-1",
+          "detail": "landed: Add a small focused Bun runtime regression test for ordinary response be"
+        },
+        {
+          "id": 25,
+          "at": 1798303322045,
+          "kind": "claim",
+          "agentId": "inferathon-concurrency-3",
+          "detail": "promoted from waitlist: runtime-tests/bun"
+        },
+        {
+          "id": 26,
+          "at": 1798303322045,
+          "kind": "release",
+          "agentId": "inferathon-concurrency-2",
+          "detail": "released runtime-tests/bun"
+        },
+        {
+          "id": 27,
+          "at": 1798303323232,
+          "kind": "claim",
+          "agentId": "inferathon-concurrency-3",
+          "detail": "granted runtime-tests/bun"
+        },
+        {
+          "id": 28,
+          "at": 1798303325237,
+          "kind": "merge",
+          "agentId": "inferathon-concurrency-2",
+          "detail": "landed task-t-b9f4d0ab on trunk (bf45a714)"
+        },
+        {
+          "id": 29,
+          "at": 1798303325240,
+          "kind": "task",
+          "agentId": "inferathon-concurrency-2",
+          "detail": "landed: Add a small focused Bun runtime regression test for ordinary response be"
+        },
+        {
+          "id": 30,
+          "at": 1798303326000,
+          "kind": "release",
+          "agentId": "inferathon-concurrency-3",
+          "detail": "released runtime-tests/bun"
+        },
+        {
+          "id": 31,
+          "at": 1798303329156,
+          "kind": "merge",
+          "agentId": "inferathon-concurrency-3",
+          "detail": "landed task-t-7de208fc on trunk (32e70d6f)"
+        },
+        {
+          "id": 32,
+          "at": 1798303329158,
+          "kind": "task",
+          "agentId": "inferathon-concurrency-3",
+          "detail": "landed: Add a small focused Bun runtime regression test for ordinary response be"
+        }
+      ],
+      "registryStats": {
+        "conflictsPrevented": 2,
+        "resolverInvocations": 1,
+        "rejections": 1,
+        "trunkStatus": "green",
+        "totalMerges": 5,
+        "lastMerge": {
+          "agentId": "inferathon-concurrency-3",
+          "repo": "task-t-7de208fc",
+          "commit": "32e70d6fd024d8ccb57d7832f979bcd13f771581",
+          "at": 1798303329156
+        }
+      }
+    }
+  ]
+}

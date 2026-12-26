@@ -44,7 +44,8 @@
 		"check:virtax-replay": "tsx scripts/check-virtax-replay.ts",
 		"smoke:virtax": "tsx scripts/smoke-virtax.ts",
 		"provision:virtax": "tsx scripts/provision-virtax-runtime.ts",
-		"stability:virtax": "tsx scripts/virtax-stability.ts"
+		"stability:virtax": "tsx scripts/virtax-stability.ts",
+		"render:virtax-replay": "tsx scripts/render-virtax-replay-svg.ts"
 	},
 	"keywords": [],
 	"author": "",

@@ -1,5 +1,12 @@
 # virtax Holiday Hackathon — Tributary assessment
 
+> **Current reviewer path:** the split-host counterfactual merge replay is now
+> the centerpiece. Start with [`VIRTAX_JUDGES.md`](VIRTAX_JUDGES.md) and
+> [`VIRTAX_MERGE_REPLAY.md`](VIRTAX_MERGE_REPLAY.md). This file remains the
+> fuller historical decision/implementation log, so sections below preserve the
+> state of earlier host and submission decisions even where a later update
+> supersedes them.
+>
 > **Status:** core implementation, captured-point runtime path, live evidence,
 > README disclosure, the 73-second submission video, public repository, and the
 > official hand-in are green as of 2026-12-26.
@@ -73,12 +80,20 @@ The pitch should stay narrow and falsifiable:
 
 ## Implementation result — live evidence captured 2026-12-26
 
-The core virtax entry is green, including the captured-point fast path. All
-evidence below was produced inside `trib-vx-smoke-2612`, a stock 2-vCPU/8-GiB
-boxd machine running a single-node virtax 0.1.21 cluster. This is deliberately
-stronger evidence than a local mock, but it is not yet the sponsor-granted
-16-vCPU × 32-GiB shape because that grant was still not visible when the run
-executed.
+**Second-generation update, later on 2026-12-26:** the grant-backed split
+control/worker run completed successfully. Its centerpiece artifact is
+[`../eval_results/virtax-merge-replay.json`](../eval_results/virtax-merge-replay.json):
+two independently green disjoint branches formed a red merged tree, Tributary
+preserved the exact post-A trunk head/tree after rejection, forward and reverse
+diagnostic rounds reproduced the result in 11 fresh no-network machines, and a
+repaired candidate landed. See [`VIRTAX_MERGE_REPLAY.md`](VIRTAX_MERGE_REPLAY.md)
+for the canonical explanation and honest width-four anomaly. The temporary
+split hosts were removed after evidence export.
+
+The first-generation evidence below remains valid supporting evidence. It was
+produced inside `trib-vx-smoke-2612`, a stock 2-vCPU/8-GiB boxd machine running
+a single-node virtax 0.1.21 cluster. This is deliberately stronger evidence
+than a local mock, but it is not the later split control/worker topology.
 
 ### What is now implemented
 
@@ -93,10 +108,10 @@ executed.
   virtax point, and removes the provisioning machine while retaining the
   reusable runtime disk.
 - With `VIRTAX_GATE_POINT_ID` set, each gate waits for the captured point,
-  asks `image.point` for a resume image, and creates a fresh machine from it.
-  `image.point` copies the point's frozen boot disk unless a disk is explicitly
-  supplied, so candidate writes still land in a per-candidate copy-on-write
-  boot disk even though machine state starts from the same point.
+  explicitly copies the point's frozen boot disk for that candidate, supplies
+  the copy to `image.point`, and creates a fresh machine from it. Candidate
+  writes therefore land in a per-candidate copy-on-write boot disk even though
+  machine state starts from the same point.
 - Without `VIRTAX_GATE_POINT_ID`, the fallback path reuses or creates the base
   OCI/runtime disk and copies that disk for each gate. This is slower but
   remains useful as a fallback and comparison baseline.
@@ -162,9 +177,9 @@ hardened boundary in live virtax machines.
 - No egress-ruleset comparison yet. The default evidence mode is stronger —
   no network device — so an allowlist/deny-remainder network is optional rather
   than required for the core proof.
-- The current host is small (2 vCPU/8 GiB). If the boxd grant arrives, rerun
-  the same evidence on the granted 16-vCPU × 32-GiB machines; do not silently
-  substitute current results as grant-machine results.
+- The first-generation host was small (2 vCPU/8 GiB). The later split replay
+  superseded it with a separate control host and an 8-vCPU/32-GiB-class worker;
+  do not silently substitute the single-host results as split-host results.
 - Point-resume sizing is fixed by the captured machine shape. The recorded
   runtime point uses the same 1 vCPU / 1 GiB shape as the fallback gates, but
   changing `VIRTAX_GATE_CPUS`/`VIRTAX_GATE_MEMORY_MIB` alone does not reshape an
@@ -248,12 +263,13 @@ Probe sequence on 2026-12-26:
      returned `virtax-fs-ok`. The smoke machine, boot disk and network were
      removed afterward.
 
-**Conclusion:** a stock boxd machine is now a proven virtax host. The grant is
-still valuable for the intended 16-vCPU × 32-GiB capacity and credits, but it
-is no longer a feasibility blocker. The remaining implementation questions are
-operational rather than whether virtax can run: where the Tributary control
-plane should run, how it reaches the private single-node API, and how much of
-the temporary smoke topology should be rebuilt on the granted machines.
+**Conclusion:** a stock boxd machine is now a proven virtax host. This
+historical conclusion removed the feasibility blocker before the later
+grant-backed split control/worker run described at the top of this document.
+The remaining implementation questions were operational rather than whether
+virtax could run: where the Tributary control plane should run, how it reaches
+the private API, and how much of the temporary smoke topology should be rebuilt
+on granted machines.
 
 ### 0b. Daytona sandbox spike — negative, do not retry blindly
 

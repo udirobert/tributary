@@ -1,0 +1,28 @@
+{
+  "schema": "tributary.virtax-runtime/v1",
+  "at": "2026-12-26T16:38:52.218Z",
+  "runtimeDiskId": "dsk_144122c361600054c3f5",
+  "runtimeDiskName": "tributary-gate-node22-bun-1.4.5",
+  "runtimePointId": "pnt_9d9ee6b383b553edc3ec",
+  "runtimePointName": "tributary-gate-node22-bun-1.4.5-point",
+  "runtimePointReady": true,
+  "bunVersion": "1.4.5",
+  "bunBytes": 100988344,
+  "alreadyPresent": false,
+  "pointAlreadyPresent": false,
+  "createdRuntimeDisk": true,
+  "provisioningMachineId": "mch_054d30abbfd8c38445e0",
+  "provisioningDurationMs": 5685,
+  "verifyCommand": {
+    "command": "/usr/local/bin/bun",
+    "args": [
+      "test",
+      "--jsx-import-source",
+      "../../src/jsx",
+      "--timeout",
+      "10000",
+      "runtime-tests/bun"
+    ]
+  },
+  "verifyCommandEnv": "{\"command\":\"/usr/local/bin/bun\",\"args\":[\"test\",\"--jsx-import-source\",\"../../src/jsx\",\"--timeout\",\"10000\",\"runtime-tests/bun\"]}"
+}
