@@ -8,9 +8,9 @@ A coordination layer for many AI agents working on one codebase.
 > one incident. Tributary lands a thousand of them without breaking the trunk.**
 
 **virtax Holiday Hackathon judges:** the fastest evidence path is the
-[73-second replay film](https://youtu.be/ccovoOY5ul8), then
-[`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md), then the concise evidence
-ledger [`eval_results/VIRTAX_EVIDENCE_DIGEST.md`](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
+[73-second replay film](https://youtu.be/ccovoOY5ul8), then the
+[judge guide](docs/VIRTAX_JUDGES.md), then the concise
+[evidence digest](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
 
 - **Workflow:** Engineering agents make concurrent changes to one real repository; today those changes are serialized through pull requests, manual review queues, and CI failures discovered only after merge.
 - **Input:** A natural-language engineering goal or explicit patch, a real 50k+ line target repository snapshot, plus optional operator approval and verification configuration.
