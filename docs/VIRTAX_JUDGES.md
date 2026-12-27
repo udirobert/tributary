@@ -5,15 +5,20 @@ agent's branch — inside fresh no-network virtax KVM machines, and the
 centerpiece run shows two independently green branches producing a red merge
 that never moves trunk.
 
-**Start here:** [Counterfactual confluence: two green branches, one red merge](VIRTAX_MERGE_REPLAY.md).
+## Five-minute path
+
+1. **Watch** the [73-second replay film](https://youtu.be/ccovoOY5ul8), narrated
+   and captioned. It walks through the split-host counterfactual replay, trunk
+   ledger, bounded fanout and cleanup evidence.
+2. **Scan** the result table below and the detailed method in
+   [Counterfactual confluence: two green branches, one red merge](VIRTAX_MERGE_REPLAY.md).
+3. **Verify** the canonical artifact with
+   `npm run check:virtax-replay -- eval_results/virtax-merge-replay.json`.
+
+[The initial integration film](https://youtu.be/90XDNwfaKiM) remains useful
+optional context for the broader sandbox workflow.
 
 ![Two green branches, one red merge](assets/virtax-merge-replay.svg)
-
-**Replay film:** [Tributary on virtax — counterfactual merge replay](https://youtu.be/CFX4RF9-F5I)
-(73 seconds, narrated and captioned). It walks through the split-host
-counterfactual replay, trunk ledger, bounded fanout and cleanup evidence.
-[The initial integration film](https://youtu.be/90XDNwfaKiM) remains useful
-for the broader sandbox workflow.
 
 ---
 

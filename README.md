@@ -1,12 +1,3 @@
-**Workflow:** Engineering agents make concurrent changes to one real repository; today those changes are serialized through pull requests, manual review queues, and CI failures discovered only after merge.
-**Input:** A natural-language engineering goal or explicit patch, a real 50k+ line target repository snapshot, plus optional operator approval and verification configuration.
-**Action:** Tributary retrieves relevant context with SIE, triages risk, screens harmful intent, plans or accepts the change, screens the concrete proposed patch before execution, partitions file/directory claims, merges serially, runs semantic and executed verification, blocks unsafe instructions, and lands only verified work on trunk.
-**Proof:** Machine-readable task evidence shows target scale, retrieval/model calls, triage probabilities, intake and proposed-action guard verdicts, approval state, verification command/source/exit code/output, semantic rejection reasons, unsafe-action blocks, and whether trunk moved. See [`docs/INFERATHON.md`](docs/INFERATHON.md).
-
-**virtax Holiday Hackathon judges:** start with
-[`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md) and the concise evidence ledger
-[`eval_results/VIRTAX_EVIDENCE_DIGEST.md`](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
-
 # Tributary
 
 ![Tributary — many tributaries converging into one verified trunk](docs/hero.svg)
@@ -16,13 +7,23 @@ A coordination layer for many AI agents working on one codebase.
 > **Airlock reviews one PR. Errand runs one errand. Follow the Money investigates
 > one incident. Tributary lands a thousand of them without breaking the trunk.**
 
+**virtax Holiday Hackathon judges:** the fastest evidence path is the
+[73-second replay film](https://youtu.be/ccovoOY5ul8), then
+[`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md), then the concise evidence
+ledger [`eval_results/VIRTAX_EVIDENCE_DIGEST.md`](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
+
+- **Workflow:** Engineering agents make concurrent changes to one real repository; today those changes are serialized through pull requests, manual review queues, and CI failures discovered only after merge.
+- **Input:** A natural-language engineering goal or explicit patch, a real 50k+ line target repository snapshot, plus optional operator approval and verification configuration.
+- **Action:** Tributary retrieves relevant context with SIE, triages risk, screens harmful intent, plans or accepts the change, screens the concrete proposed patch before execution, partitions file/directory claims, merges serially, runs semantic and executed verification, blocks unsafe instructions, and lands only verified work on trunk.
+- **Proof:** Machine-readable task evidence shows target scale, retrieval/model calls, triage probabilities, intake and proposed-action guard verdicts, approval state, verification command/source/exit code/output, semantic rejection reasons, unsafe-action blocks, and whether trunk moved. See [`docs/INFERATHON.md`](docs/INFERATHON.md).
+
 **Many tributaries, one trunk — zero blast radius.** Every agent's change is a
 **tributary**: it is declared at the **watershed**, joins the trunk at the
-**confluence**, and only the residual reaches the **rapids**. For Vultr Agent
-Rush the pitch is fleet-level containment: not just "one run is sandboxed," but
-"many agents can edit one repo without overlapping work, broken merges, or
-unverified trunk landings." The metaphor is the architecture — the three
-stages below are named for it.
+**confluence**, and only the residual reaches the **rapids**. The product
+pitch is fleet-level containment: not just "one run is sandboxed," but "many
+agents can edit one repo without overlapping work, broken merges, or unverified
+trunk landings." The metaphor is the architecture — the three stages below are
+named for it.
 
 **Thesis: conflicts are a scheduling problem first and a negotiation problem
 last.** Tributary inverts the PR model: there are no pull requests. The unit of
@@ -74,13 +75,13 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 ## virtax Holiday Hackathon integration
 
-**Replay film:** [Tributary on virtax — counterfactual merge replay](https://youtu.be/CFX4RF9-F5I) — 73 seconds, narrated and captioned.
-**Initial integration film:** [Tributary on virtax — verified agent merges in no-network KVM machines](https://youtu.be/90XDNwfaKiM) — 73 seconds, narrated and captioned.
-**Judge guide:** [`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md) ·
-**evidence digest:** [`eval_results/VIRTAX_EVIDENCE_DIGEST.md`](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
+**Judge path:** film → visual evidence → raw artifact → independent checker.
 
-**Centerpiece evidence:** [counterfactual confluence — two green branches, one red merge](docs/VIRTAX_MERGE_REPLAY.md).
-Two agents edit disjoint files and pass independently; their clean Git merge fails verification; Tributary rejects it without moving trunk, reproduces the interaction in forward and reverse isolated replays, and lands a repaired candidate.
+- **Replay film:** [Tributary on virtax — counterfactual merge replay](https://youtu.be/ccovoOY5ul8) — 73 seconds, narrated and captioned.
+- **Centerpiece evidence:** [counterfactual confluence — two green branches, one red merge](docs/VIRTAX_MERGE_REPLAY.md). Two agents edit disjoint files and pass independently; their clean Git merge fails verification; Tributary rejects it without moving trunk, reproduces the interaction in forward and reverse isolated replays, and lands a repaired candidate.
+- **Judge guide:** [`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md).
+- **Evidence digest:** [`eval_results/VIRTAX_EVIDENCE_DIGEST.md`](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
+- **Initial integration film:** [Tributary on virtax — verified agent merges in no-network KVM machines](https://youtu.be/90XDNwfaKiM) — optional broader sandbox context.
 
 ![Two green branches, one red merge](docs/assets/virtax-merge-replay.svg)
 
