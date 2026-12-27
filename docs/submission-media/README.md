@@ -101,7 +101,7 @@ the slide documents are fixed-size so they scale without reflowing.
 ## virtax hackathon film
 
 `virtax-film/` is the HyperFrames source for the 72.5-second initial virtax
-integration film, <https://youtu.be/90XDNwfaKiM>. The current version-4 hand-in
+integration film, <https://youtu.be/90XDNwfaKiM>. The current version-5 hand-in
 uses the replay-centered film
 <https://youtu.be/ccovoOY5ul8>; that film presents the machine-readable split-host
 counterfactual replay evidence in `eval_results/virtax-merge-replay.json`. The

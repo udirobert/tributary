@@ -578,19 +578,44 @@ unauthenticated oEmbed before submission. The off-screen `referral` honeypot
 remained blank. Earlier receipts remain above as history; the hackathon form
 states that the last hand-in counts.
 
+### Updated hand-in receipt — version 5
+
+After the judge-experience pass was published — a clearer README opening, a
+concise mobile-safe evidence path, an explicit five-minute judge route, current
+film links throughout the docs, and GitHub repository description/topics — the
+entry was handed in again at approximately **2026-12-27 00:16 UTC**. The
+success page reported:
+
+> **VERSION 5 RECEIVED — Tributary's entry is in.**
+
+A confirmation email from the virtax team arrived at **00:16:51 UTC** in the
+same “we got your hackathon entry” thread and repeated the submitted links:
+
+- code: <https://github.com/udirobert/tributary>
+- video: <https://youtu.be/ccovoOY5ul8>
+- optional demo URL: intentionally blank
+
+The public repository head at submission was
+`0c7103fdebf08412e90b5202724628e095b73a6e`. Version 5 did not change the film,
+the submission text, or the evidence artifacts; it represented the published
+judge-experience improvements. GitHub repository description/topics are
+platform metadata rather than part of the Git tree. The off-screen `referral`
+honeypot remained blank. Earlier receipts remain above as history; the
+hackathon form states that the last hand-in counts.
+
 ## Acceptance gates
 
-| Gate            | Pass condition                                                                           | Status 2026-12-26                                                                                                                | Failure action                                       |
-| --------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Host spike      | virtax preflight passes and one machine executes a trivial command                       | **Passed** on a stock boxd machine                                                                                               | Stop or provision a different host; no provider work |
-| Offline seam    | archive format, extraction safety and evidence schema have regression tests              | **Passed** in `scripts/test-virtax-sandbox.ts` / `npm test`                                                                      | Fix before any live run                              |
-| Live smoke      | one machine write/exec/read/remove cycle returns green evidence                          | **Passed** — `eval_results/virtax-point-smoke.json`                                                                              | Do not scale the demo                                |
-| Template/point  | candidate machine starts from captured point or the limitation is measured and disclosed | **Passed** — `eval_results/virtax-runtime.json` and point-resumed gate evidence                                                  | Keep simpler lifecycle; do not overclaim             |
-| End-to-end Hono | the full multi-task evidence run is green on virtax                                      | **Passed** — `eval_results/virtax-point-inferathon-demo.json`                                                                    | Reduce scope or do not submit                        |
-| Containment     | at least one hostile probe demonstrates the machine/network boundary                     | **Passed** — `eval_results/virtax-point-containment-lab.json`                                                                    | Narrow containment claims                            |
-| Verifier trust  | candidate-controlled verification config cannot choose the judging command               | **Passed** offline plus live — `virtax-stability.json`; `npm run test:sandbox`, `test:challenge`, `test:virtax`                  | Treat green verification as insufficient evidence    |
-| Disclosure      | README precisely separates prior and in-window work                                      | **Passed** in README                                                                                                             | Submission is not ready                              |
-| Hand-in         | official form accepts the entry and returns a receipt                                    | **Passed** — initial receipt plus “VERSION 2 RECEIVED”, “VERSION 3 RECEIVED” and “VERSION 4 RECEIVED — Tributary's entry is in.” | Fix/re-hand-in before the deadline                   |
+| Gate            | Pass condition                                                                           | Status 2026-12-26                                                                                                                                      | Failure action                                       |
+| --------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Host spike      | virtax preflight passes and one machine executes a trivial command                       | **Passed** on a stock boxd machine                                                                                                                     | Stop or provision a different host; no provider work |
+| Offline seam    | archive format, extraction safety and evidence schema have regression tests              | **Passed** in `scripts/test-virtax-sandbox.ts` / `npm test`                                                                                            | Fix before any live run                              |
+| Live smoke      | one machine write/exec/read/remove cycle returns green evidence                          | **Passed** — `eval_results/virtax-point-smoke.json`                                                                                                    | Do not scale the demo                                |
+| Template/point  | candidate machine starts from captured point or the limitation is measured and disclosed | **Passed** — `eval_results/virtax-runtime.json` and point-resumed gate evidence                                                                        | Keep simpler lifecycle; do not overclaim             |
+| End-to-end Hono | the full multi-task evidence run is green on virtax                                      | **Passed** — `eval_results/virtax-point-inferathon-demo.json`                                                                                          | Reduce scope or do not submit                        |
+| Containment     | at least one hostile probe demonstrates the machine/network boundary                     | **Passed** — `eval_results/virtax-point-containment-lab.json`                                                                                          | Narrow containment claims                            |
+| Verifier trust  | candidate-controlled verification config cannot choose the judging command               | **Passed** offline plus live — `virtax-stability.json`; `npm run test:sandbox`, `test:challenge`, `test:virtax`                                        | Treat green verification as insufficient evidence    |
+| Disclosure      | README precisely separates prior and in-window work                                      | **Passed** in README                                                                                                                                   | Submission is not ready                              |
+| Hand-in         | official form accepts the entry and returns a receipt                                    | **Passed** — initial receipt plus “VERSION 2 RECEIVED”, “VERSION 3 RECEIVED”, “VERSION 4 RECEIVED” and “VERSION 5 RECEIVED — Tributary's entry is in.” | Fix/re-hand-in before the deadline                   |
 
 Timebox recommendation: resolve the host and live smoke gates by **26 December**.
 If a trivial machine cannot execute by then, the remaining week is better spent
