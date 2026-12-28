@@ -199,6 +199,16 @@ async function egressProbe(client: VirtaxClient, machine: OciMachine) {
 	};
 }
 
+async function waitControlledEgress(client: VirtaxClient, machine: OciMachine) {
+	const deadline = Date.now() + 8_000;
+	let latest = await egressProbe(client, machine);
+	while (latest.tcp443 !== "open" && Date.now() < deadline) {
+		await new Promise((resolve) => setTimeout(resolve, 250));
+		latest = await egressProbe(client, machine);
+	}
+	return latest;
+}
+
 function paginationRun(
 	stdout: string,
 	stderr: string,
@@ -599,17 +609,6 @@ async function main() {
 				name: `tributary-repair-${randomUUID()}`,
 				labels: { "tributary/role": "stateful-repair-fork" },
 				from: resume,
-				// A repair fork is deliberately different from the no-network
-				// verification gate: the controlled net must exist at boot so the
-				// guest configures it before memory-resumed processes answer.
-				devices: [
-					{
-						kind: "net",
-						name: "eth0",
-						network: network.id,
-						egress: controlledEgress,
-					},
-				],
 			});
 		} catch (error) {
 			await client.disk.remove(forkDisk).catch(() => undefined);
@@ -622,11 +621,16 @@ async function main() {
 		forkMachine = runningFork;
 		const cloneResume = await probePair(client, forkMachine);
 
-		const net = runningFork.devices.find(
+		const withNet = await client.machine.addNet(forkMachine, {
+			network: network.id,
+			egress: controlledEgress,
+		});
+		forkMachine = withNet as OciMachine;
+		const net = withNet.devices.find(
 			(device): device is NetState => device.kind === "net",
 		);
 		assert.ok(net, "repair fork did not report its controlled net");
-		const beforeWake = await egressProbe(client, forkMachine);
+		const beforeWake = await waitControlledEgress(client, forkMachine);
 		await client.machine.hibernate(forkMachine, {
 			wait: true,
 			signal: AbortSignal.timeout(30_000),
@@ -644,7 +648,7 @@ async function main() {
 		);
 		assert.ok(wokenNet, "woken repair fork lost its controlled net");
 		const afterWakeState = await probePair(client, forkMachine);
-		const afterWake = await egressProbe(client, forkMachine);
+		const afterWake = await waitControlledEgress(client, forkMachine);
 
 		const reproduction = await runBunVerification(client, forkMachine);
 		await client.machine.fs.write(
