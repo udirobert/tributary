@@ -17,7 +17,7 @@ import {
 	type Round,
 } from "./virtax-replay-evidence";
 
-async function makeStore(seed: Tree) {
+export async function makeStore(seed: Tree) {
 	// Install the same DurableObject stand-in as the Node server before
 	// loading LocalArtifacts, without booting an HTTP server or a database.
 	const hooks = registerHooks({

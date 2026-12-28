@@ -57,7 +57,7 @@ if (existsSync(".env")) {
 
 const DOCKER_IMAGE = process.env.SANDBOX_IMAGE ?? "node:22-alpine";
 const TIMEOUT_MS = 30_000;
-const GATE_FILENAME = ".tributary-gate.mjs";
+export const GATE_FILENAME = ".tributary-gate.mjs";
 const MARKER = "__TRIBUTARY_GATE_RESULT__";
 
 const GATE_SOURCE = `import { spawnSync } from "node:child_process";
@@ -1146,7 +1146,7 @@ interface GateStdout {
 	verification?: GateEvidence["verification"];
 }
 
-function parseGateStdout(stdout: string): GateStdout {
+export function parseGateStdout(stdout: string): GateStdout {
 	const lines = stdout.split("\n");
 	let index = -1;
 	for (let i = lines.length - 1; i >= 0; i--) {
