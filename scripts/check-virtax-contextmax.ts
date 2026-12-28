@@ -26,6 +26,7 @@ interface ValidationRow {
 	corpusSha256: string;
 	targetCommit: string;
 	runnerRevision: string;
+	challengeAccepted?: boolean;
 	challenge: {
 		status: string;
 		command: string;
@@ -39,7 +40,7 @@ interface CorpusCase {
 	kind: string;
 	expect: string;
 	claim_paths: string[];
-	invariant_paths: string[];
+	invariant_paths?: string[];
 }
 
 interface Corpus {
@@ -69,17 +70,36 @@ assert.equal(corpus.meta.commit, row.targetCommit);
 assert.equal(corpus.meta.commit, "52febbcc30bc509d5e4987577e63906fe08fc471");
 const item = corpus.cases.find((entry) => entry.id === row.id);
 assert.ok(item, "case absent from the hashed corpus");
-assert.equal(item.id, "cm-12-adapter-parity");
-assert.equal(item.kind, "true_positive");
-assert.equal(item.expect, "block");
+assert.ok(
+	item.id === "cm-12-adapter-parity" || item.id === "cm-13-adapter-parity-sync",
+	"checker only covers the Lambda adapter-parity pair",
+);
 assert.equal(row.trunkSha, corpus.meta.commit.slice(0, row.trunkSha.length));
 assert.ok(row.provenance?.includes("0d86899d"));
 assert.ok(row.provenance?.includes("de310ac0"));
 assert.deepEqual(row.claimPaths, item.claim_paths);
-assert.deepEqual(row.invariantPaths, item.invariant_paths);
+assert.deepEqual(row.invariantPaths, item.invariant_paths ?? []);
+assert.equal(row.challengeAccepted, true);
+
+const expected =
+	item.id === "cm-12-adapter-parity"
+		? {
+				kind: "true_positive",
+				expect: "block",
+				status: "reproduced",
+				mergedExit: 1,
+			}
+		: {
+				kind: "control",
+				expect: "land",
+				status: "unvalidated",
+				mergedExit: 0,
+			};
+assert.equal(item.kind, expected.kind);
+assert.equal(item.expect, expected.expect);
 
 const challenge = row.challenge;
-assert.equal(challenge.status, "reproduced");
+assert.equal(challenge.status, expected.status);
 assert.equal(challenge.command, "node --experimental-vm-modules challenge.mjs");
 
 function checkRun(run: ChallengeRunEvidence | undefined, exitCode: number) {
@@ -121,7 +141,7 @@ function checkRun(run: ChallengeRunEvidence | undefined, exitCode: number) {
 }
 
 const trunkSpec = checkRun(challenge.trunk, 0);
-const mergedSpec = checkRun(challenge.merged, 1);
+const mergedSpec = checkRun(challenge.merged, expected.mergedExit);
 assert.equal(trunkSpec.pointId, mergedSpec.pointId);
 assert.equal(trunkSpec.baseDiskId, mergedSpec.baseDiskId);
 assert.equal(trunkSpec.worker, mergedSpec.worker);
@@ -133,20 +153,36 @@ assert.ok(
 		"aws-lambda and lambda-edge agree on all probed content types",
 	),
 );
-for (const type of [
-	"application/vnd.apple.installer+xml",
-	"application/vnd.apple.installer+xml; charset=UTF-8",
-	"application/vnd.mozilla.xul+xml",
-]) {
+
+if (expected.expect === "block") {
+	for (const type of [
+		"application/vnd.apple.installer+xml",
+		"application/vnd.apple.installer+xml; charset=UTF-8",
+		"application/vnd.mozilla.xul+xml",
+	]) {
+		assert.ok(
+			challenge.merged.stderr.includes(
+				`${type}: aws-lambda says binary, lambda-edge says text`,
+			),
+			`missing reproduced adapter mismatch for ${type}`,
+		);
+	}
+} else {
 	assert.ok(
-		challenge.merged.stderr.includes(
-			`${type}: aws-lambda says binary, lambda-edge says text`,
+		challenge.merged.stdout.includes(
+			"aws-lambda and lambda-edge agree on all probed content types",
 		),
-		`missing reproduced adapter mismatch for ${type}`,
+		"corrected control tree did not restore adapter parity",
 	);
 }
 
 console.log(`virtax ContextMax evidence accepted: ${validationPath}`);
-console.log(
-	`trunk ${row.trunkSha} passes; real 0d86899d-style merged tree fails in ${mergedSpec.machineId}`,
-);
+if (expected.expect === "block") {
+	console.log(
+		`trunk ${row.trunkSha} passes; real 0d86899d-style merged tree fails in ${mergedSpec.machineId}`,
+	);
+} else {
+	console.log(
+		`corrected de310ac0-style control tree passes in ${mergedSpec.machineId}`,
+	);
+}

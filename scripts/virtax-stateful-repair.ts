@@ -664,7 +664,9 @@ async function main() {
 			{ user: "root" },
 		);
 
-		await store.forkRepo({ from: trunk.repo, to: "repair" });
+		// Preserve the rejected branch's ancestry: the repair is a child of B,
+		// not a fresh trunk branch that quietly drops B from the merge graph.
+		await store.forkRepo({ from: "b", to: "repair" });
 		const repairFrom = await store.readHead({ repo: "repair" });
 		const { commit: repairCommit } = await store.commitFiles({
 			repo: "repair",

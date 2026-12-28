@@ -176,7 +176,7 @@ function valid(): StatefulRepairReport {
 		branches: {
 			a: { from: "1".repeat(40), commit: "4".repeat(40) },
 			b: { from: "1".repeat(40), commit: "5".repeat(40) },
-			repair: { from: "2".repeat(40), commit: "6".repeat(40) },
+			repair: { from: "5".repeat(40), commit: "6".repeat(40) },
 		},
 		merges: { a: "merged", combined: "failed", repair: "merged" },
 		cleanup: {
@@ -251,6 +251,12 @@ async function main() {
 		},
 		"rollback lost": (r) => {
 			r.tips.afterB = r.tips.base;
+		},
+		"repair dropped B ancestry": (r) => {
+			r.branches.repair!.from = r.tips.afterA!.head;
+		},
+		"repair fast-forwarded over trunk": (r) => {
+			r.tips.afterRepair!.head = r.branches.repair!.commit;
 		},
 		"original leaked": (r) => {
 			r.cleanup.failureMachineGone = false;

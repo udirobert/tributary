@@ -66,6 +66,10 @@ cases:
     claim_paths:
       - src/adapter/aws-lambda/handler.ts
       - src/adapter/lambda-edge/handler.ts
+    challenge:
+      command: node
+      args: ["--experimental-vm-modules", "challenge.mjs"]
+      file: challenges/cm-12-lambda-parity.mjs
     edits:
       - file: src/adapter/aws-lambda/handler.ts
         find: |8

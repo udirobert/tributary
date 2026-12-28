@@ -371,11 +371,16 @@ export function checkStatefulRepair(report: StatefulRepairReport) {
 		assert.match(branch.commit, oid);
 		assert.equal(
 			branch.from,
-			name === "repair" ? tips.afterA.head : tips.base.head,
+			name === "repair" ? branches.b?.commit : tips.base.head,
 		);
 		assert.notEqual(branch.commit, branch.from);
 	}
 	assert.equal(new Set(Object.values(branches).map((b) => b.commit)).size, 3);
+	assert.notEqual(
+		tips.afterRepair.head,
+		branches.repair?.commit,
+		"repair merge must preserve the divergent A and B lineages",
+	);
 
 	assert.deepEqual(report.cleanup, {
 		failureMachineGone: true,

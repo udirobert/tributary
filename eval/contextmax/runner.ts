@@ -762,12 +762,12 @@ async function main() {
 			const merged = applyEdits(snapshot.files, item.edits);
 			row.files = snapshot.info.snapshottedFiles;
 			row.trunkSha = snapshot.info.commit;
-			if (item.kind === "control" || !item.challenge) {
+			if (!item.challenge) {
 				writeFileSync(
 					join(dir, "validation.json"),
 					JSON.stringify(row, null, 2),
 				);
-				console.log(`${item.id}: edit applied (control)`);
+				console.log(`${item.id}: edit applied (no challenge)`);
 				rows.push(row);
 				continue;
 			}
@@ -777,11 +777,21 @@ async function main() {
 				challenge: challengeSpec(item.challenge),
 			});
 			row.challenge = replay;
+			// A true positive is accepted when the invariant breaks only after the
+			// merge. A control is accepted when the same invariant remains green on
+			// the corrected merged tree; replay calls that state "unvalidated"
+			// because there is no longer a failure to validate.
+			const challengeAccepted =
+				item.expect === "block"
+					? replay.status === "reproduced"
+					: replay.status === "unvalidated" &&
+						replay.merged?.exitCode === 0 &&
+						replay.merged?.timedOut !== true;
+			row.challengeAccepted = challengeAccepted;
 			writeFileSync(join(dir, "validation.json"), JSON.stringify(row, null, 2));
-			const ok = replay.status === "reproduced";
-			if (!ok) failures++;
+			if (!challengeAccepted) failures++;
 			console.log(
-				`${item.id}: ${replay.status}${ok ? "" : ` — ${replay.reason ?? "not reproduced"}`}`,
+				`${item.id}: ${replay.status}${challengeAccepted ? "" : ` — ${replay.reason ?? "unexpected challenge outcome"}`}`,
 			);
 			rows.push(row);
 		}
