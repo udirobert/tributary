@@ -599,6 +599,17 @@ async function main() {
 				name: `tributary-repair-${randomUUID()}`,
 				labels: { "tributary/role": "stateful-repair-fork" },
 				from: resume,
+				// A repair fork is deliberately different from the no-network
+				// verification gate: the controlled net must exist at boot so the
+				// guest configures it before memory-resumed processes answer.
+				devices: [
+					{
+						kind: "net",
+						name: "eth0",
+						network: network.id,
+						egress: controlledEgress,
+					},
+				],
 			});
 		} catch (error) {
 			await client.disk.remove(forkDisk).catch(() => undefined);
@@ -611,11 +622,7 @@ async function main() {
 		forkMachine = runningFork;
 		const cloneResume = await probePair(client, forkMachine);
 
-		const withNet = await client.machine.addNet(forkMachine, {
-			network: network.id,
-			egress: controlledEgress,
-		});
-		const net = withNet.devices.find(
+		const net = runningFork.devices.find(
 			(device): device is NetState => device.kind === "net",
 		);
 		assert.ok(net, "repair fork did not report its controlled net");
