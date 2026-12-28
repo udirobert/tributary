@@ -314,6 +314,10 @@ export async function captureGate(
 				: false,
 		};
 		spec.lifecycle = "failure captured; original machine and copy disk removed";
+		spec.cleanup =
+			cleanup.machineGone && cleanup.bootDiskGone
+				? "machine stopped and removed with its copy-on-write boot disk"
+				: "failed";
 		const durationMs = Date.now() - started;
 		return {
 			result: {

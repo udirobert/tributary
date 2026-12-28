@@ -314,10 +314,7 @@ export function checkStatefulHistoryRepair(
 	assert.notEqual(tips.base.head, tips.afterRepair.head);
 	assert.equal(tips.base.treeHash, base.treeHash);
 	assert.equal(tips.afterRepair.treeHash, pristineRepair.treeHash);
-	assert.equal(
-		failure.treeHash,
-		fork.repairedTreeHash === failure.treeHash ? "" : failure.treeHash,
-	);
+	assert.notEqual(failure.treeHash, fork.repairedTreeHash);
 	const regression = branches.regression;
 	const repair = branches.repair;
 	assert.ok(regression && repair);
