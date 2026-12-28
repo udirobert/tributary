@@ -384,7 +384,8 @@ async function main() {
 		assert.equal(treeHash(regressionBranchTree), treeHash(regressionTree));
 
 		async function mergeBranch(
-			task: "regression" | "repair",
+			task: "regression",
+			record: "regression" | "repair",
 			runGate: (files: Tree) => Promise<SandboxGateResult>,
 		) {
 			let captured: Tree | undefined;
@@ -396,10 +397,10 @@ async function main() {
 				},
 			});
 			const after = await tip();
-			report.tips[task === "regression" ? "afterRegression" : "afterRepair"] =
+			report.tips[record === "regression" ? "afterRegression" : "afterRepair"] =
 				after;
-			report.merges[task] = outcome.status;
-			assert.ok(captured, `no ${task} gate input`);
+			report.merges[record] = outcome.status;
+			assert.ok(captured, `no ${record} gate input`);
 			return { outcome, after, files: captured };
 		}
 
