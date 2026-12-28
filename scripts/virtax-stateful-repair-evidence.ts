@@ -186,7 +186,7 @@ export interface StatefulRepairReport {
 	baseDiskReady: boolean;
 }
 
-function checkProbeState(state: ProbeState) {
+export function checkProbeState(state: ProbeState) {
 	assert.ok(Number.isInteger(state.pid) && state.pid > 0);
 	assert.match(state.token, /^[a-f0-9]{32}$/);
 	assert.ok(Number.isFinite(state.startedAtMs) && state.startedAtMs > 0);
@@ -194,7 +194,7 @@ function checkProbeState(state: ProbeState) {
 	assert.ok(Number.isFinite(state.nowMs) && state.nowMs >= state.startedAtMs);
 }
 
-function checkProbePair(pair: ProbePair) {
+export function checkProbePair(pair: ProbePair) {
 	checkProbeState(pair.first);
 	checkProbeState(pair.second);
 	assert.equal(pair.second.pid, pair.first.pid);
