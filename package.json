@@ -44,6 +44,7 @@
 		"replay:virtax": "tsx scripts/virtax-merge-replay.ts",
 		"replay:virtax-stateful": "tsx scripts/virtax-stateful-repair.ts",
 		"check:virtax-stateful": "tsx scripts/check-virtax-stateful-repair.ts",
+		"check:virtax-contextmax": "tsx scripts/check-virtax-contextmax.ts",
 		"check:virtax-replay": "tsx scripts/check-virtax-replay.ts",
 		"smoke:virtax": "tsx scripts/smoke-virtax.ts",
 		"provision:virtax": "tsx scripts/provision-virtax-runtime.ts",

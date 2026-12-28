@@ -31,6 +31,13 @@ export interface ChallengeRun {
 	timedOut: boolean;
 	stdout: string;
 	stderr: string;
+	sandbox?: {
+		provider: string;
+		spec?: Record<string, string>;
+		exitCode: number;
+		durationMs: number;
+		timedOut?: boolean;
+	};
 }
 
 export type ChallengeStatus =
@@ -79,6 +86,13 @@ async function runOnce(
 			timedOut: Boolean(result.evidence.timedOut),
 			stdout: clip(result.evidence.stdout ?? result.evidence.output),
 			stderr: clip(result.evidence.stderr ?? ""),
+			sandbox: {
+				provider: result.evidence.provider,
+				spec: result.evidence.spec,
+				exitCode: result.evidence.exitCode,
+				durationMs: result.evidence.durationMs,
+				timedOut: result.evidence.timedOut,
+			},
 		};
 	}
 	return {
@@ -87,6 +101,13 @@ async function runOnce(
 		timedOut: verification.timedOut,
 		stdout: clip(verification.stdout),
 		stderr: clip(verification.stderr),
+		sandbox: {
+			provider: result.evidence.provider,
+			spec: result.evidence.spec,
+			exitCode: result.evidence.exitCode,
+			durationMs: result.evidence.durationMs,
+			timedOut: result.evidence.timedOut,
+		},
 	};
 }
 

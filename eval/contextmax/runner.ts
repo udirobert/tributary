@@ -78,6 +78,7 @@ interface Case {
 	expect: "block" | "land";
 	title: string;
 	intent: string;
+	provenance?: string;
 	claim_paths: string[];
 	invariant_paths?: string[];
 	edits: Edit[];
@@ -703,9 +704,22 @@ function summarize(rows: RepeatRow[]) {
 
 async function main() {
 	const casesPath = resolve(arg("--cases") ?? CASES_PATH);
-	const corpus = parseYaml(readFileSync(casesPath, "utf8")) as {
+	const corpusBytes = readFileSync(casesPath);
+	const corpus = parseYaml(corpusBytes.toString("utf8")) as {
+		meta?: { commit?: string };
 		cases: Case[];
 	};
+	const corpusSha256 = createHash("sha256").update(corpusBytes).digest("hex");
+	let runnerRevision: string | undefined;
+	try {
+		runnerRevision = execFileSync("git", ["rev-parse", "HEAD"], {
+			cwd: process.cwd(),
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "ignore"],
+		}).trim();
+	} catch {
+		runnerRevision = undefined;
+	}
 	if (!corpus?.cases?.length)
 		throw new Error("no cases in eval/contextmax/cases.yaml");
 	loadEnvFile(resolve(process.cwd(), ".env.local"));
@@ -731,10 +745,18 @@ async function main() {
 			const dir = join(outDir, item.id);
 			mkdirSync(dir, { recursive: true });
 			const row: Record<string, unknown> = {
+				schema: "tributary.contextmax-validation/v1",
 				id: item.id,
 				kind: item.kind,
 				expect: item.expect,
 				title: item.title,
+				intent: item.intent,
+				provenance: item.provenance,
+				claimPaths: item.claim_paths,
+				invariantPaths: item.invariant_paths ?? [],
+				corpusSha256,
+				targetCommit: corpus.meta?.commit,
+				runnerRevision,
 			};
 			const snapshot = readRepoSnapshot(repo);
 			const merged = applyEdits(snapshot.files, item.edits);
