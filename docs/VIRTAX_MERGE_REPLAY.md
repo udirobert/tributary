@@ -28,8 +28,8 @@ The invariant is intentionally small enough to inspect, but the failure mode is
 the important one: independent green checks do not imply that the merged system
 is green.
 
-**Narrated walkthrough:** [Tributary on virtax — counterfactual and stateful merge repair](https://youtu.be/5QBXlSrkngE)
-(98 seconds; the stateful repair proof follows the counterfactual foundation).
+**Narrated walkthrough:** [Tributary on virtax — merge repair + virtax-core copy-up patch](https://youtu.be/3Bx8Ev-Ywko)
+(117 seconds; the stateful repair proof follows the counterfactual foundation, then the host-module patch evidence).
 
 ## Live result
 

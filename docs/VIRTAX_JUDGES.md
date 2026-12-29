@@ -7,10 +7,10 @@ for controlled repair, and trusts only a pristine no-network re-verification.
 
 ## Five-minute path
 
-1. **Watch** the [98-second replay film](https://youtu.be/5QBXlSrkngE), narrated
-   and captioned. It walks through the split-host counterfactual replay, then
-   the stateful capture/fork/memory-continuity/controlled-egress proof and the
-   pristine repair trust boundary.
+1. **Watch** the [117-second replay film](https://youtu.be/3Bx8Ev-Ywko), narrated
+   and captioned. It walks through the split-host counterfactual replay, the
+   stateful capture/fork/memory-continuity/controlled-egress proof and pristine
+   repair trust boundary, then the copy-up zap-batching core patch.
 2. **Scan** the counterfactual result table below, then the newer
    [stateful capture/fork/repair proof](VIRTAX_STATEFUL_REPAIR.md).
 3. **Verify** the canonical artifacts with

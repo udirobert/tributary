@@ -8,7 +8,7 @@ A coordination layer for many AI agents working on one codebase.
 > one incident. Tributary lands a thousand of them without breaking the trunk.**
 
 **virtax Holiday Hackathon judges:** the fastest evidence path is the
-[98-second replay film](https://youtu.be/5QBXlSrkngE), then the
+[117-second replay film](https://youtu.be/3Bx8Ev-Ywko), then the
 [judge guide](docs/VIRTAX_JUDGES.md), then the concise
 [evidence digest](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
 
@@ -77,8 +77,8 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 **Judge path:** film → stateful proof → raw artifacts → independent checkers.
 
-- **Replay film:** [Tributary on virtax — counterfactual and stateful merge repair](https://youtu.be/5QBXlSrkngE) — 98 seconds, narrated and captioned. It covers the counterfactual foundation and the stateful capture/fork/pristine-repair loop.
-- **Newest centerpiece evidence:** [stateful repair replay — capture the failing machine, not just its files](docs/VIRTAX_STATEFUL_REPAIR.md). A real historical Hono adapter regression fails in a zero-NIC machine; Tributary captures that exact machine, resumes a fork with memory continuity and controlled egress, reproduces the failure, extracts the repair, and trusts only a pristine zero-NIC re-verification.
+- **Replay film:** [Tributary on virtax — merge repair + virtax-core copy-up patch](https://youtu.be/3Bx8Ev-Ywko) — 117 seconds, narrated and captioned. It covers the counterfactual foundation, the stateful capture/fork/pristine-repair loop and the copy-up zap-batching host-module patch.
+- **Product centerpiece evidence:** [stateful repair replay — capture the failing machine, not just its files](docs/VIRTAX_STATEFUL_REPAIR.md). A real historical Hono adapter regression fails in a zero-NIC machine; Tributary captures that exact machine, resumes a fork with memory continuity and controlled egress, reproduces the failure, extracts the repair, and trusts only a pristine zero-NIC re-verification.
 - **Counterfactual foundation:** [two green branches, one red merge](docs/VIRTAX_MERGE_REPLAY.md). Two agents edit disjoint files and pass independently; their clean Git merge fails verification; Tributary rejects it without moving trunk, reproduces the interaction in forward and reverse isolated replays, and lands a repaired candidate.
 - **virtax-core contribution:** [batching copy-up unmaps for dense writes](docs/VIRTAX_COPY_UP_ZAP_BATCH.md). An upstream-issue host-module patch batches post-capture write zaps for dense runs without speculative copy-up: about 2.0x faster in the native 128 MiB write-after-read harness, about 87% fewer remote TLB flushes, sparse-memory control preserved, and a zap-hook regression test passing.
 - **Judge guide:** [`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md).
