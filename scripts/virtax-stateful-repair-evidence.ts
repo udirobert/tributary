@@ -207,6 +207,21 @@ export function checkProbePair(pair: ProbePair) {
 	assert.ok(pair.second.nowMs > pair.first.nowMs);
 }
 
+export function checkProbeChain(pairs: ProbePair[]) {
+	for (const pair of pairs) checkProbePair(pair);
+	const states = pairs.flatMap((pair) => [pair.first, pair.second]);
+	for (const state of states.slice(1)) {
+		assert.equal(state.token, states[0].token);
+		assert.equal(state.pid, states[0].pid);
+		assert.equal(state.startedAtMs, states[0].startedAtMs);
+	}
+	for (let index = 1; index < states.length; index++)
+		assert.ok(
+			states[index].counter > states[index - 1].counter,
+			"probe counter must advance monotonically across capture, clone and wake",
+		);
+}
+
 function checkCombinedRun(run: PaginationRun) {
 	assert.equal(run.exit, 1);
 	assert.equal(run.verifyExit, 1);
@@ -287,22 +302,11 @@ export function checkStatefulRepair(report: StatefulRepairReport) {
 	assert.equal(capture.failed, false);
 
 	assert.equal(continuity.probeSourceSha256, continuityProbeSourceSha256);
-	checkProbePair(continuity.beforeCapture);
-	checkProbePair(continuity.cloneResume);
-	checkProbePair(continuity.afterWake);
-	const states = [
-		continuity.beforeCapture.first,
-		continuity.beforeCapture.second,
-		continuity.cloneResume.first,
-		continuity.cloneResume.second,
-		continuity.afterWake.first,
-		continuity.afterWake.second,
-	];
-	for (const state of states.slice(1)) {
-		assert.equal(state.token, states[0].token);
-		assert.equal(state.pid, states[0].pid);
-		assert.equal(state.startedAtMs, states[0].startedAtMs);
-	}
+	checkProbeChain([
+		continuity.beforeCapture,
+		continuity.cloneResume,
+		continuity.afterWake,
+	]);
 	assert.equal(continuity.hibernatedPhase, "hibernated");
 	assert.equal(continuity.wakePhase, "running");
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
-	checkProbePair,
+	checkProbeChain,
 	continuityProbeSourceSha256,
 	controlledEgress,
 	type ProbePair,
@@ -251,27 +251,11 @@ export function checkStatefulHistoryRepair(
 	assert.equal(capture.failed, false);
 
 	assert.equal(continuity.probeSourceSha256, continuityProbeSourceSha256);
-	checkProbePair(continuity.beforeCapture);
-	checkProbePair(continuity.cloneResume);
-	checkProbePair(continuity.afterWake);
-	const states = [
-		continuity.beforeCapture.first,
-		continuity.beforeCapture.second,
-		continuity.cloneResume.first,
-		continuity.cloneResume.second,
-		continuity.afterWake.first,
-		continuity.afterWake.second,
-	];
-	for (const state of states.slice(1)) {
-		assert.equal(state.token, states[0].token);
-		assert.equal(state.pid, states[0].pid);
-		assert.equal(state.startedAtMs, states[0].startedAtMs);
-	}
-	for (let index = 1; index < states.length; index++)
-		assert.ok(
-			states[index].counter > states[index - 1].counter,
-			"probe counter must advance monotonically across capture, clone and wake",
-		);
+	checkProbeChain([
+		continuity.beforeCapture,
+		continuity.cloneResume,
+		continuity.afterWake,
+	]);
 	assert.equal(continuity.hibernatedPhase, "hibernated");
 	assert.equal(continuity.wakePhase, "running");
 

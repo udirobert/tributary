@@ -134,7 +134,7 @@ function valid(): StatefulRepairReport {
 		continuity: {
 			probeSourceSha256: continuityProbeSourceSha256,
 			beforeCapture: pair(10, 2_000),
-			cloneResume: pair(13, 3_000),
+			cloneResume: pair(14, 3_000),
 			afterWake: pair(20, 5_000),
 			hibernatedPhase: "hibernated",
 			wakePhase: "running",
@@ -213,6 +213,10 @@ async function main() {
 		"counter did not advance": (r) => {
 			r.continuity.afterWake.second.counter =
 				r.continuity.afterWake.first.counter;
+		},
+		"counter rolled back across capture": (r) => {
+			r.continuity.cloneResume.first.counter =
+				r.continuity.beforeCapture.second.counter - 1;
 		},
 		"wake phase missing": (r) => {
 			r.continuity.wakePhase = "stopped";
