@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<defs>
+  <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+    <stop offset="0" stop-color="#08111f"/>
+    <stop offset="1" stop-color="#111a2d"/>
+  </linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="7" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#69a8ff"/>
+  </marker>
+  <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#30c48d"/>
+  </marker>
+  <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#ff6b7a"/>
+  </marker>
+</defs>
+<rect width="1200" height="760" fill="url(#bg)"/>
+<circle cx="1040" cy="80" r="175" fill="#69a8ff" opacity="0.07"/>
+<circle cx="115" cy="690" r="210" fill="#30c48d" opacity="0.05"/>
+
+<text x="48" y="50" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="30" font-weight="900" letter-spacing="0.4">CAPTURE THE FAILURE. TRUST THE PRISTINE REPAIR.</text>
+<text x="48" y="78" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15">Stateful virtax replay · real Hono adapter-parity regression · 29 Dec 2026 · two independent runs</text>
+
+<rect x="48" y="108" width="240" height="332" rx="16" fill="#182a46" stroke="#3b4d6d"/>
+<text x="72" y="140" fill="#69a8ff" font-family="Inter,ui-sans-serif,system-ui" font-size="12" font-weight="900" letter-spacing="1.5">ZERO-NIC VERIFICATION</text>
+<text x="72" y="174" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="15" font-weight="800">base tree</text>
+<rect x="72" y="188" width="114" height="28" rx="8" fill="#0b352b" stroke="#30c48d"/>
+<text x="129" y="207" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">PASS · 0</text>
+<text x="72" y="243" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="15" font-weight="800">real regression tree</text>
+<rect x="72" y="257" width="114" height="28" rx="8" fill="#4a1824" stroke="#ff6b7a"/>
+<text x="129" y="276" fill="#ff6b7a" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">FAIL · 1</text>
+<text x="72" y="315" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">exact mismatch types:</text>
+<text x="72" y="334" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9">application/vnd.apple.installer+xml</text>
+<text x="72" y="352" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9">application/vnd.apple.installer+xml;</text>
+<text x="84" y="369" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9">charset=UTF-8</text>
+<text x="72" y="389" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9">application/vnd.mozilla.xul+xml</text>
+<text x="72" y="418" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">base mch_f9ff7c7b…</text>
+
+<path d="M288 272 C330 272 326 270 360 270" stroke="#ff6b7a" stroke-width="2.5" fill="none" marker-end="url(#arrowRed)"/>
+
+<rect x="360" y="108" width="250" height="332" rx="16" fill="#182a46" stroke="#ff6b7a" opacity="0.98"/>
+<text x="384" y="140" fill="#ff6b7a" font-family="Inter,ui-sans-serif,system-ui" font-size="12" font-weight="900" letter-spacing="1.5">FAILURE SCENE</text>
+<text x="384" y="174" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="15" font-weight="800">capture exact machine</text>
+<text x="384" y="199" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">pnt_bd05e1d9…</text>
+<text x="384" y="231" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">memory-only probe survives:</text>
+<text x="384" y="256" fill="#edf4ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">same pid · nonce · start</text>
+<text x="384" y="280" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10">counter 8→12→16→21→84→88</text>
+<text x="384" y="319" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">capture shape:</text>
+<text x="384" y="343" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">0 network devices</text>
+<text x="384" y="383" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">point ready · not doubtful · not failed</text>
+<text x="384" y="418" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">failing mch_79d2d7df…</text>
+
+<path d="M610 270 C646 270 644 270 678 270" stroke="#69a8ff" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+
+<rect x="678" y="108" width="250" height="332" rx="16" fill="#182a46" stroke="#69a8ff"/>
+<text x="702" y="140" fill="#69a8ff" font-family="Inter,ui-sans-serif,system-ui" font-size="12" font-weight="900" letter-spacing="1.5">REPAIR FORK</text>
+<text x="702" y="174" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="15" font-weight="800">resume + controlled egress</text>
+<text x="702" y="199" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">mch_93504fbd…</text>
+<text x="702" y="232" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">boot: 0 NICs</text>
+<text x="702" y="256" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">then hotplug controlled net</text>
+<text x="702" y="288" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">tcp443 open</text>
+<text x="702" y="310" fill="#ff6b7a" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">tcp80 closed/filtered</text>
+<text x="702" y="334" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">before and after hibernate/wake</text>
+<rect x="702" y="356" width="96" height="28" rx="8" fill="#4a1824" stroke="#ff6b7a"/>
+<text x="750" y="375" fill="#ff6b7a" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="800" text-anchor="middle">REPRO FAIL</text>
+<rect x="808" y="356" width="96" height="28" rx="8" fill="#0b352b" stroke="#30c48d"/>
+<text x="856" y="375" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="800" text-anchor="middle">DIRTY PASS</text>
+<text x="702" y="418" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="11">dirty pass is diagnostic only</text>
+
+<path d="M928 270 C964 270 962 270 996 270" stroke="#30c48d" stroke-width="2.5" fill="none" marker-end="url(#arrowGreen)"/>
+
+<rect x="996" y="108" width="156" height="332" rx="16" fill="#0b352b" stroke="#30c48d" filter="url(#glow)"/>
+<text x="1074" y="140" fill="#30c48d" font-family="Inter,ui-sans-serif,system-ui" font-size="12" font-weight="900" letter-spacing="1.5" text-anchor="middle">PRISTINE</text>
+<text x="1074" y="176" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="15" font-weight="800" text-anchor="middle">fresh zero-NIC</text>
+<text x="1074" y="200" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="15" font-weight="800" text-anchor="middle">repair gate</text>
+<rect x="1020" y="224" width="108" height="34" rx="9" fill="#10251f" stroke="#30c48d"/>
+<text x="1074" y="246" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="900" text-anchor="middle">PASS · 0</text>
+<text x="1074" y="295" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" text-anchor="middle">mch_520801d2…</text>
+<text x="1074" y="340" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="13" font-weight="800" text-anchor="middle">only this pass</text>
+<text x="1074" y="362" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="13" font-weight="800" text-anchor="middle">moves trunk</text>
+<text x="1074" y="404" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" text-anchor="middle">repair descends</text>
+<text x="1074" y="424" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" text-anchor="middle">from rejection</text>
+
+<text x="48" y="492" fill="#69a8ff" font-family="Inter,ui-sans-serif,system-ui" font-size="12" font-weight="900" letter-spacing="1.8">TRUST LEDGER</text>
+<line x1="125" x2="365" y1="548" y2="548" stroke="#69a8ff" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="515" x2="708" y1="548" y2="548" stroke="#ff6b7a" stroke-width="3" stroke-dasharray="7 7" marker-end="url(#arrowRed)"/>
+<line x1="858" x2="1045" y1="548" y2="548" stroke="#30c48d" stroke-width="3" marker-end="url(#arrowGreen)"/>
+<circle cx="95" cy="548" r="24" fill="#182a46" stroke="#69a8ff" stroke-width="2"/>
+<circle cx="445" cy="548" r="26" fill="#182a46" stroke="#ff6b7a" stroke-width="2"/>
+<circle cx="790" cy="548" r="26" fill="#182a46" stroke="#69a8ff" stroke-width="2"/>
+<circle cx="1100" cy="548" r="26" fill="#0b352b" stroke="#30c48d" stroke-width="3"/>
+<text x="95" y="553" fill="#edf4ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" font-weight="900" text-anchor="middle">BASE</text>
+<text x="445" y="553" fill="#ff6b7a" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" font-weight="900" text-anchor="middle">REGRESS</text>
+<text x="790" y="553" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" font-weight="900" text-anchor="middle">REPAIR</text>
+<text x="1100" y="553" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" font-weight="900" text-anchor="middle">TRUNK</text>
+<text x="445" y="595" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" text-anchor="middle">rejected: base head/tree unchanged</text>
+<text x="918" y="520" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" text-anchor="middle">pristine pass only</text>
+
+<text x="48" y="648" fill="#69a8ff" font-family="Inter,ui-sans-serif,system-ui" font-size="12" font-weight="900" letter-spacing="1.8">EVIDENCE READBACK</text>
+<text x="48" y="684" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="23" font-weight="850">2</text>
+<text x="48" y="706" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="11">independent historical runs</text>
+<text x="278" y="684" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="23" font-weight="850">0</text>
+<text x="278" y="706" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="11">NICs in trust-moving gates</text>
+<text x="528" y="684" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="23" font-weight="850">0→1</text>
+<text x="528" y="706" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="11">fork NICs: boot → controlled repair</text>
+<text x="808" y="684" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="23" font-weight="850">6/6</text>
+<text x="808" y="706" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="11">cleanup resources read back gone</text>
+<text x="48" y="744" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="11">Historical replay/backtesting, not a claim about upstream CI. Machine-readable source: eval_results/virtax-stateful-history-repair.json</text>
+</svg>

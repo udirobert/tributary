@@ -1,12 +1,65 @@
 # virtax evidence digest
 
-This is the short reading guide for the live virtax evidence captured on
-2026-12-26. It is a digest only; the linked JSON artifacts remain the source of
-truth. There are two generations below: the later split-host counterfactual
-merge replay is the centerpiece; the earlier single-host workflow remains
-supporting evidence.
+This is the short reading guide for the live virtax evidence. It is a digest
+only; the linked JSON artifacts remain the source of truth. There are three
+generations below: the newest stateful capture/fork/repair replay is the center
+of gravity; the split-host counterfactual merge replay is the interaction
+foundation; the earlier single-host workflow remains supporting evidence.
 
-## Centerpiece: counterfactual merge replay
+## Center of gravity: stateful capture/fork/repair
+
+Read the human explanation first:
+[`docs/VIRTAX_STATEFUL_REPAIR.md`](../docs/VIRTAX_STATEFUL_REPAIR.md). The
+canonical machine-readable artifact is
+[`virtax-stateful-history-repair.json`](virtax-stateful-history-repair.json)
+(SHA-256 `be5bff56d14e3e807277bf6c66a5151c4a4155677353f463b3d9a9200cee75a6`).
+A second independent repetition is
+[`virtax-stateful-history-repair-r2.json`](virtax-stateful-history-repair-r2.json)
+(SHA-256 `c4466d6bdb95b0cb2734654132c394cfbd9c7d07fa35cd16c71d92245c0522d6`).
+
+The run uses real Hono parent commit
+`52febbcc30bc509d5e4987577e63906fe08fc471` and replays the real adapter-parity
+regression shape from Hono `0d86899d` / PR #5424. This is historical
+replay/backtesting, not a claim about what upstream CI did at the time.
+
+| fact | first live run |
+| --- | --- |
+| base verification | `mch_f9ff7c7b5c4741e4ca52`, zero NICs, exit 0 |
+| regression verification | `mch_79d2d7df0911ec3a61f1`, zero NICs, exit 1 with exactly three mismatch types |
+| failure capture | ready point `pnt_bd05e1d99a52d9711991`, captured with zero NICs |
+| repair fork | `mch_93504fbdf72d88736790`, zero NICs at boot, then controlled egress hotplugged |
+| memory continuity | same pid/nonce/start time across capture, clone and wake; counter advances monotonically |
+| fork reproduction | exit 1, same three mismatch types |
+| dirty repair diagnostic | exit 0 in the fork, explicitly not trusted |
+| pristine repair verification | `mch_520801d2fd0036a8980d`, zero NICs, exit 0; only this pass advances trunk |
+| rollback ledger | post-rejection trunk head/tree exactly equal to base |
+| cleanup | failure/fork machines and disks, capture point and network all read back gone |
+
+Controlled egress is declared as UDP/TCP 53 plus TCP 443. The artifact records
+matching readback and independent probes: TCP 443 open, TCP 80 closed/filtered,
+before and after hibernate/wake.
+
+Independent consistency checks:
+
+```sh
+npm run check:virtax-stateful-history -- eval_results/virtax-stateful-history-repair.json
+npm run check:virtax-stateful-history -- eval_results/virtax-stateful-history-repair-r2.json
+```
+
+Companion artifacts:
+
+- [`virtax-stateful-repair.json`](virtax-stateful-repair.json) — the same
+  machine-state loop applied to the constructed A+B pagination interaction;
+- [`contextmax/virtax-lambda/cm-12-adapter-parity/validation.json`](contextmax/virtax-lambda/cm-12-adapter-parity/validation.json)
+  — direct machine-bound validation that trunk passes and the real regression
+  tree fails in a distinct zero-NIC machine;
+- [`contextmax/virtax-lambda/cm-13-adapter-parity-sync/validation.json`](contextmax/virtax-lambda/cm-13-adapter-parity-sync/validation.json)
+  — corrected-control validation. The runner status `unvalidated` means there
+  is no failure to reproduce on the corrected tree, the desired control outcome;
+- [`VIRTAX_STATEFUL_SHA256SUMS`](VIRTAX_STATEFUL_SHA256SUMS) — checksums for
+  these five stateful artifacts.
+
+## Foundation: counterfactual merge replay
 
 Read the human explanation first:
 [`docs/VIRTAX_MERGE_REPLAY.md`](../docs/VIRTAX_MERGE_REPLAY.md). The canonical

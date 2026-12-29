@@ -1,19 +1,20 @@
 # virtax judges — Tributary in five minutes
 
 **One sentence:** Tributary verifies the actual merged tree — not just each
-agent's branch — inside fresh no-network virtax KVM machines, and the
-centerpiece run shows two independently green branches producing a red merge
-that never moves trunk.
+agent's branch — inside fresh no-network virtax KVM machines; when a real
+regression fails, it captures the exact failing machine, forks its memory state
+for controlled repair, and trusts only a pristine no-network re-verification.
 
 ## Five-minute path
 
 1. **Watch** the [73-second replay film](https://youtu.be/ccovoOY5ul8), narrated
    and captioned. It walks through the split-host counterfactual replay, trunk
    ledger, bounded fanout and cleanup evidence.
-2. **Scan** the result table below and the detailed method in
-   [Counterfactual confluence: two green branches, one red merge](VIRTAX_MERGE_REPLAY.md).
-3. **Verify** the canonical artifact with
-   `npm run check:virtax-replay -- eval_results/virtax-merge-replay.json`.
+2. **Scan** the counterfactual result table below, then the newer
+   [stateful capture/fork/repair proof](VIRTAX_STATEFUL_REPAIR.md).
+3. **Verify** the canonical artifacts with
+   `npm run check:virtax-replay -- eval_results/virtax-merge-replay.json` and
+   `npm run check:virtax-stateful-history -- eval_results/virtax-stateful-history-repair.json`.
 
 [The initial integration film](https://youtu.be/90XDNwfaKiM) remains useful
 optional context for the broader sandbox workflow.
@@ -64,6 +65,62 @@ harness bounds diagnostic fanout without skipping tests, in
 
 ---
 
+## Stateful capture and repair — the new center of gravity
+
+![Capture the failing machine, fork it, trust the pristine repair](assets/virtax-stateful-repair.svg)
+
+The merge replay proves that the actual merged tree must be tested. The newer
+[stateful repair replay](VIRTAX_STATEFUL_REPAIR.md) proves what Tributary can
+preserve after that failure. Against Hono parent commit
+`52febbcc30bc509d5e4987577e63906fe08fc471`, it replays the real adapter-parity
+regression shape from Hono `0d86899d` / PR #5424: `aws-lambda` and
+`lambda-edge` disagree about Apple installer XML and Mozilla XUL XML binary
+handling. This is historical replay/backtesting, not a claim about what Hono's
+CI did at the time.
+
+The canonical artifact is
+[`eval_results/virtax-stateful-history-repair.json`](../eval_results/virtax-stateful-history-repair.json);
+an independent repetition is
+[`virtax-stateful-history-repair-r2.json`](../eval_results/virtax-stateful-history-repair-r2.json).
+In the first run:
+
+| stage                | machine / point                       | result                                                               |
+| -------------------- | ------------------------------------- | -------------------------------------------------------------------- |
+| base tree            | `mch_f9ff7c7b5c4741e4ca52`, zero NICs | pass, exit 0                                                         |
+| real regression tree | `mch_79d2d7df0911ec3a61f1`, zero NICs | fails with exactly the three adapter mismatches                      |
+| failure capture      | `pnt_bd05e1d99a52d9711991`            | ready capture of the failing machine, zero NICs in the capture shape |
+| resumed repair fork  | `mch_93504fbdf72d88736790`            | zero NICs at boot; controlled egress hotplugged afterward            |
+| pristine repair gate | `mch_520801d2fd0036a8980d`, zero NICs | pass, exit 0; only this pass moves trunk                             |
+
+The memory-only probe keeps the same pid, memory nonce and start timestamp
+across capture, clone resume and hibernate/wake while its counter advances
+monotonically. The fork reproduces the same three mismatch types. TCP 443 is
+open and TCP 80 is closed/filtered before and after wake under the controlled
+egress policy. The dirty fork repair passes, but Tributary does not trust it;
+the exact repaired file bytes are extracted, committed as a child of the
+rejected regression commit, and verified again in the separate pristine
+zero-NIC machine before trunk advances. Cleanup of the failure machine/disk,
+fork machine/disk, capture point and repair network is read back.
+
+Check both repetitions and the companion proofs:
+
+```sh
+npm run check:virtax-stateful-history -- eval_results/virtax-stateful-history-repair.json
+npm run check:virtax-stateful-history -- eval_results/virtax-stateful-history-repair-r2.json
+npm run check:virtax-stateful -- eval_results/virtax-stateful-repair.json
+npm run check:virtax-contextmax -- eval_results/contextmax/virtax-lambda/cm-12-adapter-parity/validation.json
+npm run check:virtax-contextmax -- eval_results/contextmax/virtax-lambda/cm-13-adapter-parity-sync/validation.json
+```
+
+The synthetic pagination companion,
+[`virtax-stateful-repair.json`](../eval_results/virtax-stateful-repair.json),
+applies the same machine-state loop to the original A+B interaction. The two
+ContextMax artifacts independently validate the true-positive historical case
+and the corrected control through the corpus runner. Read the trust boundary
+and caveats in [`VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md).
+
+---
+
 ## Why virtax is load-bearing
 
 This is not “a web app deployed on virtax.” Removing virtax removes the core
@@ -75,6 +132,9 @@ execution boundary and the machine-state evidence being demonstrated.
 | copy-on-write boot disk       | give every candidate isolated mutable state derived from that point                  | unique `disk` / `observedDisk` ids in the replay artifact                                                              |
 | no network device             | make guest egress structurally unavailable rather than merely firewalled             | `networkDevices: 0` in every replay row; containment probe below                                                       |
 | separate control/worker nodes | operate virtax as private infrastructure rather than a single-process demo           | [`virtax-split-inventory.json`](../eval_results/virtax-split-inventory.json); [deployment notes](VIRTAX_SPLIT_HOST.md) |
+| failing-machine capture       | capture the exact failed verification machine as a point before teardown             | `capture` in the stateful artifacts                                                                                    |
+| hibernate/wake + clone resume | preserve process/memory continuity while forking the failure scene                   | probe pid/nonce/start time and monotonic counter in the stateful artifacts                                             |
+| controlled egress             | boot the repair fork networkless, then hotplug a measured allowlist-only network     | `networkDevicesAtBoot: 0`, TCP 443 open / TCP 80 closed before and after wake                                          |
 | machine filesystem API        | materialize compressed SHA-256-manifested candidate trees without inbound networking | provider source plus bundle hashes                                                                                     |
 | machine exec API              | run verification inside the guest while collecting output through the control plane  | per-row verification metadata                                                                                          |
 | machine/disk lifecycle        | destroy each machine and copy disk after the gate, then verify cleanup               | `machineGone` / `bootDiskGone` readback                                                                                |
@@ -121,7 +181,19 @@ The earlier single-host artifacts remain valid supporting evidence:
   [`virtax-point-smoke.json`](../eval_results/virtax-point-smoke.json) — original
   captured-point provisioning and smoke lifecycle.
 
-The concise ledger for both generations is
+The stateful generation adds:
+
+- [`virtax-stateful-history-repair.json`](../eval_results/virtax-stateful-history-repair.json)
+  and [`virtax-stateful-history-repair-r2.json`](../eval_results/virtax-stateful-history-repair-r2.json)
+  — two independent real-Hono capture/fork/repair runs;
+- [`virtax-stateful-repair.json`](../eval_results/virtax-stateful-repair.json)
+  — the same proof shape for the synthetic pagination interaction;
+- [`contextmax/virtax-lambda/`](../eval_results/contextmax/virtax-lambda/) —
+  machine-bound true-positive and corrected-control corpus validation;
+- [`VIRTAX_STATEFUL_SHA256SUMS`](../eval_results/VIRTAX_STATEFUL_SHA256SUMS)
+  — checksums for those five artifacts.
+
+The concise ledger for all generations is
 [`eval_results/VIRTAX_EVIDENCE_DIGEST.md`](../eval_results/VIRTAX_EVIDENCE_DIGEST.md).
 
 ---
@@ -141,7 +213,9 @@ materialization, runtime-disk and captured-point provisioning, no-network KVM
 execution, copy-on-write lifecycle, live boxd host bring-up, point-backed Hono
 and containment evidence, dashboard evidence rendering, verifier-integrity
 hardening, split-host deployment, the counterfactual merge replay, the evidence
-checker/renderer, and the judge/disclosure documentation.
+checker/renderer, stateful failing-machine capture/repair, controlled-egress
+fork evidence, real Hono historical regression replay, and the
+judge/disclosure documentation.
 
 ---
 
@@ -184,6 +258,11 @@ tests are sufficient or that every legitimate test edit is automatically safe.
 
 Open the centerpiece artifacts:
 
+- [`docs/VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md)
+- [`eval_results/virtax-stateful-history-repair.json`](../eval_results/virtax-stateful-history-repair.json)
+- [`eval_results/virtax-stateful-history-repair-r2.json`](../eval_results/virtax-stateful-history-repair-r2.json)
+- [`eval_results/virtax-stateful-repair.json`](../eval_results/virtax-stateful-repair.json)
+- [`eval_results/contextmax/virtax-lambda/`](../eval_results/contextmax/virtax-lambda/)
 - [`docs/VIRTAX_MERGE_REPLAY.md`](VIRTAX_MERGE_REPLAY.md)
 - [`eval_results/virtax-merge-replay.json`](../eval_results/virtax-merge-replay.json)
 - [`eval_results/virtax-split-inventory.json`](../eval_results/virtax-split-inventory.json)
@@ -192,11 +271,16 @@ Open the centerpiece artifacts:
 - [`eval_results/virtax-split-stability.json`](../eval_results/virtax-split-stability.json)
 - [`eval_results/virtax-merge-width-probe.json`](../eval_results/virtax-merge-width-probe.json)
 
-Run the independent consistency checker and regenerate the visual:
+Run the independent consistency checkers and regenerate the original visual:
 
 ```sh
 npm install
 npm run check:virtax-replay -- eval_results/virtax-merge-replay.json
+npm run check:virtax-stateful-history -- eval_results/virtax-stateful-history-repair.json
+npm run check:virtax-stateful-history -- eval_results/virtax-stateful-history-repair-r2.json
+npm run check:virtax-stateful -- eval_results/virtax-stateful-repair.json
+npm run check:virtax-contextmax -- eval_results/contextmax/virtax-lambda/cm-12-adapter-parity/validation.json
+npm run check:virtax-contextmax -- eval_results/contextmax/virtax-lambda/cm-13-adapter-parity-sync/validation.json
 npm run render:virtax-replay -- \
   eval_results/virtax-merge-replay.json \
   eval_results/virtax-split-inventory.json \
@@ -212,10 +296,12 @@ npm test
 Focused virtax/control-plane tests:
 
 ```sh
-npm run test:virtax-replay  # real Git merge/rollback; simulated VM observations
-npm run test:virtax         # fake virtax control-plane lifecycle regressions
-npm run test:sandbox        # verifier-command trust regression
-npm run test:challenge      # trusted challenge replay regression
+npm run test:virtax-replay            # real Git merge/rollback; simulated VM observations
+npm run test:virtax-stateful-repair   # stateful checker valid/tamper cases
+npm run test:virtax-stateful-history  # historical checker valid/tamper cases
+npm run test:virtax                   # fake virtax control-plane lifecycle regressions
+npm run test:sandbox                  # verifier-command trust regression
+npm run test:challenge                # trusted challenge replay regression
 ```
 
 `test:virtax-replay` uses the real local merge engine and real Git object
@@ -233,10 +319,13 @@ npm run smoke:virtax
 npm run provision:virtax     # after placing checksum-verified musl Bun at VIRTAX_BUN_BINARY
 ```
 
-The full Hono commands, including `replay:virtax`, are in the README's virtax
-section. A live control node needs `VIRTAX_API`, `VIRTAX_API_KEY`, the prepared
-Hono target, and either `VIRTAX_GATE_POINT_ID` for the point-resumed path or
-`VIRTAX_BOOT_DISK_ID` for the slower copy-disk fallback.
+The full Hono commands, including `replay:virtax`, `replay:virtax-stateful`
+and `replay:virtax-stateful-history`, are in the README's virtax section. A
+live control node needs `VIRTAX_API`, `VIRTAX_API_KEY`, the prepared Hono
+target, and either `VIRTAX_GATE_POINT_ID` for the point-resumed path or
+`VIRTAX_BOOT_DISK_ID` for the slower copy-disk fallback. The historical runner
+also needs a checkout of Hono at the documented parent commit; the synthetic
+runner needs the operator Bun verification command used by the runtime point.
 
 There is intentionally no public live control-plane demo: the recorded hosts
 were private ephemeral machines, and exposing merge/execution control would
@@ -268,17 +357,23 @@ destroyed after output is read back.
 
 ## Code map
 
-| piece                                    | role                                                                                                                                 |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `server/sandbox.ts`                      | `TRIBUTARY_SANDBOX=virtax` provider, verifier-integrity boundary, no-network machine lifecycle, runtime readback, containment probes |
-| `scripts/virtax-merge-replay.ts`         | live counterfactual merge replay runner                                                                                              |
-| `scripts/virtax-replay-scenario.ts`      | real Git branch/merge/rollback/repair scenario                                                                                       |
-| `scripts/virtax-replay-evidence.ts`      | evidence schema and strict consistency checker                                                                                       |
-| `scripts/check-virtax-replay.ts`         | human-readable artifact verification command                                                                                         |
-| `scripts/render-virtax-replay-svg.ts`    | validated visual evidence renderer                                                                                                   |
-| `scripts/test-virtax-merge-replay.ts`    | offline real-Git replay regressions and tamper cases                                                                                 |
-| `scripts/test-virtax-sandbox.ts`         | offline virtax control-plane regression harness                                                                                      |
-| `scripts/smoke-virtax.ts`                | live one-gate smoke plus cleanup readback                                                                                            |
-| `scripts/provision-virtax-runtime.ts`    | pinned Bun runtime disk and captured-point provisioning                                                                              |
-| `scripts/virtax-stability.ts`            | repeated live gate measurement plus verifier-control probe                                                                           |
-| `eval_results/VIRTAX_EVIDENCE_DIGEST.md` | concise human-readable evidence ledger                                                                                               |
+| piece                                         | role                                                                                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `server/sandbox.ts`                           | `TRIBUTARY_SANDBOX=virtax` provider, verifier-integrity boundary, no-network machine lifecycle, runtime readback, containment probes |
+| `scripts/virtax-merge-replay.ts`              | live counterfactual merge replay runner                                                                                              |
+| `scripts/virtax-replay-scenario.ts`           | real Git branch/merge/rollback/repair scenario                                                                                       |
+| `scripts/virtax-replay-evidence.ts`           | evidence schema and strict consistency checker                                                                                       |
+| `scripts/check-virtax-replay.ts`              | human-readable artifact verification command                                                                                         |
+| `scripts/render-virtax-replay-svg.ts`         | validated visual evidence renderer                                                                                                   |
+| `scripts/test-virtax-merge-replay.ts`         | offline real-Git replay regressions and tamper cases                                                                                 |
+| `scripts/virtax-stateful-repair.ts`           | live synthetic capture/fork/repair runner                                                                                            |
+| `scripts/virtax-stateful-history-repair.ts`   | live real-Hono historical capture/fork/repair runner                                                                                 |
+| `scripts/virtax-stateful-machine.ts`          | shared captured-machine execution, probe, egress, extraction and cleanup flow                                                        |
+| `scripts/virtax-stateful-repair-evidence.ts`  | synthetic stateful schema/checker plus memory-probe definition                                                                       |
+| `scripts/virtax-stateful-history-evidence.ts` | historical stateful schema/checker                                                                                                   |
+| `scripts/check-virtax-contextmax.ts`          | machine-bound ContextMax artifact verification command                                                                               |
+| `scripts/test-virtax-sandbox.ts`              | offline virtax control-plane regression harness                                                                                      |
+| `scripts/smoke-virtax.ts`                     | live one-gate smoke plus cleanup readback                                                                                            |
+| `scripts/provision-virtax-runtime.ts`         | pinned Bun runtime disk and captured-point provisioning                                                                              |
+| `scripts/virtax-stability.ts`                 | repeated live gate measurement plus verifier-control probe                                                                           |
+| `eval_results/VIRTAX_EVIDENCE_DIGEST.md`      | concise human-readable evidence ledger                                                                                               |

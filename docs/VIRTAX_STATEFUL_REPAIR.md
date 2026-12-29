@@ -33,6 +33,21 @@ A second independent repetition is
 The target is the real Hono parent commit
 `52febbcc30bc509d5e4987577e63906fe08fc471`. The regression replays the behavior of Hono commit `0d86899d` / PR #5424: `aws-lambda` began treating Apple installer XML and Mozilla XUL XML media types as binary while the sibling `lambda-edge` implementation still treated them as text. Hono synchronized the sibling behavior the next day in `de310ac0` / PR #5426. This is historical replay/backtesting against a real regression shape; it is **not** a claim about what Hono's CI did or did not do at the time.
 
+The run used a fresh virtax 0.1.25 single-worker lab with runtime point
+`pnt_4734b3763ed18a643fd4` / runtime base disk `dsk_1c3964d990fd6272851c`,
+driven through the project-pinned 0.1.21 TypeScript client. Key rows from the
+canonical first run:
+
+| stage                   | machine / point            | result                                              |
+| ----------------------- | -------------------------- | --------------------------------------------------- |
+| base gate               | `mch_f9ff7c7b5c4741e4ca52` | exit 0 in 1486 ms end-to-end, zero NICs             |
+| regression gate         | `mch_79d2d7df0911ec3a61f1` | exit 1 in 2449 ms end-to-end, zero NICs             |
+| failure capture         | `pnt_bd05e1d99a52d9711991` | ready capture of the regression machine, zero NICs  |
+| repair fork             | `mch_93504fbdf72d88736790` | zero NICs at boot; one controlled NIC after hotplug |
+| fork reproduction       | same fork                  | exit 1 in 434 ms, same three mismatch types         |
+| dirty repair diagnostic | same fork                  | exit 0 in 155 ms, not trusted for trunk             |
+| pristine repair gate    | `mch_520801d2fd0036a8980d` | exit 0 in 1380 ms end-to-end, zero NICs             |
+
 In the live artifact:
 
 1. The base tree passes the adapter-parity challenge in a fresh zero-NIC virtax machine.

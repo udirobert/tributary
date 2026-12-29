@@ -2,10 +2,13 @@
 
 ![Two green branches, one red merge](assets/virtax-merge-replay.svg)
 
-This is the centerpiece virtax experiment: Tributary does not merely ask
-whether each agent's branch passes in isolation. It asks whether the **actual
-merged tree** is safe to join trunk — and preserves executable evidence when
-the answer is no.
+This is the counterfactual foundation of the virtax evidence: Tributary does
+not merely ask whether each agent's branch passes in isolation. It asks whether
+the **actual merged tree** is safe to join trunk — and preserves executable
+evidence when the answer is no. The newer
+[`VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md) proof builds on this
+by capturing the exact failing machine and separating dirty-fork repair from
+pristine trunk-moving verification.
 
 The experiment uses a small application fixture layered onto the pinned Hono
 source tree. It is deliberately constructed for the demonstration; it is **not
@@ -205,4 +208,6 @@ inside isolated machines and prevent a red combination from moving trunk.
 Finally, the two-guest diagnostic bound is not a performance claim. The result
 to judge is correctness under isolation: independently green changes can still
 form a red merge, and Tributary can prove, reject, preserve, repair, and land
-the correct outcome.
+the correct outcome. For the next layer — capture the failing machine itself,
+fork memory/process state, and trust only pristine re-verification — continue
+to [`VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md).

@@ -1,17 +1,18 @@
 # virtax Holiday Hackathon — Tributary assessment
 
-> **Current reviewer path:** the split-host counterfactual merge replay is now
-> the centerpiece. Start with [`VIRTAX_JUDGES.md`](VIRTAX_JUDGES.md) and
+> **Current reviewer path:** the stateful capture/fork/repair replay is now
+> the center of gravity, with the split-host counterfactual merge replay as its
+> interaction foundation. Start with [`VIRTAX_JUDGES.md`](VIRTAX_JUDGES.md),
+> [`VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md) and
 > [`VIRTAX_MERGE_REPLAY.md`](VIRTAX_MERGE_REPLAY.md). This file remains the
 > fuller historical decision/implementation log, so sections below preserve the
 > state of earlier host and submission decisions even where a later update
 > supersedes them.
 >
-> **Status:** the official hand-in is green at **version 3**, received on
-> 2026-12-26 at approximately 21:12 UTC. The public repository head at that
-> submission was `aa01d7869a4a56f6cc8b6d17cdf26d149fc691fe`; the video was the
-> 73-second counterfactual merge replay. This file's post-receipt bookkeeping
-> does not alter the frozen evidence artifacts.
+> **Status:** the last official hand-in before the stateful-evidence update was
+> **version 5**, received on 2026-12-27 at approximately 00:16 UTC. The newer
+> stateful artifacts and documentation in this tree are the v6 evidence update;
+> see the version-6 receipt section after hand-in for final submission state.
 > **Window:** 21 December 2026–2 January 2027; submissions close **2 January
 > 2027, 23:59 CET**.
 > **Canonical rules:** <https://virtax.dev/hackathon/#rules> and
@@ -66,8 +67,9 @@ This is infrastructure work rather than deployment theater:
 The pitch should stay narrow and falsifiable:
 
 > **Verifiable agent merge execution: every candidate repository tree runs in
-> a disposable virtax KVM machine with no guest network device, and the
-> resulting machine, disk and execution evidence is part of the merge decision.**
+> a disposable virtax KVM machine with no guest network device; when the merged
+> tree fails, the exact failing machine can be captured and forked for controlled
+> repair, while trunk trusts only a fresh no-network re-verification.**
 
 ## Prior-art disclosure
 
@@ -79,8 +81,29 @@ The pitch should stay narrow and falsifiable:
 | virtax provider                  | Absent before the window; implemented 2026-12-26                                                             | Done: `TRIBUTARY_SANDBOX=virtax`, offline fake-control tests and live smoke/end-to-end evidence            |
 | Template/point/evidence workflow | Absent before the window; runtime-disk and captured-point workflow implemented 2026-12-26                    | Done: reusable runtime disk, captured runtime point, and point-resumed fresh copy-on-write candidate disks |
 | README disclosure/video          | Existing README had no virtax section before the window                                                      | README disclosure/evidence links, the ≤3-minute video, and official hand-in now exist                      |
+| Stateful failure capture/repair  | Absent before the window; implemented and validated 2026-12-28/29                                            | Done: capture failing machine, fork memory state, controlled egress, pristine repair verification          |
+| Real historical virtax replay    | Absent before the window; validated 2026-12-29                                                               | Done: real Hono adapter-parity regression/control in zero-NIC machines with checker evidence               |
 
-## Implementation result — live evidence captured 2026-12-26
+## Implementation result — live evidence captured 2026-12-26 and refined 2026-12-29
+
+**Third-generation update, 2026-12-29:** the stateful capture/fork/repair proof
+completed on a fresh virtax 0.1.25 lab using the project-pinned 0.1.21
+TypeScript client. The canonical artifact is
+[`../eval_results/virtax-stateful-history-repair.json`](../eval_results/virtax-stateful-history-repair.json),
+with a second independent repetition in
+[`../eval_results/virtax-stateful-history-repair-r2.json`](../eval_results/virtax-stateful-history-repair-r2.json).
+Against real Hono parent commit `52febbcc30bc509d5e4987577e63906fe08fc471`,
+the `0d86899d`-style adapter regression fails in a zero-NIC machine; that exact
+machine is captured before teardown; a fork resumes with memory/process
+continuity and boots networkless before controlled egress is hotplugged; the
+same failure reproduces; the repair is extracted and committed on the rejected
+branch line; and only a separate pristine zero-NIC verification moves trunk.
+The synthetic companion is
+[`../eval_results/virtax-stateful-repair.json`](../eval_results/virtax-stateful-repair.json),
+and machine-bound corpus validations are under
+[`../eval_results/contextmax/virtax-lambda/`](../eval_results/contextmax/virtax-lambda/).
+Read [`VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md) before the older
+operational log below.
 
 **Second-generation update, later on 2026-12-26:** the grant-backed split
 control/worker run completed successfully. Its centerpiece artifact is
@@ -140,7 +163,20 @@ than a local mock, but it is not the later split control/worker topology.
   command out-of-band, malformed verification configuration fails closed, and
   gate evidence records `verificationCommandSource` plus
   `candidateVerificationConfig` for new runs.
-- The concise reviewer path is now `docs/VIRTAX_JUDGES.md` plus
+- Stateful repair runners now capture the exact failing machine before
+  teardown, resume it as a fork, verify memory/process continuity with a
+  memory-only probe, hotplug controlled egress only after the networkless fork
+  boots, probe TCP 443/TCP 80 before and after hibernate/wake, reproduce the
+  same semantic failure, extract repaired bytes, and require a separate
+  pristine zero-NIC pass before trunk moves.
+- The historical runner applies that loop to the real Hono Lambda adapter
+  parity regression shape and binds the evidence to the corpus SHA-256 and
+  runner revision. The checker enforces exact mismatch types, machine/disk/point
+  relationships, zero-NIC verification rows, memory-counter monotonicity,
+  networkless fork boot, egress policy/readback, branch ancestry, tree hashes,
+  pristine repair and cleanup.
+- The concise reviewer path is now `docs/VIRTAX_JUDGES.md`,
+  `docs/VIRTAX_STATEFUL_REPAIR.md` plus
   `eval_results/VIRTAX_EVIDENCE_DIGEST.md`; this file remains the fuller
   operational/decision log.
 
