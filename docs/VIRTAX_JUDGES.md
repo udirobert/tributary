@@ -16,6 +16,9 @@ for controlled repair, and trusts only a pristine no-network re-verification.
 3. **Verify** the canonical artifacts with
    `npm run check:virtax-replay -- eval_results/virtax-merge-replay.json` and
    `npm run check:virtax-stateful-history -- eval_results/virtax-stateful-history-repair.json`.
+4. **Assess core depth** with the
+   [copy-up zap-batching host-module patch](VIRTAX_COPY_UP_ZAP_BATCH.md) and
+   `npm run check:virtax-copyup -- eval_results/virtax-copyup/virtax-copyup-zap-batch.json`.
 
 [The initial integration film](https://youtu.be/90XDNwfaKiM) remains useful
 optional context for the broader sandbox workflow.
@@ -122,6 +125,41 @@ and caveats in [`VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md).
 
 ---
 
+## virtax-core patch: copy-up zap batching
+
+The product evidence above runs on stock virtax. Separately, Tributary uses the
+post-capture memory cost exposed by that workflow as an upstream-quality core
+contribution. The patch in
+[`VIRTAX_COPY_UP_ZAP_BATCH.md`](VIRTAX_COPY_UP_ZAP_BATCH.md) responds to
+[upstream issue #2412](https://github.com/boxd-sh/virtax/issues/2412): after a
+machine point, dense write-after-read execution pays one unmap/remote TLB flush
+per copied-up 4 KiB page.
+
+The patch batches unmaps inside an aligned 8-page run only when write density
+is already observed. It deliberately does **not** copy neighbours up, so the
+memory-sharing trade-off is bounded; a sparse first write still zaps only its
+own page. The measured native 128 MiB write-after-read harness shows:
+
+| guest vCPUs | base time | patched time | base flushes/page | patched flushes/page |
+| ----------: | --------: | -----------: | ----------------: | -------------------: |
+|           2 |   3.807 s |      1.896 s |             1.001 |                0.127 |
+|           4 |   3.611 s |      1.812 s |             1.002 |                0.128 |
+|           8 |   4.270 s |      1.960 s |             1.003 |                0.131 |
+
+That is about **2.0x faster** in the fault-dominated native harness and about
+**87% fewer remote flushes**. The sparse stride-8 control keeps about one flush
+per write and changes copy-up memory only from 37.1 to 38.0 MiB. The patch adds
+a zap-hook regression test, which passes; the full-suite caveat is disclosed in
+the detailed document rather than hidden.
+
+Check the machine-readable evidence and file hashes:
+
+```sh
+npm run check:virtax-copyup -- eval_results/virtax-copyup/virtax-copyup-zap-batch.json
+```
+
+---
+
 ## Why virtax is load-bearing
 
 This is not “a web app deployed on virtax.” Removing virtax removes the core
@@ -215,8 +253,8 @@ execution, copy-on-write lifecycle, live boxd host bring-up, point-backed Hono
 and containment evidence, dashboard evidence rendering, verifier-integrity
 hardening, split-host deployment, the counterfactual merge replay, the evidence
 checker/renderer, stateful failing-machine capture/repair, controlled-egress
-fork evidence, real Hono historical regression replay, and the
-judge/disclosure documentation.
+fork evidence, real Hono historical regression replay, the copy-up zap-batching
+host-module patch, and the judge/disclosure documentation.
 
 ---
 

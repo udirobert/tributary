@@ -6,6 +6,33 @@ generations below: the newest stateful capture/fork/repair replay is the center
 of gravity; the split-host counterfactual merge replay is the interaction
 foundation; the earlier single-host workflow remains supporting evidence.
 
+## virtax-core contribution: copy-up zap batching
+
+Read the human explanation first:
+[`docs/VIRTAX_COPY_UP_ZAP_BATCH.md`](../docs/VIRTAX_COPY_UP_ZAP_BATCH.md). The
+machine-readable artifact is
+[`virtax-copyup/virtax-copyup-zap-batch.json`](virtax-copyup/virtax-copyup-zap-batch.json).
+
+This is a host-module patch for upstream virtax issue #2412, distinct from the
+product-level merge replay. It batches post-capture copy-up unmaps only for
+dense aligned write runs and does not copy speculative neighbours up. In the
+native 128 MiB write-after-read harness it reduces remote flushes from about
+1.00/page to 0.13/page and improves the measured write phase by about 2.0x at
+2, 4 and 8 guest vCPUs. A sparse stride-8 control remains unbatched and shows
+no meaningful memory amplification. The patch includes a passing zap-hook
+regression test; the full-suite environmental failure and base-module control
+are explicitly disclosed in the artifact.
+
+Independent consistency check:
+
+```sh
+npm run check:virtax-copyup -- eval_results/virtax-copyup/virtax-copyup-zap-batch.json
+```
+
+The artifact carries SHA-256 digests for the patch file, native base/patched
+logs, sequential dense/sparse logs, upstream first-writes controls, and the
+correctness logs.
+
 ## Center of gravity: stateful capture/fork/repair
 
 Read the human explanation first:

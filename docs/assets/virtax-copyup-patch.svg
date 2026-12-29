@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<defs>
+  <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+    <stop offset="0" stop-color="#08111f"/>
+    <stop offset="1" stop-color="#111a2d"/>
+  </linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="7" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#ff6b7a"/>
+  </marker>
+  <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#30c48d"/>
+  </marker>
+</defs>
+<rect width="1200" height="760" fill="url(#bg)"/>
+<circle cx="1075" cy="88" r="180" fill="#69a8ff" opacity="0.07"/>
+<circle cx="105" cy="690" r="210" fill="#30c48d" opacity="0.05"/>
+
+<text x="48" y="52" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="31" font-weight="900" letter-spacing="0.4">BATCH THE UNMAP. NOT THE COPY-UP.</text>
+<text x="48" y="80" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="15">virtax host-module patch · upstream issue #2412 · dense post-capture write-after-read evidence</text>
+
+<rect x="48" y="112" width="350" height="370" rx="16" fill="#321724" stroke="#ff6b7a" opacity="0.98"/>
+<text x="76" y="146" fill="#ff6b7a" font-family="Inter,ui-sans-serif,system-ui" font-size="13" font-weight="900" letter-spacing="1.7">BASE MODULE</text>
+<text x="76" y="178" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="17" font-weight="800">one zap + flush per page</text>
+<text x="76" y="214" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">dense write-after-read run</text>
+
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="800" text-anchor="middle">
+  <rect x="76" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#ff6b7a"/><text x="93" y="259" fill="#edf4ff">p0</text>
+  <rect x="116" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#ff6b7a"/><text x="133" y="259" fill="#edf4ff">p1</text>
+  <rect x="156" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#ff6b7a"/><text x="173" y="259" fill="#edf4ff">p2</text>
+  <rect x="196" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#ff6b7a"/><text x="213" y="259" fill="#edf4ff">p3</text>
+  <rect x="236" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#ff6b7a"/><text x="253" y="259" fill="#edf4ff">p4</text>
+  <rect x="276" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#ff6b7a"/><text x="293" y="259" fill="#edf4ff">p5</text>
+  <rect x="316" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#ff6b7a"/><text x="333" y="259" fill="#edf4ff">p6</text>
+</g>
+<g stroke="#ff6b7a" stroke-width="2" marker-end="url(#arrowRed)">
+  <line x1="93" x2="93" y1="278" y2="316"/><line x1="133" x2="133" y1="278" y2="316"/>
+  <line x1="173" x2="173" y1="278" y2="316"/><line x1="213" x2="213" y1="278" y2="316"/>
+  <line x1="253" x2="253" y1="278" y2="316"/><line x1="293" x2="293" y1="278" y2="316"/>
+  <line x1="333" x2="333" y1="278" y2="316"/>
+</g>
+<text x="76" y="342" fill="#ff6b7a" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="900">flush · flush · flush · flush …</text>
+<rect x="76" y="376" width="150" height="38" rx="9" fill="#4a1824" stroke="#ff6b7a"/>
+<text x="151" y="401" fill="#ff6b7a" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" font-weight="900" text-anchor="middle">1.00 / page</text>
+<text x="76" y="448" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="13">parallel vCPUs amplify remote invalidation</text>
+
+<rect x="426" y="112" width="350" height="370" rx="16" fill="#182a46" stroke="#f5bd4f"/>
+<text x="454" y="146" fill="#f5bd4f" font-family="Inter,ui-sans-serif,system-ui" font-size="13" font-weight="900" letter-spacing="1.7">PATCHED MODULE</text>
+<text x="454" y="178" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="17" font-weight="800">batch the run's unmaps</text>
+<text x="454" y="214" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">only after density is observed</text>
+
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="800" text-anchor="middle">
+  <rect x="454" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#69a8ff"/><text x="471" y="259" fill="#edf4ff">p0</text>
+  <rect x="494" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#f5bd4f"/><text x="511" y="259" fill="#edf4ff">p1</text>
+  <rect x="534" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#f5bd4f"/><text x="551" y="259" fill="#edf4ff">p2</text>
+  <rect x="574" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#f5bd4f"/><text x="591" y="259" fill="#edf4ff">p3</text>
+  <rect x="614" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#f5bd4f"/><text x="631" y="259" fill="#edf4ff">p4</text>
+  <rect x="654" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#f5bd4f"/><text x="671" y="259" fill="#edf4ff">p5</text>
+  <rect x="694" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#f5bd4f"/><text x="711" y="259" fill="#edf4ff">p6</text>
+  <rect x="734" y="238" width="34" height="34" rx="5" fill="#182a46" stroke="#f5bd4f"/><text x="751" y="259" fill="#edf4ff">p7</text>
+</g>
+<path d="M488 292 C540 318 666 318 758 292" stroke="#f5bd4f" stroke-width="4" fill="none"/>
+<text x="623" y="333" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="900" text-anchor="middle">one ranged zap for the dense run</text>
+<rect x="454" y="360" width="164" height="38" rx="9" fill="#332812" stroke="#f5bd4f"/>
+<text x="536" y="385" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" font-weight="900" text-anchor="middle">0.13 / page</text>
+<text x="454" y="430" fill="#30c48d" font-family="Inter,ui-sans-serif,system-ui" font-size="13" font-weight="800">neighbours are unmapped, not copied up</text>
+<text x="454" y="456" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="13">sparse first writes still zap only their own page</text>
+
+<rect x="804" y="112" width="348" height="370" rx="16" fill="#0b352b" stroke="#30c48d" filter="url(#glow)"/>
+<text x="832" y="146" fill="#30c48d" font-family="Inter,ui-sans-serif,system-ui" font-size="13" font-weight="900" letter-spacing="1.7">MEASURED RESULT</text>
+<text x="832" y="178" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="17" font-weight="800">128 MiB native pthread harness</text>
+<text x="832" y="214" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">write-after-read · nested KVM A/B</text>
+
+<text x="832" y="252" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">cpus   base      patched   speedup</text>
+<text x="832" y="284" fill="#edf4ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14">2      3.807s    1.896s    2.01x</text>
+<text x="832" y="316" fill="#edf4ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14">4      3.611s    1.812s    1.99x</text>
+<text x="832" y="348" fill="#edf4ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14">8      4.270s    1.960s    2.18x</text>
+<rect x="832" y="378" width="196" height="40" rx="9" fill="#10251f" stroke="#30c48d"/>
+<text x="930" y="404" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" font-weight="900" text-anchor="middle">87% fewer flushes</text>
+<text x="832" y="452" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="13">zap-hook regression test: 1 passed</text>
+
+<text x="48" y="532" fill="#69a8ff" font-family="Inter,ui-sans-serif,system-ui" font-size="12" font-weight="900" letter-spacing="1.8">CORRECTNESS + CONTROL EVIDENCE</text>
+<rect x="48" y="552" width="340" height="114" rx="14" fill="#182a46" stroke="#3b4d6d"/>
+<text x="72" y="584" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="900">density regression: pass</text>
+<text x="72" y="612" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">neighbour unmapped but not copied up</text>
+<text x="72" y="638" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">already-zapped page does not zap again</text>
+
+<rect x="420" y="552" width="340" height="114" rx="14" fill="#182a46" stroke="#3b4d6d"/>
+<text x="444" y="584" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="900">sparse stride-8 control</text>
+<text x="444" y="612" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">base 1.001 flush/write · patched 1.003</text>
+<text x="444" y="638" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">copy-up delta 37.1 → 38.0 MiB only</text>
+
+<rect x="792" y="552" width="360" height="114" rx="14" fill="#182a46" stroke="#3b4d6d"/>
+<text x="816" y="584" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="900">machine-checkable artifact</text>
+<text x="816" y="612" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">eval_results/virtax-copyup/</text>
+<text x="816" y="636" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">virtax-copyup-zap-batch.json</text>
+
+<text x="48" y="716" fill="#647996" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">branch udirobert/virtax copy-up-zap-batch-v3 · base virtax main e16fa162 · measurements on one nested-KVM boxd host</text>
+</svg>

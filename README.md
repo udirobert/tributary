@@ -80,6 +80,7 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 - **Replay film:** [Tributary on virtax — counterfactual and stateful merge repair](https://youtu.be/5QBXlSrkngE) — 98 seconds, narrated and captioned. It covers the counterfactual foundation and the stateful capture/fork/pristine-repair loop.
 - **Newest centerpiece evidence:** [stateful repair replay — capture the failing machine, not just its files](docs/VIRTAX_STATEFUL_REPAIR.md). A real historical Hono adapter regression fails in a zero-NIC machine; Tributary captures that exact machine, resumes a fork with memory continuity and controlled egress, reproduces the failure, extracts the repair, and trusts only a pristine zero-NIC re-verification.
 - **Counterfactual foundation:** [two green branches, one red merge](docs/VIRTAX_MERGE_REPLAY.md). Two agents edit disjoint files and pass independently; their clean Git merge fails verification; Tributary rejects it without moving trunk, reproduces the interaction in forward and reverse isolated replays, and lands a repaired candidate.
+- **virtax-core contribution:** [batching copy-up unmaps for dense writes](docs/VIRTAX_COPY_UP_ZAP_BATCH.md). An upstream-issue host-module patch batches post-capture write zaps for dense runs without speculative copy-up: about 2.0x faster in the native 128 MiB write-after-read harness, about 87% fewer remote TLB flushes, sparse-memory control preserved, and a zap-hook regression test passing.
 - **Judge guide:** [`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md).
 - **Evidence digest:** [`eval_results/VIRTAX_EVIDENCE_DIGEST.md`](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
 - **Initial integration film:** [Tributary on virtax — verified agent merges in no-network KVM machines](https://youtu.be/90XDNwfaKiM) — optional broader sandbox context.
@@ -108,7 +109,8 @@ control-plane-owned verification hardening, split control/worker deployment,
 the counterfactual merge replay plus its independent checker and visual evidence
 renderer, stateful failing-machine capture/fork/repair evidence, controlled-egress
 fork evidence, real Hono historical regression replay and machine-bound corpus
-validation, and the documentation/disclosure in
+validation, the copy-up zap-batching host-module patch and its upstream-issue
+evidence, and the documentation/disclosure in
 [`docs/VIRTAX_HACKATHON.md`](docs/VIRTAX_HACKATHON.md).
 
 With `TRIBUTARY_SANDBOX=virtax`, every confluence candidate is packed into a

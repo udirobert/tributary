@@ -1,0 +1,4 @@
+vx 0.1.25, built from b04059eb6d59dd6b3a74f2d1f6763a46e4064843. native parallel benchmark: 128 MiB a mapping, 4 vCPUs, 32768 pages a mapping
+ write-fresh: guest 1.268s wall 1.336s; faults/page taken 2.21, fixed 1.10, flushes 0.014
+   read-seen: guest 1.192s wall 1.219s; faults/page taken 1.03, fixed 1.01, flushes 0.001
+  write-seen: guest 3.611s wall 3.651s; faults/page taken 2.09, fixed 1.01, flushes 1.002

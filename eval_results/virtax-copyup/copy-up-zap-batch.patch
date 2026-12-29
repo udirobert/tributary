@@ -1,0 +1,249 @@
+From 113943e78415d5d186945dd71ac4ee8efca09a3f Mon Sep 17 00:00:00 2001
+From: Quincybob <74205675+Quincybob@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 02:59:09 +0000
+Subject: [PATCH] Batch copy-up unmaps for dense writes
+
+A copy-up after a point unmapped only the faulting page, so a dense
+write-after-read run asked for one range unmap and remote TLB flush per
+4 KiB page. Once writes reach neighbouring pages, unmap the rest of
+their small aligned run in the same range where this region may still
+map it from below.
+
+The neighbours are not copied up. Their below bits are cleared because
+the zap has ended before the faulting copy begins; a later read may map
+such a page below again, while a later write copies it up without a
+second flush. A single sparse write still unmaps only its own page, so
+machines that write sparsely keep their earlier faults and sharing.
+
+A test of the module's zap hooks watches the ranges: a dense write's
+range holds a neighbour, the neighbour is not copied up, a write of a
+page the range already unmapped zaps nothing again, and a sparse first
+write holds no neighbour.
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+---
+ worker/kernel/tests/memory/freeze.rs | 77 ++++++++++++++++++++++++++--
+ worker/kernel/tests/memory/hooked    |  1 +
+ worker/kernel/zig/fault.zig          | 76 ++++++++++++++++++++++++++-
+ 3 files changed, 147 insertions(+), 7 deletions(-)
+
+diff --git a/worker/kernel/tests/memory/freeze.rs b/worker/kernel/tests/memory/freeze.rs
+index 80b367d2..26ddea38 100644
+--- a/worker/kernel/tests/memory/freeze.rs
++++ b/worker/kernel/tests/memory/freeze.rs
+@@ -488,14 +488,14 @@ fn a_page_is_unmapped_everywhere_before_it_is_copied_up() {
+     forgotten(&control, [&layer]);
+ }
+ 
+-/// Whether a write of the page at `word` unmaps the page anywhere first: the test hook holds the next zap of a range
+-/// holding the address, and the write waits for it while it is held.
+-fn write_unmaps(word: *mut u64, value: u64) -> bool {
++/// Whether a write of the page at `write` is unmapped in a range holding `watch` first: the test hook holds the next
++/// zap of such a range, and the write waits for it while it is held.
++fn write_zaps(write: *mut u64, watch: *mut u64, value: u64) -> bool {
+     use crate::away::{hold_zap_flush, hook};
+-    std::fs::write(hook("hold_zap_at"), format!("{}\n", word as usize))
++    std::fs::write(hook("hold_zap_at"), format!("{}\n", watch as usize))
+         .expect("the module watches this process's zaps");
+     std::fs::write(hook("hold_zap_flush"), "1\n").expect("the module holds the next zap");
+-    let at = word as usize;
++    let at = write as usize;
+     let writing = std::thread::spawn(move || {
+         // SAFETY: a word of a live, writable mapping, which outlives the thread.
+         unsafe { (at as *mut u64).write_volatile(value) };
+@@ -515,6 +515,11 @@ fn write_unmaps(word: *mut u64, value: u64) -> bool {
+     unmapped
+ }
+ 
++/// Whether a write of the page at `word` unmaps the page anywhere first.
++fn write_unmaps(word: *mut u64, value: u64) -> bool {
++    write_zaps(word, word, value)
++}
++
+ /// A region started from a point whose pages another region maps too (the machine the point was taken of, or another
+ /// started from it): its write to a page it never mapped copies it up and unmaps nothing, as the page is mapped in no
+ /// mapping of this region; its write to a page it read first unmaps that page first, as the copy-up's order asks.
+@@ -576,6 +581,68 @@ fn a_copy_up_unmaps_the_page_below_only_where_its_own_region_maps_it() {
+     forgotten(&control, [&point]);
+ }
+ 
++/// Once writes are dense, one copy-up unmaps the neighbouring pages its run may still map below, but copies none of
++/// them up: a sparse first write unmaps no neighbour, a write already unmapped needs no second zap, and the neighbours
++/// still share the frozen layer until they are written themselves.
++#[test]
++#[ignore = "needs root and the host module loaded"]
++fn dense_copy_ups_unmap_their_run_without_copying_its_pages_up() {
++    crate::away::test_hooks();
++    const PAGES: u64 = 32;
++    let run = std::process::id();
++    let control = crate::common::open().unwrap();
++    let (region, mapping) = mapped(&control, PAGES, &[], &format!("zap-run-{run}"));
++    for index in 0..PAGES {
++        mapping.write(index, 0x11);
++    }
++    let region = freeze(&control, &region);
++    let frozen = frozen_layer(&region);
++    let word = |index: u64| {
++        mapping
++            .address()
++            .0
++            .wrapping_add((index * PAGE) as usize)
++            .cast::<u64>()
++    };
++    mapping.write(0, 0x21);
++    assert!(
++        write_zaps(word(1), word(2), 0x22),
++        "a write beside a written page unmaps a neighbour of its run"
++    );
++    assert_eq!(
++        pages(&control.holds(&region.chain.own).unwrap().unwrap()),
++        vec![(0, 2)],
++        "the neighbour itself was not copied up"
++    );
++    assert!(
++        !write_unmaps(word(2), 0x23),
++        "a write of a page the run's zap already unmapped unmaps nothing again"
++    );
++    assert_eq!(
++        mapping.page(2)[100],
++        0x11,
++        "the neighbour still read the frozen page until it was written"
++    );
++    assert!(
++        !write_zaps(word(24), word(25), 0x24),
++        "a sparse first write of its run unmaps no neighbour"
++    );
++    assert!(
++        write_zaps(word(25), word(26), 0x25),
++        "a write beside a written page of its run unmaps a neighbour again"
++    );
++    assert_eq!(
++        pages(&control.holds(&region.chain.own).unwrap().unwrap()),
++        vec![(0, 3), (24, 2)],
++        "only the written pages were copied up"
++    );
++    println!(
++        "virtax-try: dense copy-ups unmapped their run without copying its pages up; a sparse write unmapped no neighbour"
++    );
++    removed(&control, vec![(region, mapping)]);
++    forgotten(&control, [&frozen]);
++}
++
+ /// A second shared mapping of the same memory as `mapping`, as the storage server has of a machine's memory through the
+ /// descriptor its vhost-user disk hands it: a disk read lands in the machine's pages through it. Unmapped by `unmap`.
+ pub(crate) fn mapped_again(mapping: &crate::mapping::Mapping) -> crate::mapping::Address {
+diff --git a/worker/kernel/tests/memory/hooked b/worker/kernel/tests/memory/hooked
+index f4e80c2a..bc2ec1fa 100644
+--- a/worker/kernel/tests/memory/hooked
++++ b/worker/kernel/tests/memory/hooked
+@@ -28,3 +28,4 @@ merge::a_merge_holds_up_no_other_call_while_it_gathers
+ merge::a_merge_whose_region_is_removed_while_it_gathers_is_refused
+ away::a_merge_whose_bringing_back_stops_takes_the_pages_left_put_away_under_the_lock
+ away::a_batch_begun_before_a_merge_and_finished_while_it_gathers_loses_no_byte
++freeze::dense_copy_ups_unmap_their_run_without_copying_its_pages_up
+diff --git a/worker/kernel/zig/fault.zig b/worker/kernel/zig/fault.zig
+index 0e7b0b6e..34a6d099 100644
+--- a/worker/kernel/zig/fault.zig
++++ b/worker/kernel/zig/fault.zig
+@@ -7,6 +7,24 @@ const Region = @import("Region.zig");
+ 
+ const E = kernel.E;
+ 
++/// Once writes reach neighbouring pages, the pages of their small aligned run
++/// that this region may still map from below can be unmapped with the same
++/// range flush. They are not copied up with the faulting page: a page never
++/// written again keeps sharing the layer below, a read fault may map it there
++/// again, and a write fault of a page already unmapped copies up without
++/// another flush. Batching begins only once a write of the run, or of a page
++/// next to it, says that the writes are dense; one sparse write unmaps no
++/// neighbour. A run never crosses a word of 64 pages, so all its faults hold
++/// the same bucket: none can map a neighbour below again between the zap and
++/// the bit clear that follows it.
++const zap_run_pages = 8;
++
++fn writable(region: *Region, index: u64) bool {
++    if (index >= region.pages) return false;
++    const bit = @as(u64, 1) << @intCast(index % 64);
++    return @atomicLoad(u64, &region.writable[index / 64], .monotonic) & bit != 0;
++}
++
+ /// A page copied up is unmapped everywhere before it is copied, not after:
+ /// every write to it from then on faults, waits for the bucket, and goes to
+ /// the own layer's copy.
+@@ -15,15 +33,69 @@ const Copying = struct {
+     index: u64,
+     current: ?*kernel.Page,
+     zapped: bool = false,
++    zap_first: u64 = 0,
++    zap_count: u64 = 0,
+ 
+     /// The page below needs unmapping only where this region may map it:
+     /// the fault's own mapping has it, or a read fault of the region mapped
+     /// it, or a freeze left it there. Other regions that map it (machines
+     /// started from the same point) have it in mappings of their own.
+     pub fn before(copying: *Copying) void {
+-        if (copying.current == null and !copying.region.mayMapBelow(copying.index)) return;
+-        copying.region.zap(copying.index, 1);
++        copying.plan();
++        if (copying.zap_count == 0) return;
++        copying.region.zap(copying.zap_first, copying.zap_count);
+         copying.zapped = true;
++        copying.clearNeighbours();
++    }
++
++    fn plan(copying: *Copying) void {
++        const needs_zap = copying.current != null or copying.region.mayMapBelow(copying.index);
++        if (!needs_zap) return;
++
++        const run_first = copying.index & ~@as(u64, zap_run_pages - 1);
++        const end = @min(copying.region.pages, run_first + zap_run_pages);
++
++        if (!copying.dense(run_first, end)) {
++            copying.zap_first = copying.index;
++            copying.zap_count = 1;
++            return;
++        }
++
++        // Take only the contiguous span around the faulting page. A page
++        // outside it may already have been copied up by a writer of another
++        // processor; a range reaching over that page would unmap its own
++        // copy and make the next write fault again.
++        var first = copying.index;
++        var last = copying.index;
++        while (first > run_first and copying.region.mayMapBelow(first - 1)) first -= 1;
++        while (last + 1 < end and copying.region.mayMapBelow(last + 1)) last += 1;
++        if (first == copying.index and last == copying.index) return;
++        copying.zap_first = first;
++        copying.zap_count = last - first + 1;
++    }
++
++    fn dense(copying: *Copying, run_first: u64, end: u64) bool {
++        if (writable(copying.region, copying.index -| 1) or writable(copying.region, copying.index +| 1)) return true;
++        var at = run_first;
++
++        while (at < end) : (at += 1) {
++            if (at != copying.index and writable(copying.region, at)) return true;
++        }
++        return false;
++    }
++
++    /// The neighbours are known not to map their pages below once the zap
++    /// has returned. Clearing their bits keeps a later write from unmapping
++    /// them again; a read before it maps the page below again and sets the
++    /// bit again. The faulting page's own bit is cleared only once its copy
++    /// is in place, as before.
++    fn clearNeighbours(copying: *Copying) void {
++        var at = copying.zap_first;
++        const end = copying.zap_first + copying.zap_count;
++
++        while (at < end) : (at += 1) {
++            if (at != copying.index) copying.region.clearMappedBelow(at);
++        }
+     }
+ };
+ 
+-- 
+2.56.1
+

@@ -1,0 +1,7 @@
+after capture: in_memory=372.5 MiB delta=1.4 MiB
+read-all after capture: 2612 ms, 39.9 us/page, faults=1.07/page fixed=1.05/page flushes=0.006/page
+sparse-write after read (8192 pages, stride 8): 1051 ms, 128.3 us/write, faults=2.03/write fixed=1.02/write flushes=1.001/write
+after sparse write: in_memory=409.6 MiB copyup_delta=37.1 MiB
+read-all again after sparse write: 3 ms, 0.0 us/page, faults=0.00/page fixed=0.00/page flushes=0.000/page
+after read-all: in_memory=410.1 MiB delta_since_capture=37.6 MiB
+verify: ok in 11 ms

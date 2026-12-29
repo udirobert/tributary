@@ -1,10 +1,12 @@
 # virtax Holiday Hackathon — Tributary assessment
 
-> **Current reviewer path:** the stateful capture/fork/repair replay is now
-> the center of gravity, with the split-host counterfactual merge replay as its
-> interaction foundation. Start with [`VIRTAX_JUDGES.md`](VIRTAX_JUDGES.md),
-> [`VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md) and
-> [`VIRTAX_MERGE_REPLAY.md`](VIRTAX_MERGE_REPLAY.md). This file remains the
+> **Current reviewer path:** the stateful capture/fork/repair replay is the
+> product center of gravity, the split-host counterfactual merge replay is its
+> interaction foundation, and the copy-up zap-batching patch is the virtax-core
+> contribution. Start with [`VIRTAX_JUDGES.md`](VIRTAX_JUDGES.md),
+> [`VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md),
+> [`VIRTAX_MERGE_REPLAY.md`](VIRTAX_MERGE_REPLAY.md) and
+> [`VIRTAX_COPY_UP_ZAP_BATCH.md`](VIRTAX_COPY_UP_ZAP_BATCH.md). This file remains the
 > fuller historical decision/implementation log, so sections below preserve the
 > state of earlier host and submission decisions even where a later update
 > supersedes them.
@@ -86,6 +88,21 @@ The pitch should stay narrow and falsifiable:
 | Real historical virtax replay    | Absent before the window; validated 2026-12-29                                                               | Done: real Hono adapter-parity regression/control in zero-NIC machines with checker evidence               |
 
 ## Implementation result — live evidence captured 2026-12-26 and refined 2026-12-29
+
+**Fourth-generation update, later on 2026-12-29:** Tributary now also carries
+an in-window virtax-core host-module contribution for upstream issue
+[#2412](https://github.com/boxd-sh/virtax/issues/2412). The patch batches
+post-capture copy-up unmaps for dense aligned write runs without copying
+speculative neighbours up. The public branch is
+[`udirobert/virtax@113943e`](https://github.com/udirobert/virtax/commit/113943e78415d5d186945dd71ac4ee8efca09a3f);
+the machine-readable evidence is
+[`../eval_results/virtax-copyup/virtax-copyup-zap-batch.json`](../eval_results/virtax-copyup/virtax-copyup-zap-batch.json).
+In the native 128 MiB write-after-read harness it reduces remote flushes from
+about 1.00/page to 0.13/page and improves the measured write phase by about
+2.0x at 2, 4 and 8 guest vCPUs. A sparse stride-8 control remains unbatched,
+and the patch includes a passing zap-hook regression test. Read
+[`VIRTAX_COPY_UP_ZAP_BATCH.md`](VIRTAX_COPY_UP_ZAP_BATCH.md) for the exact
+correctness caveat and method.
 
 **Third-generation update, 2026-12-29:** the stateful capture/fork/repair proof
 completed on a fresh virtax 0.1.25 lab using the project-pinned 0.1.21

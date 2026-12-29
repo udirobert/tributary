@@ -1,0 +1,46 @@
+vx 0.1.25, built from b04059eb6d59dd6b3a74f2d1f6763a46e4064843. Each piece has 65536 pages
+touched for the first time ever: 50.7, 55.2, 55.9 µs a page
+
+THE MACHINE, before any point
+                                                 ms  µs a page  faults a page: taken  that put a page in place  flushes a page
+                     read, the first piece        1        0.0                  0.01                      0.00            0.00
+   written and not read before, the second        1        0.0                  0.00                      0.00            0.00
+                           read, the third        2        0.0                  0.00                      0.00            0.00
+      written after it was read, the third        1        0.0                  0.00                      0.00            0.00
+
+a point: the call took 6 ms, and it was ready after 890 ms
+
+THE MACHINE, after a point
+                                                 ms  µs a page  faults a page: taken  that put a page in place  flushes a page
+                     read, the first piece     2561       39.1                  1.04                      1.03            0.00
+   written and not read before, the second     2926       44.6                  1.14                      1.01            0.00
+                           read, the third     2405       36.7                  1.00                      1.00            0.00
+      written after it was read, the third     4681       71.4                  1.13                      1.00            0.13
+                                     again        1        0.0                  0.00                      0.00            0.00
+                                     again        1        0.0                  0.00                      0.00            0.00
+                                     again        1        0.0                  0.00                      0.00            0.00
+                                     again        1        0.0                  0.00                      0.00            0.00
+
+a point: the call took 5 ms, and it was ready after 442 ms
+
+THE COPY, started from a second point. The machine sits still, with every page still in place
+                                                 ms  µs a page  faults a page: taken  that put a page in place  flushes a page
+                     read, the first piece     2669       40.7                  1.03                      1.02            0.00
+   written and not read before, the second     2843       43.4                  1.01                      1.01            0.00
+                           read, the third     2524       38.5                  1.01                      1.00            0.00
+      written after it was read, the third     4683       71.5                  1.13                      1.00            0.13
+                                     again        1        0.0                  0.00                      0.00            0.00
+                                     again        1        0.0                  0.00                      0.00            0.00
+                                     again        1        0.0                  0.00                      0.00            0.00
+                                     again        1        0.0                  0.00                      0.00            0.00
+
+THE MACHINE, after that second point, with the copy there
+                                                 ms  µs a page  faults a page: taken  that put a page in place  flushes a page
+                     read, the first piece        9        0.1                  0.03                      0.02            0.00
+   written and not read before, the second     2907       44.4                  1.13                      1.01            0.00
+                           read, the third     2413       36.8                  1.01                      1.01            0.00
+      written after it was read, the third     4632       70.7                  1.13                      1.00            0.13
+                                     again        1        0.0                  0.00                      0.00            0.00
+                                     again        1        0.0                  0.00                      0.00            0.00
+                                     again        1        0.0                  0.00                      0.00            0.00
+                                     again        1        0.0                  0.00                      0.00            0.00

@@ -1,0 +1,225 @@
+{
+  "schema": "tributary.virtax-copyup-zap-batch/v1",
+  "generatedAt": "2026-12-29T04:10:00Z",
+  "upstreamIssue": {
+    "number": 2412,
+    "title": "First writes after a start from a point are slow with many vCPUs: each 4 KiB page copied up is a zap and a TLB flush on all CPUs",
+    "url": "https://github.com/boxd-sh/virtax/issues/2412",
+    "maintainerStatus": "first sibling-unmap fix released in 0.1.24; neighbouring-run batching explicitly left open"
+  },
+  "patch": {
+    "commit": "113943e78415d5d186945dd71ac4ee8efca09a3f",
+    "baseCommit": "e16fa162809ef631bdc10aac1d9501f014ade150",
+    "branchUrl": "https://github.com/udirobert/virtax/commit/113943e78415d5d186945dd71ac4ee8efca09a3f",
+    "patchFile": "copy-up-zap-batch.patch",
+    "design": {
+      "runPages": 8,
+      "copiesNeighbours": false,
+      "densityGate": "batch only once another page in the aligned run, or a page adjacent to the faulting page, is already writable",
+      "span": "contiguous pages around the faulting page whose below bit is still set",
+      "serialization": "an 8-page aligned run never crosses a 64-page word, so all faults in the run hold the same region bucket while scanning, zapping and clearing below bits",
+      "sparsePolicy": "a sparse first write zaps only its own page"
+    }
+  },
+  "environment": {
+    "host": "one boxd Frankfurt machine, 8 vCPU AMD EPYC, 32 GiB, nested KVM",
+    "kernel": "6.18.0-boxd6",
+    "services": "virtax 0.1.25 (b04059eb6d59dd6b3a74f2d1f6763a46e4064843)",
+    "comparison": "base and patched virtax_host.ko built from the same current-main source tree; only the host module differed",
+    "counterScope": "KVM pf_taken, pf_fixed and remote_tlb_flush_requests are whole-host counters; no other machine ran during measurement rows",
+    "moduleSha256": {
+      "base": "b22e950aae66cb1bcf2c0d696bab6ab2ef0b5d475890f8eb70e341a64c5bc336",
+      "patched": "ec795fa07c3fadc7a3f2f24c73f29f6eede91ab7fe506beb0539f2128d89a35c",
+      "patchedTestHooks": "85693bc7e2c6e341622755ec76d4dd200f6e3402f95cce3dde8b362cb5ae894f"
+    }
+  },
+  "measurements": {
+    "nativeParallel": {
+      "workload": "128 MiB shared anonymous mapping read after capture, then overwritten concurrently by one pthread per guest vCPU",
+      "mappingMiB": 128,
+      "pages": 32768,
+      "rows": [
+        {
+          "cpus": 2,
+          "base": {
+            "writeSeenSeconds": 3.807,
+            "flushesPerPage": 1.001
+          },
+          "patched": {
+            "writeSeenSeconds": 1.896,
+            "flushesPerPage": 0.127
+          }
+        },
+        {
+          "cpus": 4,
+          "base": {
+            "writeSeenSeconds": 3.611,
+            "flushesPerPage": 1.002
+          },
+          "patched": {
+            "writeSeenSeconds": 1.812,
+            "flushesPerPage": 0.128
+          }
+        },
+        {
+          "cpus": 8,
+          "base": {
+            "writeSeenSeconds": 4.27,
+            "flushesPerPage": 1.003
+          },
+          "patched": {
+            "writeSeenSeconds": 1.96,
+            "flushesPerPage": 0.131
+          }
+        }
+      ]
+    },
+    "sequentialDense": {
+      "workload": "256 MiB per piece; write-after-read row in the upstream-issue touch harness",
+      "mibPerPiece": 256,
+      "writeAfterReadUsAPage": {
+        "base": [
+          134.1,
+          130.8,
+          136.4
+        ],
+        "patched": [
+          71.4,
+          71.5,
+          70.7
+        ]
+      },
+      "flushesAPage": {
+        "base": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "patched": [
+          0.13,
+          0.13,
+          0.13
+        ]
+      }
+    },
+    "sparseControl": {
+      "workload": "8192 write-after-read pages at stride 8 after reading the full 256 MiB region",
+      "writes": 8192,
+      "stridePages": 8,
+      "base": {
+        "usPerWrite": 128.3,
+        "flushesPerWrite": 1.001,
+        "copyupDeltaMiB": 37.1
+      },
+      "patched": {
+        "usPerWrite": 117.3,
+        "flushesPerWrite": 1.003,
+        "copyupDeltaMiB": 38.0
+      },
+      "memoryRatio": 1.024
+    }
+  },
+  "correctness": {
+    "targetedExercise": "exercise-ok",
+    "freezeTests": "9 passed; 0 failed",
+    "memorySuite": "127 passed; 1 failed in full suite; the removal free-memory noise failure was reproduced with the unpatched base module and control.held was zero",
+    "regressionTest": "ok - 1 passed; 0 failed"
+  },
+  "caveats": [
+    "nested KVM amplifies cross-CPU invalidation cost; the absolute times are not a bare-metal estimate, while the flush-count reduction is mechanism-level evidence",
+    "the density heuristic cannot know the future; a run abandoned after its first writes can make neighbours refault when read, although they still are not copied up",
+    "the Python parallel harness was discarded because fork/page-table setup dominated its timings; the native pthread harness is the parallel evidence"
+  ],
+  "evidenceFiles": [
+    {
+      "path": "base-first-writes-512.log",
+      "sha256": "09274222ed5e3b302c37914b5612001608755ec54eaf52582008affc3998bcae",
+      "bytes": 6507
+    },
+    {
+      "path": "base-hooks-removal-test.log",
+      "sha256": "5612ceb4b9ff3b7b386fda99772758b98299ccf5767e56874948bfab19202128",
+      "bytes": 1244
+    },
+    {
+      "path": "base-native-parallel-128-c2-run2.txt",
+      "sha256": "5f41f155c1707262e8367fcaf87ac16b637ca3cab1638287dee4cd513c77d6a4",
+      "bytes": 411
+    },
+    {
+      "path": "base-native-parallel-128-c4-run2.txt",
+      "sha256": "a8a6917699b609e6b8806ecea551c01ff7b9c5e85d89f4f86b665dd9f70c5b4f",
+      "bytes": 411
+    },
+    {
+      "path": "base-native-parallel-128-c8-run2.txt",
+      "sha256": "b030de9012d3887e799427c1742dd6890cdd5e09fa764d7674bd4e24d66a149c",
+      "bytes": 411
+    },
+    {
+      "path": "base-sparse-readfirst-run1.txt",
+      "sha256": "4130abf30b3dec0e42ef3e4e270d4e460eb6084e8d25f2a552bd0853a06dd036",
+      "bytes": 529
+    },
+    {
+      "path": "base-touch-256-run1.txt",
+      "sha256": "4d3a71879628cdb717c1e3dd7a7062390b4de482459acadafd42a10b8205160e",
+      "bytes": 4553
+    },
+    {
+      "path": "copy-up-zap-batch.patch",
+      "sha256": "5b1acde6a04125d14b9108bd42747ac0f0b4f071d1bca2fcca8d4f4b4039281d",
+      "bytes": 11401
+    },
+    {
+      "path": "patched-dense-copyup-test.log",
+      "sha256": "435ad626fe1c1160bb77e79b915f14f754bef70944f960b541dd053f6aeb5fa5",
+      "bytes": 194
+    },
+    {
+      "path": "patched-first-writes-512.log",
+      "sha256": "bac3d1450efff5d362fd44fbe6f39b3274f52a5dec628b17cf6615456076a81b",
+      "bytes": 6507
+    },
+    {
+      "path": "patched-freeze-tests.log",
+      "sha256": "f3b05708bc31a3d61b7b1c513ff690d4c6dbc46978e0d8016cf2ff989954c09e",
+      "bytes": 920
+    },
+    {
+      "path": "patched-full-memory-tests.log",
+      "sha256": "a28c49e8aa1bc5cf00de1ff9d7edb70437526f575b514ecfcb07c320d4d301c5",
+      "bytes": 12882
+    },
+    {
+      "path": "patched-native-parallel-128-c2-run1.txt",
+      "sha256": "c73d18a02f55b6da3b47724ccbc0f5d61a790931bc3f4665402a832914964e3e",
+      "bytes": 411
+    },
+    {
+      "path": "patched-native-parallel-128-c4-run1.txt",
+      "sha256": "289c493f1475cdab06dac5ba85d819ff47a4be1e6c084cff918c1bfbfc16ccf3",
+      "bytes": 411
+    },
+    {
+      "path": "patched-native-parallel-128-c8-run1.txt",
+      "sha256": "7977671e79ab835ce888c2db839d7c24f3e291ce1bf19bb3c8211c5bad8953d5",
+      "bytes": 411
+    },
+    {
+      "path": "patched-sparse-readfirst-run1.txt",
+      "sha256": "b475b67d048de78e3bb29b98892eb601af4a458cc13b183d6837c8661665c72d",
+      "bytes": 527
+    },
+    {
+      "path": "patched-touch-256-run1.txt",
+      "sha256": "da9142246d3b44b4214ad30d185969fc243eaf0116ea61d0e22190887a79c315",
+      "bytes": 4553
+    },
+    {
+      "path": "patched-zapbatch-correctness.txt",
+      "sha256": "39e963fe7f1fe87e3b6e3bef4c0a6b861acfba6771313ea4b7bd9b9835fade12",
+      "bytes": 32
+    }
+  ]
+}
