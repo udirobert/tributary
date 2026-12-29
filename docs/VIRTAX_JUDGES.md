@@ -17,8 +17,9 @@ for controlled repair, and trusts only a pristine no-network re-verification.
    `npm run check:virtax-replay -- eval_results/virtax-merge-replay.json` and
    `npm run check:virtax-stateful-history -- eval_results/virtax-stateful-history-repair.json`.
 4. **Assess core depth** with the
-   [copy-up zap-batching host-module patch](VIRTAX_COPY_UP_ZAP_BATCH.md) and
-   `npm run check:virtax-copyup -- eval_results/virtax-copyup/virtax-copyup-zap-batch.json`.
+   [copy-up zap-batching host-module patch](VIRTAX_COPY_UP_ZAP_BATCH.md), the
+   [capture-time memory-layer flattening prototype](VIRTAX_CAPTURE_FLATTEN.md),
+   and their independent checkers.
 
 [The initial integration film](https://youtu.be/90XDNwfaKiM) remains useful
 optional context for the broader sandbox workflow.
@@ -156,6 +157,45 @@ Check the machine-readable evidence and file hashes:
 
 ```sh
 npm run check:virtax-copyup -- eval_results/virtax-copyup/virtax-copyup-zap-batch.json
+```
+
+---
+
+## virtax-core prototype: capture-time memory-layer flattening
+
+The copy-up patch reduces execution cost after a captured machine resumes.
+The newer [`VIRTAX_CAPTURE_FLATTEN.md`](VIRTAX_CAPTURE_FLATTEN.md) prototype
+addresses the memory a cold first copy of a layered capture must hold, exactly
+the gap maintainer laurci scoped in
+[upstream issue #2929](https://github.com/boxd-sh/virtax/issues/2929).
+
+The current three-commit prototype is opt-in and caller-scoped: ordinary
+captures can flatten frozen memory through the existing host-module merge,
+while hibernation and move-internal freezes are not rewritten. It also fixes
+the lifecycle leak found in the first prototype by forgetting the replaced
+frozen layer after the merge succeeds.
+
+On virtax 0.1.26, the large single-node shape (1024 MiB base, then 512 and
+256 MiB rewrites) produced:
+
+| first-copy `in_memory` delta | runs (MiB)     |       mean | journal mechanism |
+| ---------------------------- | -------------- | ---------: | ----------------- |
+| capture flattening off       | 1928.0, 1928.2 | **1928.1** | 3 layers brought  |
+| capture flattening on        | 1149.7, 1149.2 | **1149.5** | 1 layer brought   |
+
+That is **778.7 MiB / 40.4% less first-copy memory** in this workload. Every
+flattened copy verified the newest byte of every page. Guest-heartbeat capture
+pauses stayed in the tens of milliseconds in both configurations; the cost is
+primarily point-ready time and lost storage-pool sharing, not an observed
+large guest pause. A `put_away` smoke test shows resident memory capped in
+both modes while flattening still halves total owned pages, at a substantial
+capture-ready cost when pages must be brought back.
+
+Check the raw logs, journal orders, storage tradeoff, pause evidence,
+`put_away` evidence, patch digests and test logs:
+
+```sh
+npm run check:virtax-capture-flatten -- eval_results/virtax-capture-flatten/virtax-capture-flatten.json
 ```
 
 ---

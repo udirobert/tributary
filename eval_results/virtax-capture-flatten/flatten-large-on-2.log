@@ -1,0 +1,18 @@
+workload: base=1024 MiB, first delta=512 MiB, second delta=256 MiB
+after fill: in_memory=1143.1 MiB put_away=0.0 MiB layers=1 regions=1 pool_free=46.875 GiB
+capture layer-memory-p1: call=0.004s ready=0.766s
+after point 1: in_memory=1144.2 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=45.625 GiB
+capture layer-memory-p2: call=0.005s ready=0.859s
+after point 2: in_memory=1145.3 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=44.312 GiB
+capture layer-memory-p3: call=0.005s ready=1.018s
+after point 3: in_memory=1146.2 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=43.062 GiB
+point3=pnt_6c30aeaf2ba31455bc05
+point3 json keys=disks,id,inside,labels,made,name,needs,of,ready,shape,tags
+point3 memory=null
+earlier points removed: in_memory=1146.9 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=45.438 GiB
+source removed: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0 pool_free=45.375 GiB
+first copy create-to-running: 0.082s
+first copy settled: in_memory=1149.2 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=45.312 GiB
+first-copy memory delta: 1149.2 MiB (1204977664 bytes)
+verify: newest byte correct on every page
+wall=74.47 s

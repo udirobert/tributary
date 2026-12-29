@@ -1,0 +1,52 @@
+case flatten-pause-off-1 mode=off base=1024 d1=512 d2=256
+pause workload: base=1024 MiB, first delta=512 MiB, second delta=256 MiB, memory=1408MiB
+capture pause-p1: call=0.005s ready=0.957s
+guest-observed capture pause pause-p1: 0.044354s
+capture pause-p2: call=0.005s ready=0.353s
+guest-observed capture pause pause-p2: 0.028485s
+capture pause-p3: call=0.005s ready=0.206s
+guest-observed capture pause pause-p3: 0.021830s
+verify: newest byte correct on every page
+pause-summary p1=0.044354s p2=0.028485s p3=0.021830s
+wall=44.65 s
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+case flatten-pause-on-1 mode=on base=1024 d1=512 d2=256
+pause workload: base=1024 MiB, first delta=512 MiB, second delta=256 MiB, memory=1408MiB
+capture pause-p1: call=0.005s ready=0.797s
+guest-observed capture pause pause-p1: 0.050719s
+capture pause-p2: call=0.005s ready=0.875s
+guest-observed capture pause pause-p2: 0.030465s
+capture pause-p3: call=0.006s ready=0.962s
+guest-observed capture pause pause-p3: 0.016250s
+verify: newest byte correct on every page
+pause-summary p1=0.050719s p2=0.030465s p3=0.016250s
+wall=51.02 s
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+case flatten-pause-on-2 mode=on base=1024 d1=512 d2=256
+pause workload: base=1024 MiB, first delta=512 MiB, second delta=256 MiB, memory=1408MiB
+capture pause-p1: call=0.005s ready=0.721s
+guest-observed capture pause pause-p1: 0.049585s
+capture pause-p2: call=0.006s ready=0.873s
+guest-observed capture pause pause-p2: 0.052930s
+capture pause-p3: call=0.005s ready=0.934s
+guest-observed capture pause pause-p3: 0.037176s
+verify: newest byte correct on every page
+pause-summary p1=0.049585s p2=0.052930s p3=0.037176s
+wall=46.72 s
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+case flatten-pause-off-2 mode=off base=1024 d1=512 d2=256
+pause workload: base=1024 MiB, first delta=512 MiB, second delta=256 MiB, memory=1408MiB
+capture pause-p1: call=0.006s ready=0.916s
+guest-observed capture pause pause-p1: 0.048522s
+capture pause-p2: call=0.006s ready=0.520s
+guest-observed capture pause pause-p2: 0.035992s
+capture pause-p3: call=0.005s ready=0.162s
+guest-observed capture pause pause-p3: 0.031182s
+verify: newest byte correct on every page
+pause-summary p1=0.048522s p2=0.035992s p3=0.031182s
+wall=44.40 s
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0

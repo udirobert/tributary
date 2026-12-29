@@ -1,0 +1,402 @@
+{
+  "schema": "tributary.virtax-capture-flatten/v2",
+  "generatedAt": "2026-12-29T08:55:00Z",
+  "upstreamIssue": {
+    "number": 2929,
+    "url": "https://github.com/boxd-sh/virtax/issues/2929"
+  },
+  "upstreamComment": {
+    "url": "https://github.com/boxd-sh/virtax/issues/2929#issuecomment-8180044564",
+    "previousUrl": "https://github.com/boxd-sh/virtax/issues/2929#issuecomment-8177428274",
+    "maintainerScopingUrl": "https://github.com/boxd-sh/virtax/issues/2929#issuecomment-8178405119"
+  },
+  "patch": {
+    "commit": "0a10e01c5dcf04c5ad19a2101970211be79227b3",
+    "commits": [
+      "4756b7b303a8f64d69e06298332bca570057a61a",
+      "e2396592ac555bb7da026ee8a585c8022fa89269",
+      "0a10e01c5dcf04c5ad19a2101970211be79227b3"
+    ],
+    "baseCommit": "e16fa162809ef631bdc10aac1d9501f014ade150",
+    "appliesToMainCommit": "60c93fe04999d781a7672420bf049691bf0a8da2",
+    "branchUrl": "https://github.com/udirobert/virtax/tree/capture-flatten-prototype",
+    "seriesPatchSha256": "c66beb0b00e7b1c091c72748d29ab52ecfec8457d681434a4f49443db24f2b17",
+    "combinedPatchSha256": "c6a0826413e04fbb90269c25ea717e5b163e70eaae17788e6c5dbcf6e98770a6",
+    "setting": "flatten_captures",
+    "defaultEnabled": false
+  },
+  "implementation": {
+    "shape": "After memory freeze, when a caller-requested capture leaves at least two frozen layers under a region, the worker uses the existing host-module merge operation before recording the point; the point names one flattened memory layer per region.",
+    "callerRequestedCapturesOnly": true,
+    "hibernationExcluded": true,
+    "moveInternalFreezesExcluded": true,
+    "forgetsReplacedFrozenLayer": true,
+    "synchronousPrototype": true,
+    "intentionalTradeoff": "The flattened layer is written whole rather than sharing earlier point segments in the pool, so the prototype is opt-in rather than unconditional."
+  },
+  "host": {
+    "environment": "boxd virtax-lab, single-node Frankfurt lab, nested KVM",
+    "virtaxVersion": "0.1.26",
+    "releaseCommit": "e16fa162809ef631bdc10aac1d9501f014ade150",
+    "vxBuild": "e16fa162809ef631bdc10aac1d9501f014ade150",
+    "stockWorker": "virtax-server-linux-x86_64 0.1.26 release binary",
+    "flattenWorker": "0.1.26 release source plus the three-patch series",
+    "clusterRulesDuringMeasurements": "13 (upgraded 0.1.26 cluster before its scheduled rules-14 raise)"
+  },
+  "workloads": {
+    "small": {
+      "machineMemoryMiB": 512,
+      "baseNonZeroMemoryMiB": 128,
+      "firstRewriteMiB": 64,
+      "secondRewriteMiB": 32,
+      "captures": 3,
+      "repetitionsPerMode": 3
+    },
+    "large": {
+      "machineMemoryMiB": 1408,
+      "baseNonZeroMemoryMiB": 1024,
+      "firstRewriteMiB": 512,
+      "secondRewriteMiB": 256,
+      "captures": 3,
+      "repetitionsPerMode": 2
+    },
+    "putAway": {
+      "fileGiB": 4,
+      "keepMiB": 512,
+      "repetitionsPerMode": 1
+    },
+    "correctnessCheck": "newest byte correct on every workload page"
+  },
+  "measurements": {
+    "method": "/dev/virtax-control whole-memory ioctl sampled before and after the first copy. The source machine and the first two points were removed first. Repetitions were interleaved between the release worker and the patched worker. Deltas are used because machine/runtime memory accompanies the workload payload.",
+    "smallFirstCopyMemoryDeltaMiB": {
+      "flattenDisabled": [
+        336.9,
+        337.2,
+        337.5
+      ],
+      "flattenEnabled": [
+        237.2,
+        237.4,
+        237.1
+      ],
+      "meanDisabled": 337.2,
+      "meanEnabled": 237.2,
+      "meanReductionMiB": 100.0,
+      "meanReductionPercent": 29.6,
+      "memoryRatioDisabledOverEnabled": 1.42
+    },
+    "largeFirstCopyMemoryDeltaMiB": {
+      "flattenDisabled": [
+        1928.0,
+        1928.2
+      ],
+      "flattenEnabled": [
+        1149.7,
+        1149.2
+      ],
+      "meanDisabled": 1928.1,
+      "meanEnabled": 1149.5,
+      "meanReductionMiB": 778.7,
+      "meanReductionPercent": 40.4,
+      "memoryRatioDisabledOverEnabled": 1.68
+    },
+    "largeFirstCopyCreateToRunningSeconds": {
+      "flattenDisabled": [
+        0.252,
+        0.2
+      ],
+      "flattenEnabled": [
+        0.142,
+        0.082
+      ],
+      "note": "layers were already in the local pool, so this is not a network-fetch benchmark"
+    },
+    "largeCaptureReadySeconds": {
+      "flattenDisabledMeans": [
+        0.765,
+        0.57,
+        0.277
+      ],
+      "flattenEnabledMeans": [
+        0.796,
+        0.957,
+        1.17
+      ],
+      "note": "point readiness is not guest pause; the first capture has only one memory layer and needs no merge"
+    },
+    "largeGuestPauseMilliseconds": {
+      "flattenDisabledMeans": [
+        46.4,
+        32.2,
+        26.5
+      ],
+      "flattenEnabledMeans": [
+        50.2,
+        41.7,
+        26.7
+      ],
+      "runs": {
+        "flattenDisabled": [
+          [
+            44.354,
+            28.485,
+            21.83
+          ],
+          [
+            48.522,
+            35.992,
+            31.182
+          ]
+        ],
+        "flattenEnabled": [
+          [
+            50.719,
+            30.465,
+            16.25
+          ],
+          [
+            49.585,
+            52.93,
+            37.176
+          ]
+        ]
+      },
+      "note": "guest-heartbeat maximum monotonic-clock gap around each capture; single-host evidence, not a general pause bound"
+    },
+    "putAwayLargeSmoke": {
+      "flattenDisabled": {
+        "inMemoryMiB": 500.2,
+        "putAwayMiB": 1427.5,
+        "totalMiB": 1927.7,
+        "createToRunningSeconds": 3.568,
+        "secondThirdCaptureReadySeconds": [
+          0.764,
+          0.299
+        ]
+      },
+      "flattenEnabled": {
+        "inMemoryMiB": 498.9,
+        "putAwayMiB": 650.4,
+        "totalMiB": 1149.3,
+        "createToRunningSeconds": 1.714,
+        "secondThirdCaptureReadySeconds": [
+          4.917,
+          5.934
+        ]
+      },
+      "note": "one interleaved pair at keep=512MiB; resident memory is capped in both modes, so total in-memory plus put-away pages and IO time are the meaningful comparison"
+    },
+    "bringOrders": {
+      "small": {
+        "flattenDisabled": {
+          "layerCounts": [
+            3,
+            3,
+            3
+          ],
+          "points": [
+            "pnt_c24878122b199c98ad34",
+            "pnt_026cb8ed3aa634538644",
+            "pnt_652d323298e0c6feb17b"
+          ]
+        },
+        "flattenEnabled": {
+          "layerCounts": [
+            1,
+            1,
+            1
+          ],
+          "points": [
+            "pnt_eed08444484fbae213c0",
+            "pnt_ad259386d62bfa031020",
+            "pnt_c57e228abc24b575d044"
+          ]
+        }
+      },
+      "large": {
+        "flattenDisabled": {
+          "layerCounts": [
+            3,
+            3
+          ],
+          "points": [
+            "pnt_56292afd0bf57a4bf2ac",
+            "pnt_6f3d05a50449e7b9c7a4"
+          ]
+        },
+        "flattenEnabled": {
+          "layerCounts": [
+            1,
+            1
+          ],
+          "points": [
+            "pnt_d60e8f6913ce5ab07ec0",
+            "pnt_6c30aeaf2ba31455bc05"
+          ]
+        }
+      }
+    },
+    "storageSegments": {
+      "small": {
+        "flattenDisabledPerCapture": [
+          4,
+          2,
+          1
+        ],
+        "flattenEnabledPerCapture": [
+          4,
+          4,
+          4
+        ]
+      },
+      "large": {
+        "flattenDisabledPerCapture": [
+          18,
+          9,
+          5
+        ],
+        "flattenEnabledPerCapture": [
+          18,
+          18,
+          18
+        ]
+      },
+      "note": "pool segment grants observed in these workload shapes; evidence of the deduplication tradeoff, not a compression model"
+    },
+    "postCaseQuiet": "14/14 instrumented memory, pause and put-away cases ended with in_memory=0, put_away=0, layers=0 and regions=0 after cleanup"
+  },
+  "correctness": {
+    "releaseBackportOwnPointTests": "9 passed; 0 failed",
+    "currentMainOwnPointTests": "10 passed; 0 failed",
+    "liveFirstCopyVerification": "12/12 first copies in the small, large and put-away memory experiments verified the newest byte of every workload page",
+    "pauseWorkloadVerification": "4/4 pause workloads verified the newest byte of every workload page",
+    "patchAppliesToCurrentMain": true,
+    "patchCompilesOnCurrentMain": true
+  },
+  "limitations": [
+    "worker-wide prototype setting rather than a per-capture or flatten-on-request API",
+    "merge is synchronous in the capture path, although guest heartbeat pauses stayed in the tens of milliseconds in this single-host large-memory test",
+    "existing unflattened points are unaffected",
+    "multi-worker interactions were not tested",
+    "put_away evidence is one interleaved pair and shows a substantial capture-ready cost when pages must be brought back",
+    "single-node nested-KVM measurements under cluster rules 13, not universal performance claims"
+  ],
+  "evidenceFiles": [
+    {
+      "path": "capture-flatten-series.patch",
+      "sha256": "c66beb0b00e7b1c091c72748d29ab52ecfec8457d681434a4f49443db24f2b17",
+      "bytes": 18648
+    },
+    {
+      "path": "capture-flatten.patch",
+      "sha256": "c6a0826413e04fbb90269c25ea717e5b163e70eaae17788e6c5dbcf6e98770a6",
+      "bytes": 11746
+    },
+    {
+      "path": "flatten-large-off-1.log",
+      "sha256": "3e6721dc957a54bee2979ecddcc7551eb5e4a167d136f93f57fb73b599d16c64",
+      "bytes": 1151
+    },
+    {
+      "path": "flatten-large-off-2.log",
+      "sha256": "98e64a9711efa261e99f834ffdb89739d37cb0e33e1afb6ad934b5a5bf08b47c",
+      "bytes": 1151
+    },
+    {
+      "path": "flatten-large-on-1.log",
+      "sha256": "24672b6b9b54441fa5a19979419c4d692bfe713ed325723b9bd677e6abbc7e5f",
+      "bytes": 1151
+    },
+    {
+      "path": "flatten-large-on-2.log",
+      "sha256": "27bc0c73266964228bf7013042f96d3f7b656ae685eba1c1aed8db25e55d0660",
+      "bytes": 1151
+    },
+    {
+      "path": "flatten-large-repetitions.log",
+      "sha256": "2558f6d98f0e80255fce3db93983606bef2a858e5e10b3aedaf7c2ebf6b45244",
+      "bytes": 5408
+    },
+    {
+      "path": "flatten-own-points-main-tests.log",
+      "sha256": "2634cb3584b13a7f36d35834b16b53d38c925a4b40b7b13eb689815572b68908",
+      "bytes": 14006
+    },
+    {
+      "path": "flatten-own-points-tests.log",
+      "sha256": "6bceeecd14b62bb29f1e197be7f0bd0db534106c11fa3461fdd10c98e9b88794",
+      "bytes": 2306
+    },
+    {
+      "path": "flatten-pause-repetitions.log",
+      "sha256": "d093934abb0dda2c3ae7147956091727a29c9cafcf57812b31626777ad2d2002",
+      "bytes": 2696
+    },
+    {
+      "path": "flatten-putaway-off-1.log",
+      "sha256": "4ffabb0e9200df938da5ebe0ca4d208a15c6e50198f362d309522107ed5768b2",
+      "bytes": 1363
+    },
+    {
+      "path": "flatten-putaway-on-1.log",
+      "sha256": "d5e7e60644ccd194162d88707176ccd80db25a89b4cd9fda9b2e692cfd6bc1cd",
+      "bytes": 1358
+    },
+    {
+      "path": "flatten-small-off-1.log",
+      "sha256": "b982c44cd2e79d032f70ef728f2b9e023a5938da6e54a4528b5ff9fa9bb46704",
+      "bytes": 1140
+    },
+    {
+      "path": "flatten-small-off-2.log",
+      "sha256": "f94988c7c2e4a37853be7b2ad2ffe25f641f8d3d5e65b8d6980583dd777c6d0a",
+      "bytes": 1140
+    },
+    {
+      "path": "flatten-small-off-3.log",
+      "sha256": "670bcbe0bfe8dea7c9eb40da3ccb8b4046036f69ffd02b76d1f4bbe9ffc34fa7",
+      "bytes": 1140
+    },
+    {
+      "path": "flatten-small-on-1.log",
+      "sha256": "947f71a28dee35b5050a4636b539411506580cc87ea039b4bf6edadbc0436959",
+      "bytes": 1140
+    },
+    {
+      "path": "flatten-small-on-2.log",
+      "sha256": "900a7784222b7e198305a9170980c6bc8d27054fb71d0edd1852405d94f2d0e2",
+      "bytes": 1140
+    },
+    {
+      "path": "flatten-small-on-3.log",
+      "sha256": "ef509d27dead3810a0056cea539d0f4e8443f17e75fdbf4021802e362ef9a26d",
+      "bytes": 1140
+    },
+    {
+      "path": "flatten-small-repetitions.log",
+      "sha256": "7ea19d0c49e11dd7355d82f4f1d577b39ed3ab5992f2a0b11b938e232afbd2b7",
+      "bytes": 5352
+    },
+    {
+      "path": "upstream-issue-2929-followup.md",
+      "sha256": "19e0b50a87d3a26556eda8c00644ecb76ea44f8fc6a1984309a92c9838f10619",
+      "bytes": 5330
+    },
+    {
+      "path": "virtax-layer-memory-isolated.py",
+      "sha256": "0071955ba5ffd5343d32c02985cc4ac9e44acb10c187fee4aa98cdb21a6af950",
+      "bytes": 6600
+    },
+    {
+      "path": "virtax-layer-pause.py",
+      "sha256": "a5b15d0e71452c5973b9e15f87e6aec5d80b90aa1f557faa4ba7e9641577b449",
+      "bytes": 5257
+    },
+    {
+      "path": "virtax-worker-flatten-journal.log",
+      "sha256": "81bff708d4a5ea4d628978192058d8c218f627e4fd8107f93bf8832e82e24745",
+      "bytes": 1460418
+    }
+  ]
+}

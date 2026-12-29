@@ -1,0 +1,84 @@
+case flatten-small-off-2 mode=off base=128 d1=64 d2=32
+workload: base=128 MiB, first delta=64 MiB, second delta=32 MiB
+after fill: in_memory=227.5 MiB put_away=0.0 MiB layers=1 regions=1 pool_free=46.875 GiB
+capture layer-memory-p1: call=0.004s ready=0.164s
+after point 1: in_memory=228.4 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=46.500 GiB
+capture layer-memory-p2: call=0.005s ready=0.096s
+after point 2: in_memory=297.6 MiB put_away=0.0 MiB layers=3 regions=1 pool_free=46.312 GiB
+capture layer-memory-p3: call=0.005s ready=0.066s
+after point 3: in_memory=333.4 MiB put_away=0.0 MiB layers=4 regions=1 pool_free=46.188 GiB
+point3=pnt_026cb8ed3aa634538644
+point3 json keys=disks,id,inside,labels,made,name,needs,of,ready,shape,tags
+point3 memory=null
+earlier points removed: in_memory=334.7 MiB put_away=0.0 MiB layers=4 regions=1 pool_free=46.250 GiB
+source removed: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0 pool_free=46.188 GiB
+first copy create-to-running: 0.049s
+first copy settled: in_memory=337.2 MiB put_away=0.0 MiB layers=4 regions=1 pool_free=46.125 GiB
+first-copy memory delta: 337.2 MiB (353574912 bytes)
+verify: newest byte correct on every page
+wall=38.36 s
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+case flatten-small-on-2 mode=on base=128 d1=64 d2=32
+workload: base=128 MiB, first delta=64 MiB, second delta=32 MiB
+after fill: in_memory=231.5 MiB put_away=0.0 MiB layers=1 regions=1 pool_free=46.875 GiB
+capture layer-memory-p1: call=0.005s ready=0.175s
+after point 1: in_memory=232.5 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=46.500 GiB
+capture layer-memory-p2: call=0.005s ready=0.226s
+after point 2: in_memory=233.3 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=46.188 GiB
+capture layer-memory-p3: call=0.005s ready=0.253s
+after point 3: in_memory=233.4 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=45.875 GiB
+point3=pnt_ad259386d62bfa031020
+point3 json keys=disks,id,inside,labels,made,name,needs,of,ready,shape,tags
+point3 memory=null
+earlier points removed: in_memory=234.9 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=46.438 GiB
+source removed: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0 pool_free=46.375 GiB
+first copy create-to-running: 0.041s
+first copy settled: in_memory=237.4 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=46.312 GiB
+first-copy memory delta: 237.4 MiB (248934400 bytes)
+verify: newest byte correct on every page
+wall=39.85 s
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+case flatten-small-on-3 mode=on base=128 d1=64 d2=32
+workload: base=128 MiB, first delta=64 MiB, second delta=32 MiB
+after fill: in_memory=230.7 MiB put_away=0.0 MiB layers=1 regions=1 pool_free=46.875 GiB
+capture layer-memory-p1: call=0.005s ready=0.253s
+after point 1: in_memory=231.7 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=46.500 GiB
+capture layer-memory-p2: call=0.006s ready=0.251s
+after point 2: in_memory=233.0 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=46.000 GiB
+capture layer-memory-p3: call=0.004s ready=0.237s
+after point 3: in_memory=233.3 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=45.562 GiB
+point3=pnt_c57e228abc24b575d044
+point3 json keys=disks,id,inside,labels,made,name,needs,of,ready,shape,tags
+point3 memory=null
+earlier points removed: in_memory=234.5 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=46.188 GiB
+source removed: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0 pool_free=46.125 GiB
+first copy create-to-running: 0.043s
+first copy settled: in_memory=237.1 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=46.062 GiB
+first-copy memory delta: 237.1 MiB (248631296 bytes)
+verify: newest byte correct on every page
+wall=38.71 s
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+case flatten-small-off-3 mode=off base=128 d1=64 d2=32
+workload: base=128 MiB, first delta=64 MiB, second delta=32 MiB
+after fill: in_memory=227.6 MiB put_away=0.0 MiB layers=1 regions=1 pool_free=46.875 GiB
+capture layer-memory-p1: call=0.004s ready=0.247s
+after point 1: in_memory=228.6 MiB put_away=0.0 MiB layers=2 regions=1 pool_free=46.500 GiB
+capture layer-memory-p2: call=0.005s ready=0.069s
+after point 2: in_memory=297.8 MiB put_away=0.0 MiB layers=3 regions=1 pool_free=46.312 GiB
+capture layer-memory-p3: call=0.005s ready=0.050s
+after point 3: in_memory=333.8 MiB put_away=0.0 MiB layers=4 regions=1 pool_free=46.000 GiB
+point3=pnt_652d323298e0c6feb17b
+point3 json keys=disks,id,inside,labels,made,name,needs,of,ready,shape,tags
+point3 memory=null
+earlier points removed: in_memory=335.1 MiB put_away=0.0 MiB layers=4 regions=1 pool_free=46.125 GiB
+source removed: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0 pool_free=46.062 GiB
+first copy create-to-running: 0.050s
+first copy settled: in_memory=337.5 MiB put_away=0.0 MiB layers=4 regions=1 pool_free=46.000 GiB
+first-copy memory delta: 337.5 MiB (353894400 bytes)
+verify: newest byte correct on every page
+wall=38.49 s
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0
+post-case settle: in_memory=0.0 MiB put_away=0.0 MiB layers=0 regions=0

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<defs>
+  <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+    <stop offset="0" stop-color="#07111f"/>
+    <stop offset="1" stop-color="#101b2e"/>
+  </linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="7" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#69a8ff"/>
+  </marker>
+  <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#30c48d"/>
+  </marker>
+</defs>
+<rect width="1200" height="720" fill="url(#bg)"/>
+<circle cx="1080" cy="96" r="185" fill="#69a8ff" opacity="0.07"/>
+<circle cx="92" cy="650" r="210" fill="#30c48d" opacity="0.05"/>
+
+<text x="48" y="54" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="31" font-weight="900" letter-spacing="0.4">ONE LAYER. NOT THE WHOLE FROZEN STACK.</text>
+<text x="48" y="82" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="15">capture-time memory-layer flattening · upstream issue #2929 · opt-in 0.1.26 prototype</text>
+
+<rect x="48" y="116" width="520" height="360" rx="17" fill="#321724" stroke="#ff6b7a"/>
+<text x="78" y="151" fill="#ff6b7a" font-family="Inter,ui-sans-serif,system-ui" font-size="13" font-weight="900" letter-spacing="1.7">STOCK CAPTURE POINT</text>
+<text x="78" y="181" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="17" font-weight="800">the first copy brings every frozen layer</text>
+
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="800">
+  <rect x="86" y="215" width="330" height="52" rx="8" fill="#182a46" stroke="#69a8ff"/>
+  <text x="104" y="247" fill="#edf4ff">layer 1 · base 1024 MiB</text>
+  <rect x="126" y="278" width="250" height="52" rx="8" fill="#182a46" stroke="#f5bd4f"/>
+  <text x="144" y="310" fill="#edf4ff">layer 2 · rewrite 512 MiB</text>
+  <rect x="166" y="341" width="170" height="52" rx="8" fill="#182a46" stroke="#ff6b7a"/>
+  <text x="184" y="373" fill="#edf4ff">layer 3 · rewrite 256 MiB</text>
+</g>
+<path d="M434 304 L494 304" stroke="#69a8ff" stroke-width="4" marker-end="url(#arrowBlue)"/>
+<text x="464" y="287" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="900" text-anchor="middle">Bring ×3</text>
+<rect x="78" y="414" width="174" height="40" rx="9" fill="#4a1824" stroke="#ff6b7a"/>
+<text x="165" y="440" fill="#ff6b7a" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" font-weight="900" text-anchor="middle">1928.1 MiB mean</text>
+<text x="272" y="439" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="13">superseded pages held too</text>
+
+<rect x="632" y="116" width="520" height="360" rx="17" fill="#0b352b" stroke="#30c48d" filter="url(#glow)"/>
+<text x="662" y="151" fill="#30c48d" font-family="Inter,ui-sans-serif,system-ui" font-size="13" font-weight="900" letter-spacing="1.7">FLATTENED CAPTURE POINT</text>
+<text x="662" y="181" fill="#edf4ff" font-family="Inter,ui-sans-serif,system-ui" font-size="17" font-weight="800">the first copy brings the newest version once</text>
+
+<rect x="674" y="226" width="330" height="106" rx="10" fill="#10251f" stroke="#30c48d" stroke-width="2"/>
+<rect x="674" y="226" width="86" height="106" rx="10" fill="#1d6b55" opacity="0.9"/>
+<rect x="760" y="226" width="84" height="106" fill="#27865f" opacity="0.9"/>
+<rect x="844" y="226" width="160" height="106" rx="10" fill="#314f7e" opacity="0.95"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="900" text-anchor="middle">
+  <text x="717" y="275" fill="#edf4ff">v3</text>
+  <text x="802" y="275" fill="#edf4ff">v2</text>
+  <text x="924" y="275" fill="#edf4ff">v1</text>
+  <text x="839" y="352" fill="#30c48d" font-size="13">one merged memory layer</text>
+</g>
+<path d="M1022 282 L1082 282" stroke="#30c48d" stroke-width="4" marker-end="url(#arrowGreen)"/>
+<text x="1052" y="265" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="900" text-anchor="middle">Bring ×1</text>
+<rect x="662" y="414" width="174" height="40" rx="9" fill="#10251f" stroke="#30c48d"/>
+<text x="749" y="440" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" font-weight="900" text-anchor="middle">1149.5 MiB mean</text>
+<text x="856" y="439" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="13">778.7 MiB / 40.4% lower</text>
+
+<text x="48" y="526" fill="#69a8ff" font-family="Inter,ui-sans-serif,system-ui" font-size="12" font-weight="900" letter-spacing="1.8">EVIDENCE + TRADEOFF</text>
+<rect x="48" y="548" width="340" height="112" rx="14" fill="#182a46" stroke="#3b4d6d"/>
+<text x="72" y="580" fill="#30c48d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="900">correctness: 12/12 copies</text>
+<text x="72" y="608" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">newest byte verified on every page</text>
+<text x="72" y="634" fill="#9fb2d0" font-family="Inter,ui-sans-serif,system-ui" font-size="12">small and large memory workloads</text>
+
+<rect x="420" y="548" width="340" height="112" rx="14" fill="#182a46" stroke="#3b4d6d"/>
+<text x="444" y="580" fill="#f5bd4f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="900">memory ↓ · storage sharing ↓</text>
+<text x="444" y="608" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">unflattened: 18 + 9 + 5</text>
+<text x="444" y="634" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">flattened:   18 + 18 + 18</text>
+
+<rect x="792" y="548" width="360" height="112" rx="14" fill="#182a46" stroke="#3b4d6d"/>
+<text x="816" y="580" fill="#69a8ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="900">machine-checkable artifact</text>
+<text x="816" y="608" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">eval_results/virtax-capture-flatten/</text>
+<text x="816" y="632" fill="#9fb2d0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">virtax-capture-flatten.json</text>
+</svg>

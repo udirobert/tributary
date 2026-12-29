@@ -1,0 +1,433 @@
+From 4756b7b303a8f64d69e06298332bca570057a61a Mon Sep 17 00:00:00 2001
+From: Quincybob <74205675+Quincybob@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 06:51:30 +0000
+Subject: [PATCH 1/3] Flatten captured memory layers when configured
+
+A point made of a copy names every frozen layer under it, so its first
+machine here brings all of them whole: a page an upper layer wrote over is
+held in both layers, beside the machine's own pages. A worker configured
+with flatten_captures now merges the frozen layers of each memory region
+into one layer as it captures them, so the point names only each page's
+newest version.
+
+The flattened layer is written whole rather than sharing the earlier
+points' segments in the pool, so the choice stays off unless configured.
+A worker test captures a machine three times: the later points name one
+flattened layer each, while the machine keeps that layer and its own.
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+---
+ cluster/src/configuration.rs            |  5 +++
+ worker/bin/src/main.rs                  |  1 +
+ worker/bin/src/work.rs                  | 21 ++++++++++++-
+ worker/bin/src/work/tests.rs            | 16 +++++++++-
+ worker/bin/src/work/tests/own_points.rs | 41 +++++++++++++++++++++++++
+ 5 files changed, 82 insertions(+), 2 deletions(-)
+
+diff --git a/cluster/src/configuration.rs b/cluster/src/configuration.rs
+index 2953f59a..3fcdf4c1 100644
+--- a/cluster/src/configuration.rs
++++ b/cluster/src/configuration.rs
+@@ -747,6 +747,11 @@ pub struct Own {
+     /// How many layers a region of a machine's memory may have before the
+     /// worker merges some of them into one; 8 unless given.
+     pub longest: Option<u32>,
++    /// Whether a capture flattens the frozen layers of each memory region
++    /// into one layer, trading storage shared with earlier points for a
++    /// point whose first copy holds no superseded layer pages; off unless given.
++    #[serde(default)]
++    pub flatten_captures: bool,
+     /// How a moving machine's memory is read on this worker: "mapping",
+     /// through a mapping of it, or "module", region by region through the
+     /// host module; "module" unless given when `put_away` is set, "mapping"
+diff --git a/worker/bin/src/main.rs b/worker/bin/src/main.rs
+index b17aa8b1..8671ac07 100644
+--- a/worker/bin/src/main.rs
++++ b/worker/bin/src/main.rs
+@@ -1262,6 +1262,7 @@ async fn serve<C: cluster::Cluster>(
+     })?
+     .with_guests(guests)
+     .with_longest(usize::try_from(own.longest())?)
++    .with_flatten_captures(own.flatten_captures)
+     .with_move_way(own.move_way)
+     .with_stills(move_still, move_still_at_most)
+     .with_landing(landing)
+diff --git a/worker/bin/src/work.rs b/worker/bin/src/work.rs
+index 828b94e6..f0acfbfa 100644
+--- a/worker/bin/src/work.rs
++++ b/worker/bin/src/work.rs
+@@ -1272,6 +1272,7 @@ struct Shared<C, P> {
+     /// and the machines it said it does not run: see [`runs`].
+     runs: runs::Runs,
+     longest: usize,
++    flatten_captures: bool,
+     move_way: virtax_cluster::configuration::MoveWay,
+     /// What a moving machine's switch aims at holding it still for, and the
+     /// longest it may be held still for a move, when the move asks for no
+@@ -3938,6 +3939,7 @@ impl<C: Cluster, P: Processes> Worker<C, P> {
+                 landing: Arc::default(),
+                 runs: Arc::default(),
+                 longest: LONGEST,
++                flatten_captures: false,
+                 move_way: virtax_cluster::configuration::MoveWay::default(),
+                 still: straight::STILL,
+                 still_at_most: STILL_AT_MOST,
+@@ -4026,6 +4028,12 @@ impl<C: Cluster, P: Processes> Worker<C, P> {
+         self
+     }
+ 
++    /// Whether captures flatten the frozen layers of each memory region.
++    pub fn with_flatten_captures(mut self, flatten: bool) -> Self {
++        self.shared_mut().flatten_captures = flatten;
++        self
++    }
++
+     /// How machines move away from this worker: straight, in rounds, unless
+     /// given.
+     /// Shares with whoever else asks this worker of its machines which ones
+@@ -12084,6 +12092,7 @@ impl<C: Cluster, P: Processes> Hand<C, P> {
+         if self.still.is_none() {
+             self.still = Some(self.shared.gate.hold(id)?);
+         }
++        let flatten_captures = self.flatten_captures;
+         let running = self
+             .running
+             .as_mut()
+@@ -12140,13 +12149,23 @@ impl<C: Cluster, P: Processes> Hand<C, P> {
+                 .iter()
+                 .map(|region| region.name.clone())
+                 .collect();
++            let flatten = flatten_captures;
+             let (memory, machine) = (Arc::clone(&memory), id.0.clone());
+             let frozen = blocking(move || {
+                 names
+                     .iter()
+                     .map(|region| {
+                         let own = MemoryLayerName::from(fresh(&machine));
+-                        memory.freeze(region, &own).map_err(freeze_failed)
++                        let made = memory.freeze(region, &own).map_err(freeze_failed)?;
++                        if !flatten || made.under.len() < 2 {
++                            return Ok(made);
++                        }
++                        let flattened = MemoryLayerName::from(fresh(&machine));
++                        memory
++                            .merge(region, &made.under, &flattened)
++                            .map_err(|error| {
++                                error.context("its frozen memory layers cannot be flattened")
++                            })
+                     })
+                     .collect::<anyhow::Result<Vec<_>>>()
+             })
+diff --git a/worker/bin/src/work/tests.rs b/worker/bin/src/work/tests.rs
+index 73bd8108..3fce56d8 100644
+--- a/worker/bin/src/work/tests.rs
++++ b/worker/bin/src/work/tests.rs
+@@ -7122,11 +7122,24 @@ impl Bench {
+         Self::prepared(silences, |_, _, _| {}).await
+     }
+ 
++    /// A bench whose worker flattens each capture's frozen memory layers.
++    async fn flattening() -> Self {
++        Self::configured(Silences::default(), true, |_, _, _| {}).await
++    }
++
+     /// A bench whose worker starts once `before` has had its directory, its
+     /// cluster and its storage server: as a worker started again finds them.
+     async fn prepared(
+         silences: Silences,
+         before: impl FnOnce(&Path, &Arc<Local>, &Arc<Mutex<Here>>),
++    ) -> Self {
++        Self::configured(silences, false, before).await
++    }
++
++    async fn configured(
++        silences: Silences,
++        flatten_captures: bool,
++        before: impl FnOnce(&Path, &Arc<Local>, &Arc<Mutex<Here>>),
+     ) -> Self {
+         let directory = tempfile::tempdir().unwrap();
+         let local = Arc::new(
+@@ -7178,7 +7191,8 @@ impl Bench {
+             nets: nets(),
+         })
+         .unwrap()
+-        .with_silences(silences);
++        .with_silences(silences)
++        .with_flatten_captures(flatten_captures);
+         let runs = crate::work::runs::Runs::default();
+         let worker = worker.with_runs(runs.clone()).unwrap();
+         let shared = Arc::clone(&worker.shared);
+diff --git a/worker/bin/src/work/tests/own_points.rs b/worker/bin/src/work/tests/own_points.rs
+index 3528c917..dc02f6a7 100644
+--- a/worker/bin/src/work/tests/own_points.rs
++++ b/worker/bin/src/work/tests/own_points.rs
+@@ -84,6 +84,47 @@ async fn deep_with_newest_kept(bench: &Bench, machine: &str, prefix: &str) -> St
+     }
+ }
+ 
++/// A worker told to flatten captures gives each point after the first one
++/// one flattened memory layer, while the machine keeps only that layer and its
++/// own under its region.
++#[tokio::test]
++async fn a_capture_flattens_its_frozen_layers_when_the_worker_is_told_to() {
++    let bench = Bench::flattening().await;
++    bench.create("m-flat", "10.64.0.3").await;
++    want(&bench.local, phase_of("m-flat", Phase::Running)).await;
++    let first = captured(&bench, "m-flat", "p-flat-1").await;
++    assert_eq!(first.len(), 1, "the first capture has one frozen layer");
++    assert_eq!(merges(&bench), 0, "one layer needs no flattening");
++    let second = captured(&bench, "m-flat", "p-flat-2").await;
++    assert_eq!(
++        second.len(),
++        1,
++        "the second capture's two frozen layers are flattened: {second:?}"
++    );
++    assert_eq!(merges(&bench), 1, "the second capture was flattened");
++    assert_ne!(
++        second[0], first[0],
++        "the flattened layer is a layer of its own"
++    );
++    assert_eq!(
++        layers_of(&bench, "m-flat").len(),
++        2,
++        "the machine keeps the flattened layer and its own"
++    );
++    let third = captured(&bench, "m-flat", "p-flat-3").await;
++    assert_eq!(
++        third.len(),
++        1,
++        "the third capture is flattened again: {third:?}"
++    );
++    assert_eq!(merges(&bench), 2, "every later capture was flattened");
++    assert_ne!(
++        third[0], second[0],
++        "each flattened capture is a layer of its own"
++    );
++    bench.end().await;
++}
++
+ /// A machine whose newest point is always kept, so that the point names every
+ /// layer under the region, has those layers merged once the region is past
+ /// half the most a region may have. The point goes on naming the layers it
+-- 
+2.56.1
+
+
+From e2396592ac555bb7da026ee8a585c8022fa89269 Mon Sep 17 00:00:00 2001
+From: Quincybob <74205675+Quincybob@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 07:27:48 +0000
+Subject: [PATCH 2/3] Flatten only captures callers ask for
+
+The hold that freezes a machine's memory is shared by caller captures,
+hibernations and moves. The first flattening patch checked only the worker
+setting there, so a worker told to flatten captures would have flattened a
+hibernation or a move as well.
+
+Check the kind of hold before merging: caller captures are flattened, while
+hibernations and moves keep their ordinary chains. A regression test
+hibernates a machine on a flattening worker after two captures and checks
+that the hibernation makes no further merge.
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+---
+ worker/bin/src/work.rs                  |  4 ++-
+ worker/bin/src/work/tests/own_points.rs | 39 +++++++++++++++++++++++++
+ 2 files changed, 42 insertions(+), 1 deletion(-)
+
+diff --git a/worker/bin/src/work.rs b/worker/bin/src/work.rs
+index f0acfbfa..cf29650c 100644
+--- a/worker/bin/src/work.rs
++++ b/worker/bin/src/work.rs
+@@ -12092,7 +12092,9 @@ impl<C: Cluster, P: Processes> Hand<C, P> {
+         if self.still.is_none() {
+             self.still = Some(self.shared.gate.hold(id)?);
+         }
+-        let flatten_captures = self.flatten_captures;
++        let flatten_captures = self.flatten_captures
++            && matches!(held_for, HeldFor::Point)
++            && *kept == Kept::ForCallers;
+         let running = self
+             .running
+             .as_mut()
+diff --git a/worker/bin/src/work/tests/own_points.rs b/worker/bin/src/work/tests/own_points.rs
+index dc02f6a7..5429b6f0 100644
+--- a/worker/bin/src/work/tests/own_points.rs
++++ b/worker/bin/src/work/tests/own_points.rs
+@@ -125,6 +125,45 @@ async fn a_capture_flattens_its_frozen_layers_when_the_worker_is_told_to() {
+     bench.end().await;
+ }
+ 
++/// Capture flattening is for points callers ask for, not for hibernation:
++/// a worker told to flatten captures hibernates the same machine without
++/// merging its frozen layers again.
++#[tokio::test]
++async fn a_hibernation_is_not_flattened_when_the_worker_flattens_captures() {
++    let bench = Bench::flattening().await;
++    bench.create("m-hibernate-flat", "10.64.0.3").await;
++    want(&bench.local, phase_of("m-hibernate-flat", Phase::Running)).await;
++    captured(&bench, "m-hibernate-flat", "p-hibernate-flat-1").await;
++    captured(&bench, "m-hibernate-flat", "p-hibernate-flat-2").await;
++    let before = merges(&bench);
++    assert_eq!(before, 1, "the caller's second capture was flattened");
++    want(
++        &bench.local,
++        Want::Want {
++            machine: "m-hibernate-flat".into(),
++            phase: Phase::Hibernated,
++        },
++    )
++    .await;
++    want(
++        &bench.local,
++        Want::Wait {
++            on: Awaited::Phase {
++                machine: "m-hibernate-flat".into(),
++                phase: Phase::Hibernated,
++            },
++            seconds: 60,
++        },
++    )
++    .await;
++    assert_eq!(
++        merges(&bench),
++        before,
++        "hibernation froze the memory without capture flattening"
++    );
++    bench.end().await;
++}
++
+ /// A machine whose newest point is always kept, so that the point names every
+ /// layer under the region, has those layers merged once the region is past
+ /// half the most a region may have. The point goes on naming the layers it
+-- 
+2.56.1
+
+
+From 0a10e01c5dcf04c5ad19a2101970211be79227b3 Mon Sep 17 00:00:00 2001
+From: Quincybob <74205675+Quincybob@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 08:10:59 +0000
+Subject: [PATCH 3/3] Forget layers replaced when captures flatten
+
+A merged-away memory layer keeps its listed reference in the host module
+until its caller forgets it. The ordinary merge path does that with
+forget_merged_away. Capture flattening cannot use that path for the layer
+frozen by the capture itself: the flattened point never names that layer,
+so the cluster and the ordinary give-up pass never learn that it exists.
+
+Forget that newest frozen layer once the host-module merge has taken its
+place. The flattened layer holds the same pages by reference, so this drops
+the otherwise-leaked layer reference rather than the memory contents. The
+older merged-away layers are already named in the cluster and remain subject
+to the ordinary whole-in-pool give-up path.
+
+The regression test now checks that flattening a capture forgets the frozen
+layer it replaced, besides checking that hibernation is not flattened.
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+---
+ worker/bin/src/work.rs                  | 20 ++++++++++++++++++--
+ worker/bin/src/work/tests.rs            |  3 +++
+ worker/bin/src/work/tests/own_points.rs | 12 ++++++++++++
+ 3 files changed, 33 insertions(+), 2 deletions(-)
+
+diff --git a/worker/bin/src/work.rs b/worker/bin/src/work.rs
+index cf29650c..efc350a2 100644
+--- a/worker/bin/src/work.rs
++++ b/worker/bin/src/work.rs
+@@ -12162,12 +12162,28 @@ impl<C: Cluster, P: Processes> Hand<C, P> {
+                         if !flatten || made.under.len() < 2 {
+                             return Ok(made);
+                         }
++                        let frozen_own = made.under.last().cloned();
+                         let flattened = MemoryLayerName::from(fresh(&machine));
+-                        memory
++                        let merged = memory
+                             .merge(region, &made.under, &flattened)
+                             .map_err(|error| {
+                                 error.context("its frozen memory layers cannot be flattened")
+-                            })
++                            })?;
++                        if let Some(layer) = frozen_own {
++                            match memory.forget(&layer) {
++                                Ok(Outcome::Done) => {}
++                                Ok(outcome) => tracing::warn!(
++                                    %layer,
++                                    ?outcome,
++                                    "a frozen memory layer merged into a capture is not forgotten"
++                                ),
++                                Err(error) => tracing::warn!(
++                                    %layer,
++                                    "a frozen memory layer merged into a capture is not forgotten: {error:#}"
++                                ),
++                            }
++                        }
++                        Ok(merged)
+                     })
+                     .collect::<anyhow::Result<Vec<_>>>()
+             })
+diff --git a/worker/bin/src/work/tests.rs b/worker/bin/src/work/tests.rs
+index 3fce56d8..7727af47 100644
+--- a/worker/bin/src/work/tests.rs
++++ b/worker/bin/src/work/tests.rs
+@@ -558,6 +558,8 @@ struct Module {
+     forget_panics: bool,
+     /// Layers whose forget fails.
+     forget_fails: BTreeSet<MemoryLayerName>,
++    /// Layers whose forget succeeded.
++    forgotten: Vec<MemoryLayerName>,
+     in_use: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
+     /// A write at this place in the machine's memory waits until its gate is
+     /// opened, as a write that faults its pages in slowly does.
+@@ -1035,6 +1037,7 @@ impl Memory for FakeMemory {
+             (true, _) => Outcome::InUse,
+             (false, true) => {
+                 module.layers.remove(layer);
++                module.forgotten.push(layer.clone());
+                 Outcome::Done
+             }
+             (false, false) => Outcome::Missing,
+diff --git a/worker/bin/src/work/tests/own_points.rs b/worker/bin/src/work/tests/own_points.rs
+index 5429b6f0..e0a87ad4 100644
+--- a/worker/bin/src/work/tests/own_points.rs
++++ b/worker/bin/src/work/tests/own_points.rs
+@@ -49,6 +49,11 @@ fn merges(bench: &Bench) -> u64 {
+     bench.memory.0.lock().unwrap().merged
+ }
+ 
++/// The layers the host module has forgotten.
++fn forgotten(bench: &Bench) -> Vec<MemoryLayerName> {
++    bench.memory.0.lock().unwrap().forgotten.clone()
++}
++
+ /// Waits until the host module has made more than `before` merges, and the
+ /// cluster has the region of `machine` over the merged layer.
+ async fn merged_since(bench: &Bench, machine: &str, before: u64) {
+@@ -95,12 +100,19 @@ async fn a_capture_flattens_its_frozen_layers_when_the_worker_is_told_to() {
+     let first = captured(&bench, "m-flat", "p-flat-1").await;
+     assert_eq!(first.len(), 1, "the first capture has one frozen layer");
+     assert_eq!(merges(&bench), 0, "one layer needs no flattening");
++    let forgotten_before = forgotten(&bench).len();
+     let second = captured(&bench, "m-flat", "p-flat-2").await;
+     assert_eq!(
+         second.len(),
+         1,
+         "the second capture's two frozen layers are flattened: {second:?}"
+     );
++    assert!(
++        forgotten(&bench)[forgotten_before..]
++            .iter()
++            .any(|layer| *layer != first[0] && *layer != second[0]),
++        "the frozen layer the second flattening replaced is forgotten"
++    );
+     assert_eq!(merges(&bench), 1, "the second capture was flattened");
+     assert_ne!(
+         second[0], first[0],
+-- 
+2.56.1
+

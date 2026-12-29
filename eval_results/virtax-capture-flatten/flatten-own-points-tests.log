@@ -1,0 +1,37 @@
+   Compiling virtax-network v0.0.0 (/home/boxd/virtax-flatten-release-src/worker/network)
+   Compiling virtax-cluster v0.0.0 (/home/boxd/virtax-flatten-release-src/cluster)
+   Compiling virtax-worker v0.0.0 (/home/boxd/virtax-flatten-release-src/worker/bin)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 47.64s
+     Running unittests src/main.rs (/home/boxd/virtax-src/target/debug/build/virtax-worker/5fdf17cfe9229046/out/virtax_worker-5fdf17cfe9229046)
+
+running 9 tests
+test work::tests::own_points::a_capture_flattens_its_frozen_layers_when_the_worker_is_told_to ... ok
+test work::tests::own_points::a_hibernation_is_not_flattened_when_the_worker_flattens_captures ... ok
+test work::tests::own_points::a_point_s_layers_are_merged_past_half_and_a_carry_on_from_it_gets_its_own_layers ... ok
+test work::tests::own_points::a_merge_past_half_takes_nothing_another_machine_here_has ... ok
+test work::tests::own_points::a_machine_started_from_a_line_s_parent_point_after_the_merge_gets_the_point_s_memory ... ok
+test work::tests::own_points::a_machine_deep_in_a_line_of_points_hibernates ... ok
+test work::tests::own_points::a_line_of_machines_started_from_points_is_merged_past_half_and_never_reaches_the_most ... ok
+test work::tests::own_points::a_line_whose_machine_before_is_kept_keeps_the_layers_that_machine_has ... ok
+test work::tests::own_points::a_machine_captured_two_hundred_times_with_its_newest_point_kept_stays_short ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1136 filtered out; finished in 32.96s
+
+     Running tests/channels.rs (/home/boxd/virtax-src/target/debug/build/virtax-worker/d1ba6ceb57de9ccd/out/channels-d1ba6ceb57de9ccd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/check_config.rs (/home/boxd/virtax-src/target/debug/build/virtax-worker/0194e6e270f6fa15/out/check_config-0194e6e270f6fa15)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/refused.rs (/home/boxd/virtax-src/target/debug/build/virtax-worker/952b88ba4b4d6c3d/out/refused-952b88ba4b4d6c3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+

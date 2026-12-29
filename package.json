@@ -53,7 +53,8 @@
 		"provision:virtax": "tsx scripts/provision-virtax-runtime.ts",
 		"stability:virtax": "tsx scripts/virtax-stability.ts",
 		"render:virtax-replay": "tsx scripts/render-virtax-replay-svg.ts",
-		"check:virtax-copyup": "tsx scripts/check-virtax-copyup.ts"
+		"check:virtax-copyup": "tsx scripts/check-virtax-copyup.ts",
+		"check:virtax-capture-flatten": "tsx scripts/check-virtax-capture-flatten.ts"
 	},
 	"keywords": [],
 	"author": "",

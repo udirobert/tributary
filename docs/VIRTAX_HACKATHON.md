@@ -2,11 +2,13 @@
 
 > **Current reviewer path:** the stateful capture/fork/repair replay is the
 > product center of gravity, the split-host counterfactual merge replay is its
-> interaction foundation, and the copy-up zap-batching patch is the virtax-core
-> contribution. Start with [`VIRTAX_JUDGES.md`](VIRTAX_JUDGES.md),
+> interaction foundation, and the copy-up zap-batching patch plus capture-time
+> memory-layer flattening prototype are the virtax-core contributions. Start with
+> [`VIRTAX_JUDGES.md`](VIRTAX_JUDGES.md),
 > [`VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md),
-> [`VIRTAX_MERGE_REPLAY.md`](VIRTAX_MERGE_REPLAY.md) and
-> [`VIRTAX_COPY_UP_ZAP_BATCH.md`](VIRTAX_COPY_UP_ZAP_BATCH.md). This file remains the
+> [`VIRTAX_MERGE_REPLAY.md`](VIRTAX_MERGE_REPLAY.md),
+> [`VIRTAX_COPY_UP_ZAP_BATCH.md`](VIRTAX_COPY_UP_ZAP_BATCH.md) and
+> [`VIRTAX_CAPTURE_FLATTEN.md`](VIRTAX_CAPTURE_FLATTEN.md). This file remains the
 > fuller historical decision/implementation log, so sections below preserve the
 > state of earlier host and submission decisions even where a later update
 > supersedes them.
@@ -77,18 +79,39 @@ The pitch should stay narrow and falsifiable:
 
 ## Prior-art disclosure
 
-| Area                             | Status before the hackathon                                                                                  | What must be new                                                                                           |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Tributary control plane          | Existing: watershed claims, serial confluence, semantic gate, task evidence, dashboard                       | Only integration changes needed for virtax evidence                                                        |
-| Hono target and benchmark        | Existing: pinned Hono repository and Infer-a-Thon workload                                                   | Fresh virtax runs and measured artifacts                                                                   |
-| Archil provider                  | Existing: compressed tree upload, Firecracker execution, durable disk evidence, egress limitation disclosure | None — prior art and comparison baseline only                                                              |
-| virtax provider                  | Absent before the window; implemented 2026-12-26                                                             | Done: `TRIBUTARY_SANDBOX=virtax`, offline fake-control tests and live smoke/end-to-end evidence            |
-| Template/point/evidence workflow | Absent before the window; runtime-disk and captured-point workflow implemented 2026-12-26                    | Done: reusable runtime disk, captured runtime point, and point-resumed fresh copy-on-write candidate disks |
-| README disclosure/video          | Existing README had no virtax section before the window                                                      | README disclosure/evidence links, the ≤3-minute video, and official hand-in now exist                      |
-| Stateful failure capture/repair  | Absent before the window; implemented and validated 2026-12-28/29                                            | Done: capture failing machine, fork memory state, controlled egress, pristine repair verification          |
-| Real historical virtax replay    | Absent before the window; validated 2026-12-29                                                               | Done: real Hono adapter-parity regression/control in zero-NIC machines with checker evidence               |
+| Area                                | Status before the hackathon                                                                                  | What must be new                                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Tributary control plane             | Existing: watershed claims, serial confluence, semantic gate, task evidence, dashboard                       | Only integration changes needed for virtax evidence                                                        |
+| Hono target and benchmark           | Existing: pinned Hono repository and Infer-a-Thon workload                                                   | Fresh virtax runs and measured artifacts                                                                   |
+| Archil provider                     | Existing: compressed tree upload, Firecracker execution, durable disk evidence, egress limitation disclosure | None — prior art and comparison baseline only                                                              |
+| virtax provider                     | Absent before the window; implemented 2026-12-26                                                             | Done: `TRIBUTARY_SANDBOX=virtax`, offline fake-control tests and live smoke/end-to-end evidence            |
+| Template/point/evidence workflow    | Absent before the window; runtime-disk and captured-point workflow implemented 2026-12-26                    | Done: reusable runtime disk, captured runtime point, and point-resumed fresh copy-on-write candidate disks |
+| README disclosure/video             | Existing README had no virtax section before the window                                                      | README disclosure/evidence links, the ≤3-minute video, and official hand-in now exist                      |
+| Stateful failure capture/repair     | Absent before the window; implemented and validated 2026-12-28/29                                            | Done: capture failing machine, fork memory state, controlled egress, pristine repair verification          |
+| Real historical virtax replay       | Absent before the window; validated 2026-12-29                                                               | Done: real Hono adapter-parity regression/control in zero-NIC machines with checker evidence               |
+| virtax-core memory-layer flattening | Absent before the window; prototyped and validated 2026-12-29                                                | Done: opt-in capture-time flattening prototype, live first-copy memory evidence and upstream-issue report  |
 
 ## Implementation result — live evidence captured 2026-12-26 and refined 2026-12-29
+
+**Fifth-generation update, later on 2026-12-29:** Tributary now carries a
+second virtax-core memory-path contribution for upstream issue
+[#2929](https://github.com/boxd-sh/virtax/issues/2929). The current
+three-commit opt-in prototype in
+[`udirobert/virtax@0a10e01`](https://github.com/udirobert/virtax/commit/0a10e01c5dcf04c5ad19a2101970211be79227b3)
+flattens caller-requested capture layers through the existing host-module
+merge operation when `flatten_captures` is configured, excludes hibernation
+and move-internal freezes, and fixes the replaced-layer lifecycle leak found
+in the first version. On virtax 0.1.26, large-shape cold first-copy memory
+fell from 1928.1 to 1149.5 MiB mean — 778.7 MiB / 40.4% lower — while
+flattened first copies brought one memory layer instead of three and verified
+every newest byte. Guest-heartbeat capture pauses stayed in the tens of
+milliseconds in both modes; the costs are point-ready time, storage-pool
+deduplication and a sharp capture-ready penalty when `put_away` pages must be
+brought back. Maintainer laurci has already confirmed the mechanism and is
+scoping where flattening belongs upstream. The detailed evidence and
+machine-checkable artifact are in
+[`VIRTAX_CAPTURE_FLATTEN.md`](VIRTAX_CAPTURE_FLATTEN.md); validate them with
+`npm run check:virtax-capture-flatten -- eval_results/virtax-capture-flatten/virtax-capture-flatten.json`.
 
 **Fourth-generation update, later on 2026-12-29:** Tributary now also carries
 an in-window virtax-core host-module contribution for upstream issue

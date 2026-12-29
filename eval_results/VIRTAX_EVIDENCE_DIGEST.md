@@ -33,6 +33,50 @@ The artifact carries SHA-256 digests for the patch file, native base/patched
 logs, sequential dense/sparse logs, upstream first-writes controls, and the
 correctness logs.
 
+## virtax-core prototype: capture-time memory-layer flattening
+
+Read the human explanation first:
+[`docs/VIRTAX_CAPTURE_FLATTEN.md`](../docs/VIRTAX_CAPTURE_FLATTEN.md). The
+machine-readable artifact is
+[`virtax-capture-flatten/virtax-capture-flatten.json`](virtax-capture-flatten/virtax-capture-flatten.json).
+
+This is an opt-in worker prototype for upstream virtax issue #2929, distinct
+from both the product replay and the copy-up host-module patch. On virtax
+0.1.26, ordinary caller-requested captures can flatten frozen memory through
+the existing host-module merge operation; hibernation and move-internal
+freezes are excluded. The current three-commit series also fixes the lifecycle
+leak in the first prototype by forgetting the replaced frozen layer after the
+merge succeeds.
+
+In the large shape (1024 MiB base, then 512 and 256 MiB rewrites), two
+interleaved repetitions per mode showed mean cold first-copy memory falling
+from 1928.1 MiB to 1149.5 MiB — 778.7 MiB / 40.4% lower. In the small shape
+(128/64/32 MiB), three interleaved repetitions per mode showed 337.2 MiB to
+237.2 MiB — about 100 MiB / 29.6% lower. Every first copy in the memory
+experiments verified the newest byte of every workload page. The worker
+journal records three memory layers in every unflattened first-copy `Bring`
+order and exactly one in every flattened order; the independent checker
+re-parses those journal lines and the pool segment grants.
+
+The evidence is deliberately two-sided. Capture-ready time rises on
+multi-layer captures, while guest-heartbeat pauses stayed in the tens of
+milliseconds in both modes in this single-host test. A one-pair `put_away`
+smoke test shows resident memory capped in both modes, total owned pages still
+falling from 1927.7 to 1149.3 MiB, first-copy create-to-running falling from
+3.568 to 1.714 seconds, but second/third capture-ready time rising sharply
+when pages must be brought back. Storage-pool sharing is lost: large-shape
+segment grants were 18+9+5 unflattened versus 18+18+18 flattened.
+
+Independent consistency check:
+
+```sh
+npm run check:virtax-capture-flatten -- eval_results/virtax-capture-flatten/virtax-capture-flatten.json
+```
+
+The artifact carries SHA-256 digests for the three-commit patch series,
+combined patch, interleaved raw harness logs, worker journal, upstream-style
+test logs, pause logs, `put_away` logs and reproduction harnesses.
+
 ## Center of gravity: stateful capture/fork/repair
 
 Read the human explanation first:
