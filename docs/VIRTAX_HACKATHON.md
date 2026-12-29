@@ -13,12 +13,11 @@
 > state of earlier host and submission decisions even where a later update
 > supersedes them.
 >
-> **Status:** the official hand-in is green at **version 8**, received on
-> 2026-12-29 at approximately 04:28 UTC. The public repository head at that
-> submission was `0427ad3bc81f19dfdc3335b60c5c18eb4f614bc2`; the video is the
-> 117-second counterfactual, stateful merge-repair and copy-up core-patch film.
-> This file's post-receipt bookkeeping does not alter the frozen evidence
-> artifacts.
+> **Status:** the official hand-in is green at **version 9**, received on
+> 2026-12-29 at approximately 09:51 UTC. The public repository head at that
+> submission was `54d18f5`; the video is the 138-second counterfactual,
+> stateful merge-repair and virtax-core memory-patch film. This file's
+> post-receipt bookkeeping does not alter the frozen evidence artifacts.
 > **Window:** 21 December 2026–2 January 2027; submissions close **2 January
 > 2027, 23:59 CET**.
 > **Canonical rules:** <https://virtax.dev/hackathon/#rules> and
@@ -777,6 +776,40 @@ capture/fork/pristine-repair loop and the virtax-core copy-up zap-batching
 patch. Earlier receipts remain above as history; the hackathon form states that
 the last hand-in counts.
 
+### Updated hand-in receipt — version 9
+
+After the capture-time memory-layer flattening evidence, upstream follow-up and
+138-second film were published, the entry was handed in again at approximately
+**2026-12-29 09:51 UTC**. The success page reported:
+
+> **VERSION 9 RECEIVED — Tributary's entry is in.**
+
+A confirmation email from the virtax team arrived at **09:50 UTC** with
+subject “We got your hackathon entry” and repeated the submitted links:
+
+- code: <https://github.com/udirobert/tributary>
+- video: <https://youtu.be/qKKAYyKzJ1w>
+- optional demo URL: intentionally blank
+
+The public repository head at submission was `54d18f5`. Before submission,
+that head passed typecheck, lint with zero errors, formatting, the full offline
+test suite, the counterfactual replay checker, both stateful-history checker
+runs, the synthetic stateful checker, both machine-bound ContextMax checkers,
+the copy-up zap-batch checker, the capture-flatten checker, independent
+artifact SHA-256 verification and a gitleaks scan. The raw GitHub README,
+capture-flatten document, machine-readable artifact, large-memory raw log and
+independent checker were independently reachable unauthenticated before
+submission; YouTube reported completed automated checks with no issues and the
+unlisted video oEmbed endpoint returned HTTP 200. The visible form fields
+matched the payload byte-for-byte, including about-text SHA-256
+`d49577b6e9650ecc7e61dfb5609d03480fa1be8ac750614ef4e62575eb323331`, and the
+off-screen `referral` honeypot remained blank.
+
+The version-9 film covers the counterfactual foundation, the stateful
+capture/fork/pristine-repair loop, the virtax-core copy-up zap-batching patch
+and the capture-time memory-layer flattening prototype. Earlier receipts remain
+above as history; the hackathon form states that the last hand-in counts.
+
 ## Acceptance gates
 
 | Gate            | Pass condition                                                                           | Status 2026-12-26                                                                                               | Failure action                                       |
@@ -789,7 +822,7 @@ the last hand-in counts.
 | Containment     | at least one hostile probe demonstrates the machine/network boundary                     | **Passed** — `eval_results/virtax-point-containment-lab.json`                                                   | Narrow containment claims                            |
 | Verifier trust  | candidate-controlled verification config cannot choose the judging command               | **Passed** offline plus live — `virtax-stability.json`; `npm run test:sandbox`, `test:challenge`, `test:virtax` | Treat green verification as insufficient evidence    |
 | Disclosure      | README precisely separates prior and in-window work                                      | **Passed** in README                                                                                            | Submission is not ready                              |
-| Hand-in         | official form accepts the entry and returns a receipt                                    | **Passed** — initial receipt plus “VERSION 2 RECEIVED” through “VERSION 8 RECEIVED — Tributary's entry is in.”  | Fix/re-hand-in before the deadline                   |
+| Hand-in         | official form accepts the entry and returns a receipt                                    | **Passed** — initial receipt plus “VERSION 2 RECEIVED” through “VERSION 9 RECEIVED — Tributary's entry is in.”  | Fix/re-hand-in before the deadline                   |
 
 Timebox recommendation: resolve the host and live smoke gates by **26 December**.
 If a trivial machine cannot execute by then, the remaining week is better spent
