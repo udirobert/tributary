@@ -130,6 +130,7 @@ function valid(): StatefulHistoryRepairReport {
 			point: "pnt_failurecapture",
 			ofMachine: "mch_failure",
 			bootDisk: "dsk_captureboot",
+			networkDevices: 0,
 			ready: true,
 			doubtful: false,
 			failed: false,
@@ -151,6 +152,7 @@ function valid(): StatefulHistoryRepairReport {
 			worker: "worker-0",
 			cpus: 1,
 			memoryMiB: 1024,
+			networkDevicesAtBoot: 0,
 			networkDevices: 1,
 			egress: {
 				network: "net_repair",
@@ -224,6 +226,12 @@ async function main() {
 		},
 		"failure machine had a NIC": (r) => {
 			r.failure.networkDevices = 1;
+		},
+		"captured point had a NIC": (r) => {
+			r.capture.networkDevices = 1;
+		},
+		"fork booted with a NIC": (r) => {
+			r.fork.networkDevicesAtBoot = 1;
 		},
 		"capture belongs elsewhere": (r) => {
 			r.capture.ofMachine = "mch_other";

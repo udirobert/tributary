@@ -127,6 +127,7 @@ function valid(): StatefulRepairReport {
 			point: "pnt_failurecapture",
 			ofMachine: "mch_failure",
 			bootDisk: "dsk_captureboot",
+			networkDevices: 0,
 			ready: true,
 			doubtful: false,
 			failed: false,
@@ -148,6 +149,7 @@ function valid(): StatefulRepairReport {
 			worker: "worker-0",
 			cpus: 1,
 			memoryMiB: 1024,
+			networkDevicesAtBoot: 0,
 			networkDevices: 1,
 			egress: {
 				network: "net_repair",
@@ -223,6 +225,12 @@ async function main() {
 		},
 		"failure machine had a NIC": (r) => {
 			r.failure.networkDevices = 1;
+		},
+		"captured point had a NIC": (r) => {
+			r.capture.networkDevices = 1;
+		},
+		"fork booted with a NIC": (r) => {
+			r.fork.networkDevicesAtBoot = 1;
 		},
 		"clone had no controlled network": (r) => {
 			r.fork.networkDevices = 0;

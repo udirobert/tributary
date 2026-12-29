@@ -129,6 +129,7 @@ export interface StatefulRepairReport {
 		point: string;
 		ofMachine: string;
 		bootDisk: string;
+		networkDevices: number;
 		ready: boolean;
 		doubtful: boolean;
 		failed: boolean;
@@ -150,6 +151,7 @@ export interface StatefulRepairReport {
 		worker: string;
 		cpus: number;
 		memoryMiB: number;
+		networkDevicesAtBoot: number;
 		networkDevices: number;
 		egress: {
 			network: string;
@@ -297,6 +299,7 @@ export function checkStatefulRepair(report: StatefulRepairReport) {
 	assert.notEqual(capture.point, runtime.point);
 	assert.equal(capture.ofMachine, failure.machine);
 	assert.match(capture.bootDisk, /^dsk_[a-z0-9]+$/);
+	assert.equal(capture.networkDevices, 0);
 	assert.equal(capture.ready, true);
 	assert.equal(capture.doubtful, false);
 	assert.equal(capture.failed, false);
@@ -320,6 +323,7 @@ export function checkStatefulRepair(report: StatefulRepairReport) {
 	assert.equal(fork.worker, runtime.worker);
 	assert.equal(fork.cpus, 1);
 	assert.equal(fork.memoryMiB, 1024);
+	assert.equal(fork.networkDevicesAtBoot, 0);
 	assert.equal(fork.networkDevices, 1);
 	assert.match(fork.egress.network, /^net_[a-z0-9]+$/);
 	assert.match(fork.egress.net, /^\S+$/);

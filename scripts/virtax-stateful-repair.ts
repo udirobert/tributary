@@ -337,6 +337,9 @@ async function main() {
 			point: capturePoint.id,
 			ofMachine: capturePoint.of,
 			bootDisk: capturePoint.disks.boot,
+			networkDevices: capturePoint.shape.devices.filter(
+				(device) => device.kind === "net",
+			).length,
 			ready: capturePoint.ready,
 			doubtful: Boolean(capturePoint.doubtful),
 			failed: Boolean(capturePoint.failed),
@@ -374,6 +377,9 @@ async function main() {
 		});
 		if (runningFork.kind !== "oci") throw new Error("repair fork is not oci");
 		forkMachine = runningFork;
+		const forkNetworkDevicesAtBoot = forkMachine.devices.filter(
+			(device) => device.kind === "net",
+		).length;
 		const cloneResume = await probePair(client, forkMachine);
 
 		const withNet = await client.machine.addNet(forkMachine, {
@@ -465,6 +471,7 @@ async function main() {
 			worker: forkMachine.on,
 			cpus: forkMachine.cpus,
 			memoryMiB: Math.round(forkMachine.memory / 1024 ** 2),
+			networkDevicesAtBoot: forkNetworkDevicesAtBoot,
 			networkDevices: forkMachine.devices.filter(
 				(device) => device.kind === "net",
 			).length,
