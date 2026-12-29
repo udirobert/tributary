@@ -137,7 +137,7 @@ function valid(): StatefulHistoryRepairReport {
 		continuity: {
 			probeSourceSha256: continuityProbeSourceSha256,
 			beforeCapture: pair(10, 2_000),
-			cloneResume: pair(13, 3_000),
+			cloneResume: pair(14, 3_000),
 			afterWake: pair(20, 5_000),
 			hibernatedPhase: "hibernated",
 			wakePhase: "running",
@@ -202,8 +202,13 @@ function valid(): StatefulHistoryRepairReport {
 
 async function main() {
 	const report = valid();
-	checkStatefulHistoryRepair(report);
+	checkStatefulHistoryRepair(report, "e".repeat(64));
 	checkStatefulHistoryRepair(JSON.parse(JSON.stringify(report)));
+	assert.throws(
+		() => checkStatefulHistoryRepair(structuredClone(report), "0".repeat(64)),
+		assert.AssertionError,
+		"corpus hash mismatch",
+	);
 
 	const mutations: Record<string, (r: StatefulHistoryRepairReport) => void> = {
 		"clone restarted process": (r) => {
@@ -212,6 +217,10 @@ async function main() {
 		"counter did not advance": (r) => {
 			r.continuity.afterWake.second.counter =
 				r.continuity.afterWake.first.counter;
+		},
+		"counter rolled back across capture": (r) => {
+			r.continuity.cloneResume.first.counter =
+				r.continuity.beforeCapture.second.counter - 1;
 		},
 		"failure machine had a NIC": (r) => {
 			r.failure.networkDevices = 1;

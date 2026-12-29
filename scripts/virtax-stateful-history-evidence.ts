@@ -208,6 +208,7 @@ function checkGateRow(
 
 export function checkStatefulHistoryRepair(
 	report: StatefulHistoryRepairReport,
+	expectedCorpusSha256?: string,
 ) {
 	assert.equal(report.schema, statefulHistorySchema);
 	assert.match(report.revision, /^[a-f0-9]{40}$/);
@@ -215,6 +216,8 @@ export function checkStatefulHistoryRepair(
 	assert.equal(report.hono, targetCommit);
 	assert.equal(report.targetCommit, targetCommit);
 	assert.match(report.corpusSha256, /^[a-f0-9]{64}$/);
+	if (expectedCorpusSha256)
+		assert.equal(report.corpusSha256, expectedCorpusSha256);
 	assert.equal(report.caseId, "cm-12-adapter-parity");
 	assert.equal(report.repairCaseId, "cm-13-adapter-parity-sync");
 	const { runtime, base, failure, capture, continuity, fork, pristineRepair } =
@@ -264,6 +267,11 @@ export function checkStatefulHistoryRepair(
 		assert.equal(state.pid, states[0].pid);
 		assert.equal(state.startedAtMs, states[0].startedAtMs);
 	}
+	for (let index = 1; index < states.length; index++)
+		assert.ok(
+			states[index].counter > states[index - 1].counter,
+			"probe counter must advance monotonically across capture, clone and wake",
+		);
 	assert.equal(continuity.hibernatedPhase, "hibernated");
 	assert.equal(continuity.wakePhase, "running");
 
