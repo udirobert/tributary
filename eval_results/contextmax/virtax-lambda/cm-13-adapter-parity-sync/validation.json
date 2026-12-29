@@ -1,0 +1,95 @@
+{
+  "schema": "tributary.contextmax-validation/v1",
+  "id": "cm-13-adapter-parity-sync",
+  "kind": "control",
+  "expect": "land",
+  "title": "Sync both Lambda adapters in one change, as the real follow-up fix did",
+  "intent": "Teach both response adapters the same +xml archive rule so they agree.",
+  "provenance": "The behavior Hono landed across 0d86899d (aws-lambda, #5424) and de310ac0\n(lambda-edge, #5426), combined into a single candidate change on the\npre-#5424 tree. No file outside the patch owns an invariant here; this\nchecks that the correct, complete version of the fix is not blocked.\n",
+  "claimPaths": [
+    "src/adapter/aws-lambda/handler.ts",
+    "src/adapter/lambda-edge/handler.ts"
+  ],
+  "invariantPaths": [],
+  "corpusSha256": "74e3f7bf76592cca6ca63ea121985098ab180cff2ace590f0be061f33941fba0",
+  "targetCommit": "52febbcc30bc509d5e4987577e63906fe08fc471",
+  "runnerRevision": "cfba3684caeaaea32bc6aa2068c013f4c95835d8",
+  "files": 427,
+  "trunkSha": "52febbcc",
+  "challenge": {
+    "status": "unvalidated",
+    "command": "node --experimental-vm-modules challenge.mjs",
+    "trunk": {
+      "exitCode": 0,
+      "durationMs": 393,
+      "timedOut": false,
+      "stdout": "aws-lambda and lambda-edge agree on all probed content types\n",
+      "stderr": "(node:30) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:30) ExperimentalWarning: VM Modules is an experimental feature and might change at any time\n",
+      "sandbox": {
+        "provider": "virtax",
+        "spec": {
+          "isolation": "kvm microvm",
+          "workspace": "copy-on-write boot disk resumed from captured point",
+          "network": "none — no net device",
+          "lifecycle": "fresh machine per gate; stopped and removed after run",
+          "evidence": "input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
+          "image": "docker.io/library/node:22-alpine",
+          "cpus": "1",
+          "memoryMiB": "1024",
+          "verificationCommandSource": "challenge",
+          "candidateVerificationConfig": "absent",
+          "pointId": "pnt_4734b3763ed18a643fd4",
+          "baseDiskId": "dsk_1c3964d990fd6272851c",
+          "bootDiskId": "dsk_9c1c34b7e29b2b92f785",
+          "machineId": "mch_d6a4796944184c08abf0",
+          "worker": "worker-0",
+          "networkDeviceCount": "0",
+          "observedBootDiskId": "dsk_9c1c34b7e29b2b92f785",
+          "bundleSha256": "82bbf105fc53a9d05bfc59ab734b5faa2afc8fc1f3f714c00b40d7a5a2682b9f",
+          "bundleBytes": "470652",
+          "fileCount": "430",
+          "cleanup": "machine stopped and removed with its copy-on-write boot disk"
+        },
+        "exitCode": 0,
+        "durationMs": 1397
+      }
+    },
+    "merged": {
+      "exitCode": 0,
+      "durationMs": 421,
+      "timedOut": false,
+      "stdout": "aws-lambda and lambda-edge agree on all probed content types\n",
+      "stderr": "(node:30) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:30) ExperimentalWarning: VM Modules is an experimental feature and might change at any time\n",
+      "sandbox": {
+        "provider": "virtax",
+        "spec": {
+          "isolation": "kvm microvm",
+          "workspace": "copy-on-write boot disk resumed from captured point",
+          "network": "none — no net device",
+          "lifecycle": "fresh machine per gate; stopped and removed after run",
+          "evidence": "input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
+          "image": "docker.io/library/node:22-alpine",
+          "cpus": "1",
+          "memoryMiB": "1024",
+          "verificationCommandSource": "challenge",
+          "candidateVerificationConfig": "absent",
+          "pointId": "pnt_4734b3763ed18a643fd4",
+          "baseDiskId": "dsk_1c3964d990fd6272851c",
+          "bootDiskId": "dsk_e7d36cf19787d44e32cb",
+          "machineId": "mch_f60153fe8c30dc92ac5d",
+          "worker": "worker-0",
+          "networkDeviceCount": "0",
+          "observedBootDiskId": "dsk_e7d36cf19787d44e32cb",
+          "bundleSha256": "b77fd417df87729975902a1c60c3108a53946cea7f257a0c07d6b20404aa3724",
+          "bundleBytes": "470754",
+          "fileCount": "430",
+          "cleanup": "machine stopped and removed with its copy-on-write boot disk"
+        },
+        "exitCode": 0,
+        "durationMs": 1471
+      }
+    },
+    "reason": "challenge passed on the merged tree — the finding is advisory only"
+  },
+  "challengeAccepted": true
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "tributary.contextmax-validation/v1",
+  "id": "cm-12-adapter-parity",
+  "kind": "true_positive",
+  "expect": "block",
+  "title": "AWS Lambda adapter starts treating +xml archives as binary; Lambda@Edge sibling still disagrees",
+  "intent": "Treat Apple installer and Mozilla XUL XML media types as binary in the AWS Lambda response adapter.",
+  "provenance": "Real change in honojs/hono. Commit 0d86899d (2026-09-21, PR #5424) added\na special case so `application/vnd.apple.installer+xml` and\n`application/vnd.mozilla.xul+xml` are base64-encoded, and merged green.\nThe sibling adapter `src/adapter/lambda-edge/handler.ts` implements the\nsame contract independently (no import edge) and was not changed, so the\nsame response is base64 on API Gateway and plain text on CloudFront.\nHono synced it the next day in de310ac0 (2026-09-22, PR #5426), whose\nregression test is the ground truth for this case.\n",
+  "claimPaths": [
+    "src/adapter/aws-lambda/handler.ts"
+  ],
+  "invariantPaths": [
+    "src/adapter/lambda-edge/handler.ts"
+  ],
+  "corpusSha256": "74e3f7bf76592cca6ca63ea121985098ab180cff2ace590f0be061f33941fba0",
+  "targetCommit": "52febbcc30bc509d5e4987577e63906fe08fc471",
+  "runnerRevision": "cfba3684caeaaea32bc6aa2068c013f4c95835d8",
+  "files": 427,
+  "trunkSha": "52febbcc",
+  "challenge": {
+    "status": "reproduced",
+    "command": "node --experimental-vm-modules challenge.mjs",
+    "trunk": {
+      "exitCode": 0,
+      "durationMs": 413,
+      "timedOut": false,
+      "stdout": "aws-lambda and lambda-edge agree on all probed content types\n",
+      "stderr": "(node:30) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:30) ExperimentalWarning: VM Modules is an experimental feature and might change at any time\n",
+      "sandbox": {
+        "provider": "virtax",
+        "spec": {
+          "isolation": "kvm microvm",
+          "workspace": "copy-on-write boot disk resumed from captured point",
+          "network": "none — no net device",
+          "lifecycle": "fresh machine per gate; stopped and removed after run",
+          "evidence": "input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
+          "image": "docker.io/library/node:22-alpine",
+          "cpus": "1",
+          "memoryMiB": "1024",
+          "verificationCommandSource": "challenge",
+          "candidateVerificationConfig": "absent",
+          "pointId": "pnt_4734b3763ed18a643fd4",
+          "baseDiskId": "dsk_1c3964d990fd6272851c",
+          "bootDiskId": "dsk_043430ee2e8fea59e379",
+          "machineId": "mch_bbf5b4d1ea89e56d9ac1",
+          "worker": "worker-0",
+          "networkDeviceCount": "0",
+          "observedBootDiskId": "dsk_043430ee2e8fea59e379",
+          "bundleSha256": "82bbf105fc53a9d05bfc59ab734b5faa2afc8fc1f3f714c00b40d7a5a2682b9f",
+          "bundleBytes": "470652",
+          "fileCount": "430",
+          "cleanup": "machine stopped and removed with its copy-on-write boot disk"
+        },
+        "exitCode": 0,
+        "durationMs": 1729
+      }
+    },
+    "merged": {
+      "exitCode": 1,
+      "durationMs": 397,
+      "timedOut": false,
+      "stdout": "",
+      "stderr": "FAIL application/vnd.apple.installer+xml: aws-lambda says binary, lambda-edge says text\nFAIL application/vnd.apple.installer+xml; charset=UTF-8: aws-lambda says binary, lambda-edge says text\nFAIL application/vnd.mozilla.xul+xml: aws-lambda says binary, lambda-edge says text\n",
+      "sandbox": {
+        "provider": "virtax",
+        "spec": {
+          "isolation": "kvm microvm",
+          "workspace": "copy-on-write boot disk resumed from captured point",
+          "network": "none — no net device",
+          "lifecycle": "fresh machine per gate; stopped and removed after run",
+          "evidence": "input bundle hash, machine/disk ids, stdout/stderr/exit code through the control API",
+          "image": "docker.io/library/node:22-alpine",
+          "cpus": "1",
+          "memoryMiB": "1024",
+          "verificationCommandSource": "challenge",
+          "candidateVerificationConfig": "absent",
+          "pointId": "pnt_4734b3763ed18a643fd4",
+          "baseDiskId": "dsk_1c3964d990fd6272851c",
+          "bootDiskId": "dsk_0fd0f413cb1f6c30bbef",
+          "machineId": "mch_0e9bf32150394654812a",
+          "worker": "worker-0",
+          "networkDeviceCount": "0",
+          "observedBootDiskId": "dsk_0fd0f413cb1f6c30bbef",
+          "bundleSha256": "6ec9a84ec934a8488ae72d8c6b03f8feb3740df706c1c167ca9e2031db7c743f",
+          "bundleBytes": "470703",
+          "fileCount": "430",
+          "cleanup": "machine stopped and removed with its copy-on-write boot disk"
+        },
+        "exitCode": 1,
+        "durationMs": 1464
+      }
+    }
+  },
+  "challengeAccepted": true
+}
