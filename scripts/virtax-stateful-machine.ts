@@ -121,7 +121,7 @@ export async function probeState(
 	}
 	const parsed = JSON.parse(decode(result.output)) as ProbeState;
 	assert.ok(Number.isInteger(parsed.pid));
-	assert.match(parsed.token, /^[a-f0-9]{32}$/);
+	assert.match(parsed.token, /^memory-probe-[0-9]+-[a-f0-9]{16}$/);
 	return parsed;
 }
 

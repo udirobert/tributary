@@ -18,8 +18,9 @@ export const continuityProbePort = 41731;
 // and start timestamp would change and the counter would begin again.
 export const continuityProbeSource = `const http = require("http");
 const crypto = require("crypto");
-const token = crypto.randomBytes(16).toString("hex");
 const startedAtMs = Date.now();
+const token =
+	"memory-probe-" + startedAtMs + "-" + crypto.randomBytes(8).toString("hex");
 let counter = 0;
 setInterval(() => {
 	counter += 1;
@@ -190,7 +191,7 @@ export interface StatefulRepairReport {
 
 export function checkProbeState(state: ProbeState) {
 	assert.ok(Number.isInteger(state.pid) && state.pid > 0);
-	assert.match(state.token, /^[a-f0-9]{32}$/);
+	assert.match(state.token, /^memory-probe-[0-9]+-[a-f0-9]{16}$/);
 	assert.ok(Number.isFinite(state.startedAtMs) && state.startedAtMs > 0);
 	assert.ok(Number.isInteger(state.counter) && state.counter >= 0);
 	assert.ok(Number.isFinite(state.nowMs) && state.nowMs >= state.startedAtMs);

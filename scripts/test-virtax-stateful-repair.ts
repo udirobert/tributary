@@ -14,7 +14,7 @@ import { command, type Attempt } from "./virtax-replay-evidence";
 function probe(counter: number, nowMs: number): ProbeState {
 	return {
 		pid: 42,
-		token: "a".repeat(32),
+		token: "memory-probe-1000-0123456789abcdef",
 		startedAtMs: 1_000,
 		counter,
 		nowMs,
@@ -210,7 +210,8 @@ async function main() {
 
 	const mutations: Record<string, (r: StatefulRepairReport) => void> = {
 		"clone restarted process": (r) => {
-			r.continuity.cloneResume.first.token = "b".repeat(32);
+			r.continuity.cloneResume.first.token =
+				"memory-probe-2000-fedcba9876543210";
 		},
 		"counter did not advance": (r) => {
 			r.continuity.afterWake.second.counter =
