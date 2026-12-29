@@ -8,7 +8,12 @@ workloads expose.
 Upstream issue:
 [boxd-sh/virtax#2412](https://github.com/boxd-sh/virtax/issues/2412).
 Tributary's final public technical comment with measurements and limits is
-[issuecomment-8173645695](https://github.com/boxd-sh/virtax/issues/2412#issuecomment-8173645695); the immediately preceding comment explains the design in more detail.
+[issuecomment-8173645695](https://github.com/boxd-sh/virtax/issues/2412#issuecomment-8173645695); the immediately preceding comment explains the design in more detail. Upstream maintainer laurci's
+[29 December response](https://github.com/boxd-sh/virtax/issues/2412#issuecomment-8178319345)
+thanks the shape and figures, confirms that batching only the unmap avoids the
+memory cost of upstream's speculative-copy-up experiment, and says virtax is
+weighing the shape for nested-KVM hosts — while explicitly making no release
+promise.
 
 Patch branch:
 [`udirobert/virtax@113943e`](https://github.com/udirobert/virtax/commit/113943e78415d5d186945dd71ac4ee8efca09a3f)
@@ -127,6 +132,17 @@ in dense fault-dominated workloads, not a universal application speedup. The
 density heuristic cannot know the future: an abandoned dense-looking run can
 pay refaults on neighbours, but those neighbours are still not copied up and
 therefore do not cause the memory amplification of speculative copy-up.
+
+## Upstream response
+
+Laurci measured the broader copy-up shape on bare metal and found no benefit
+there because the dominant cost is the per-page fault exit rather than the
+unmap/flush path. That negative result is important and does not contradict
+this artifact: Tributary’s claim is deliberately scoped to nested KVM, where
+the remote unmap/flush cost is much heavier and where many cloud machines run.
+The maintainer response explicitly notes that distinction and says virtax is
+weighing the batch-only-unmap shape for those hosts. It is engagement and
+technical validation, not acceptance or a promise of release.
 
 ## Why this matters to Tributary
 

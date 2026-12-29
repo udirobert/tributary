@@ -21,7 +21,10 @@ native 128 MiB write-after-read harness it reduces remote flushes from about
 2, 4 and 8 guest vCPUs. A sparse stride-8 control remains unbatched and shows
 no meaningful memory amplification. The patch includes a passing zap-hook
 regression test; the full-suite environmental failure and base-module control
-are explicitly disclosed in the artifact.
+are explicitly disclosed in the artifact. Upstream maintainer laurci has
+responded that the batch-only-unmap shape avoids the memory cost of upstream’s
+speculative-copy-up experiment and is being weighed for nested-KVM hosts, with
+no release promise.
 
 Independent consistency check:
 

@@ -7,10 +7,10 @@ for controlled repair, and trusts only a pristine no-network re-verification.
 
 ## Five-minute path
 
-1. **Watch** the [117-second replay film](https://youtu.be/3Bx8Ev-Ywko), narrated
+1. **Watch** the [138-second replay film](https://youtu.be/qKKAYyKzJ1w), narrated
    and captioned. It walks through the split-host counterfactual replay, the
    stateful capture/fork/memory-continuity/controlled-egress proof and pristine
-   repair trust boundary, then the copy-up zap-batching core patch.
+   repair trust boundary, then the copy-up zap-batching core patch and capture-flatten memory prototype.
 2. **Scan** the counterfactual result table below, then the newer
    [stateful capture/fork/repair proof](VIRTAX_STATEFUL_REPAIR.md).
 3. **Verify** the canonical artifacts with
@@ -152,6 +152,12 @@ That is about **2.0x faster** in the fault-dominated native harness and about
 per write and changes copy-up memory only from 37.1 to 38.0 MiB. The patch adds
 a zap-hook regression test, which passes; the full-suite caveat is disclosed in
 the detailed document rather than hidden.
+
+Upstream maintainer laurci has since confirmed the important distinction: the
+shape gained nothing on bare metal, where per-page exits dominate, but batching
+only the unmap avoids the memory cost of upstream’s speculative copy-up
+experiment and is being weighed for nested-KVM hosts. That is technical
+engagement, not acceptance or a release promise.
 
 Check the machine-readable evidence and file hashes:
 

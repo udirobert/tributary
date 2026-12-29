@@ -8,7 +8,7 @@ A coordination layer for many AI agents working on one codebase.
 > one incident. Tributary lands a thousand of them without breaking the trunk.**
 
 **virtax Holiday Hackathon judges:** the fastest evidence path is the
-[117-second replay film](https://youtu.be/3Bx8Ev-Ywko), then the
+[138-second replay film](https://youtu.be/qKKAYyKzJ1w), then the
 [judge guide](docs/VIRTAX_JUDGES.md), then the concise
 [evidence digest](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
 
@@ -77,10 +77,10 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 **Judge path:** film → stateful proof → raw artifacts → independent checkers.
 
-- **Replay film:** [Tributary on virtax — merge repair + virtax-core copy-up patch](https://youtu.be/3Bx8Ev-Ywko) — 117 seconds, narrated and captioned. It covers the counterfactual foundation, the stateful capture/fork/pristine-repair loop and the copy-up zap-batching host-module patch.
+- **Replay film:** [Tributary on virtax — merge repair + virtax-core memory patches](https://youtu.be/qKKAYyKzJ1w) — 138 seconds, narrated and captioned. It covers the counterfactual foundation, the stateful capture/fork/pristine-repair loop, the copy-up zap-batching host-module patch and the capture-time memory-layer flattening prototype.
 - **Product centerpiece evidence:** [stateful repair replay — capture the failing machine, not just its files](docs/VIRTAX_STATEFUL_REPAIR.md). A real historical Hono adapter regression fails in a zero-NIC machine; Tributary captures that exact machine, resumes a fork with memory continuity and controlled egress, reproduces the failure, extracts the repair, and trusts only a pristine zero-NIC re-verification.
 - **Counterfactual foundation:** [two green branches, one red merge](docs/VIRTAX_MERGE_REPLAY.md). Two agents edit disjoint files and pass independently; their clean Git merge fails verification; Tributary rejects it without moving trunk, reproduces the interaction in forward and reverse isolated replays, and lands a repaired candidate.
-- **virtax-core contribution:** [batching copy-up unmaps for dense writes](docs/VIRTAX_COPY_UP_ZAP_BATCH.md). An upstream-issue host-module patch batches post-capture write zaps for dense runs without speculative copy-up: about 2.0x faster in the native 128 MiB write-after-read harness, about 87% fewer remote TLB flushes, sparse-memory control preserved, and a zap-hook regression test passing.
+- **virtax-core contribution:** [batching copy-up unmaps for dense writes](docs/VIRTAX_COPY_UP_ZAP_BATCH.md). An upstream-issue host-module patch batches post-capture write zaps for dense runs without speculative copy-up: about 2.0x faster in the native 128 MiB write-after-read harness, about 87% fewer remote TLB flushes, sparse-memory control preserved, and a zap-hook regression test passing. Upstream maintainer laurci says the batch-only-unmap shape avoids the memory cost of upstream’s speculative-copy-up experiment and is being weighed for nested-KVM hosts, with no release promise.
 - **Second virtax-core prototype:** [capture-time memory-layer flattening](docs/VIRTAX_CAPTURE_FLATTEN.md). An opt-in worker prototype for upstream issue #2929 makes a captured point name one newest-version memory layer per region instead of the whole frozen chain. On virtax 0.1.26, large-shape cold first-copy memory fell from 1928.1 to 1149.5 MiB mean — 778.7 MiB / 40.4% less — while flattened copies brought one memory layer instead of three and verified every newest byte. The lifecycle fix, guest-pause measurements, `put_away` interaction and storage-deduplication tradeoff are explicit.
 - **Judge guide:** [`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md).
 - **Evidence digest:** [`eval_results/VIRTAX_EVIDENCE_DIGEST.md`](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
