@@ -9,10 +9,12 @@
 > state of earlier host and submission decisions even where a later update
 > supersedes them.
 >
-> **Status:** the last official hand-in before the stateful-evidence update was
-> **version 5**, received on 2026-12-27 at approximately 00:16 UTC. The newer
-> stateful artifacts and documentation in this tree are the v6 evidence update;
-> see the version-6 receipt section after hand-in for final submission state.
+> **Status:** the official hand-in is green at **version 6**, received on
+> 2026-12-29 at approximately 00:43 UTC. The public repository head at that
+> submission was `12569369b2fd4df71a63465914574f3e74fcf424`; the video remained
+> the 73-second counterfactual merge replay, with the newer stateful proof carried
+> by the public README, judge guide, artifacts and checkers. This file's
+> post-receipt bookkeeping does not alter the frozen evidence artifacts.
 > **Window:** 21 December 2026–2 January 2027; submissions close **2 January
 > 2027, 23:59 CET**.
 > **Canonical rules:** <https://virtax.dev/hackathon/#rules> and
@@ -639,19 +641,51 @@ platform metadata rather than part of the Git tree. The off-screen `referral`
 honeypot remained blank. Earlier receipts remain above as history; the
 hackathon form states that the last hand-in counts.
 
+### Updated hand-in receipt — version 6
+
+After the stateful capture/fork/repair evidence package, judge documentation
+and supplemental SVG evidence visual were published, the entry was handed in
+again at approximately **2026-12-29 00:43 UTC**. The success page reported:
+
+> **VERSION 6 RECEIVED — Tributary's entry is in.**
+
+A confirmation email from the virtax team arrived at **00:43 UTC** with subject
+“We got your hackathon entry” and repeated the submitted links:
+
+- code: <https://github.com/udirobert/tributary>
+- video: <https://youtu.be/ccovoOY5ul8>
+- optional demo URL: intentionally blank
+
+The public repository head at submission was
+`12569369b2fd4df71a63465914574f3e74fcf424`. Before submission, that head passed
+the full offline test suite, typecheck, lint with zero errors, formatting, the
+counterfactual replay checker, both stateful-history checker runs, the synthetic
+stateful checker, both machine-bound ContextMax checkers, all five stateful
+artifact SHA-256 checks, and a gitleaks scan of the public branch diff. The
+raw GitHub README/stateful documentation and the unlisted YouTube oEmbed endpoint
+were independently reachable unauthenticated before submission. The off-screen
+`referral` honeypot remained blank.
+
+The version-6 submission text keeps the film honestly scoped: the film covers
+the counterfactual foundation, while the newer stateful capture/fork/repair
+layer is carried by the README, [`VIRTAX_JUDGES.md`](VIRTAX_JUDGES.md),
+[`VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md), machine-readable
+artifacts and independent checkers. Earlier receipts remain above as history;
+the hackathon form states that the last hand-in counts.
+
 ## Acceptance gates
 
-| Gate            | Pass condition                                                                           | Status 2026-12-26                                                                                                                                      | Failure action                                       |
-| --------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| Host spike      | virtax preflight passes and one machine executes a trivial command                       | **Passed** on a stock boxd machine                                                                                                                     | Stop or provision a different host; no provider work |
-| Offline seam    | archive format, extraction safety and evidence schema have regression tests              | **Passed** in `scripts/test-virtax-sandbox.ts` / `npm test`                                                                                            | Fix before any live run                              |
-| Live smoke      | one machine write/exec/read/remove cycle returns green evidence                          | **Passed** — `eval_results/virtax-point-smoke.json`                                                                                                    | Do not scale the demo                                |
-| Template/point  | candidate machine starts from captured point or the limitation is measured and disclosed | **Passed** — `eval_results/virtax-runtime.json` and point-resumed gate evidence                                                                        | Keep simpler lifecycle; do not overclaim             |
-| End-to-end Hono | the full multi-task evidence run is green on virtax                                      | **Passed** — `eval_results/virtax-point-inferathon-demo.json`                                                                                          | Reduce scope or do not submit                        |
-| Containment     | at least one hostile probe demonstrates the machine/network boundary                     | **Passed** — `eval_results/virtax-point-containment-lab.json`                                                                                          | Narrow containment claims                            |
-| Verifier trust  | candidate-controlled verification config cannot choose the judging command               | **Passed** offline plus live — `virtax-stability.json`; `npm run test:sandbox`, `test:challenge`, `test:virtax`                                        | Treat green verification as insufficient evidence    |
-| Disclosure      | README precisely separates prior and in-window work                                      | **Passed** in README                                                                                                                                   | Submission is not ready                              |
-| Hand-in         | official form accepts the entry and returns a receipt                                    | **Passed** — initial receipt plus “VERSION 2 RECEIVED”, “VERSION 3 RECEIVED”, “VERSION 4 RECEIVED” and “VERSION 5 RECEIVED — Tributary's entry is in.” | Fix/re-hand-in before the deadline                   |
+| Gate            | Pass condition                                                                           | Status 2026-12-26                                                                                               | Failure action                                       |
+| --------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Host spike      | virtax preflight passes and one machine executes a trivial command                       | **Passed** on a stock boxd machine                                                                              | Stop or provision a different host; no provider work |
+| Offline seam    | archive format, extraction safety and evidence schema have regression tests              | **Passed** in `scripts/test-virtax-sandbox.ts` / `npm test`                                                     | Fix before any live run                              |
+| Live smoke      | one machine write/exec/read/remove cycle returns green evidence                          | **Passed** — `eval_results/virtax-point-smoke.json`                                                             | Do not scale the demo                                |
+| Template/point  | candidate machine starts from captured point or the limitation is measured and disclosed | **Passed** — `eval_results/virtax-runtime.json` and point-resumed gate evidence                                 | Keep simpler lifecycle; do not overclaim             |
+| End-to-end Hono | the full multi-task evidence run is green on virtax                                      | **Passed** — `eval_results/virtax-point-inferathon-demo.json`                                                   | Reduce scope or do not submit                        |
+| Containment     | at least one hostile probe demonstrates the machine/network boundary                     | **Passed** — `eval_results/virtax-point-containment-lab.json`                                                   | Narrow containment claims                            |
+| Verifier trust  | candidate-controlled verification config cannot choose the judging command               | **Passed** offline plus live — `virtax-stability.json`; `npm run test:sandbox`, `test:challenge`, `test:virtax` | Treat green verification as insufficient evidence    |
+| Disclosure      | README precisely separates prior and in-window work                                      | **Passed** in README                                                                                            | Submission is not ready                              |
+| Hand-in         | official form accepts the entry and returns a receipt                                    | **Passed** — initial receipt plus “VERSION 2 RECEIVED” through “VERSION 6 RECEIVED — Tributary's entry is in.”  | Fix/re-hand-in before the deadline                   |
 
 Timebox recommendation: resolve the host and live smoke gates by **26 December**.
 If a trivial machine cannot execute by then, the remaining week is better spent
