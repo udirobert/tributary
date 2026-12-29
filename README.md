@@ -8,7 +8,7 @@ A coordination layer for many AI agents working on one codebase.
 > one incident. Tributary lands a thousand of them without breaking the trunk.**
 
 **virtax Holiday Hackathon judges:** the fastest evidence path is the
-[73-second replay film](https://youtu.be/ccovoOY5ul8), then the
+[98-second replay film](https://youtu.be/5QBXlSrkngE), then the
 [judge guide](docs/VIRTAX_JUDGES.md), then the concise
 [evidence digest](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
 
@@ -77,7 +77,7 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 **Judge path:** film → stateful proof → raw artifacts → independent checkers.
 
-- **Replay film:** [Tributary on virtax — counterfactual merge replay](https://youtu.be/ccovoOY5ul8) — 73 seconds, narrated and captioned. It covers the counterfactual foundation; the stateful proof below is the newest evidence layer.
+- **Replay film:** [Tributary on virtax — counterfactual and stateful merge repair](https://youtu.be/5QBXlSrkngE) — 98 seconds, narrated and captioned. It covers the counterfactual foundation and the stateful capture/fork/pristine-repair loop.
 - **Newest centerpiece evidence:** [stateful repair replay — capture the failing machine, not just its files](docs/VIRTAX_STATEFUL_REPAIR.md). A real historical Hono adapter regression fails in a zero-NIC machine; Tributary captures that exact machine, resumes a fork with memory continuity and controlled egress, reproduces the failure, extracts the repair, and trusts only a pristine zero-NIC re-verification.
 - **Counterfactual foundation:** [two green branches, one red merge](docs/VIRTAX_MERGE_REPLAY.md). Two agents edit disjoint files and pass independently; their clean Git merge fails verification; Tributary rejects it without moving trunk, reproduces the interaction in forward and reverse isolated replays, and lands a repaired candidate.
 - **Judge guide:** [`docs/VIRTAX_JUDGES.md`](docs/VIRTAX_JUDGES.md).

@@ -28,8 +28,8 @@ The invariant is intentionally small enough to inspect, but the failure mode is
 the important one: independent green checks do not imply that the merged system
 is green.
 
-**Narrated walkthrough:** [Tributary on virtax — counterfactual merge replay](https://youtu.be/ccovoOY5ul8)
-(73 seconds).
+**Narrated walkthrough:** [Tributary on virtax — counterfactual and stateful merge repair](https://youtu.be/5QBXlSrkngE)
+(98 seconds; the stateful repair proof follows the counterfactual foundation).
 
 ## Live result
 
