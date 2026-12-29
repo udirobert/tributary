@@ -11,12 +11,16 @@ eval_results/
 # HTML text nodes, which would silently change what renders, so these are kept
 # byte-faithful to the approved render.
 docs/submission-media/film/index.html
+docs/submission-media/virtax-replay-film/index.html
 docs/submission-media/deck/
 docs/submission-media/pdf-shell-img.html
 
 # HyperFrames local render caches/artifacts. These are generated, often untracked,
 # and rewriting them can invalidate media-project state.
 docs/submission-media/**/.hyperframes/
+docs/submission-media/**/.thumbnails/
+docs/submission-media/**/.waveform-cache/
+docs/submission-media/**/renders/
 
 # Local SIE embedding cache; generated JSON can be tens of MB.
 .tributary-context-cache*.json
