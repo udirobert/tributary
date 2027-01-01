@@ -8,12 +8,15 @@ A coordination layer for many AI agents working on one codebase.
 > one incident. Tributary lands a thousand of them without breaking the trunk.**
 
 **virtax Holiday Hackathon judges:** the fastest evidence path is the
-[live-run film](https://youtu.be/F6Fn0PHyfKg) — the stateful repair replay
-executing in one unedited take, its unedited asciinema recording in
-[docs/submission-media/virtax-live-film/](docs/submission-media/virtax-live-film/) —
+[ledger film](https://youtu.be/-DEdV29jJv0) — 2:57, opening with verified
+figures on the agent-fleet shift, then six claims discharged on camera by
+unedited terminal evidence; its unedited asciinema recordings in
+[docs/submission-media/virtax-live-film/](docs/submission-media/virtax-live-film/) and
+[docs/submission-media/virtax-hook-film/](docs/submission-media/virtax-hook-film/) —
 then the [judge guide](docs/VIRTAX_JUDGES.md), then the concise
 [evidence digest](eval_results/VIRTAX_EVIDENCE_DIGEST.md). The earlier
-[explainer film](https://youtu.be/qKKAYyKzJ1w) walks the architecture.
+[live-run rendering](https://youtu.be/F6Fn0PHyfKg) and
+[explainer film](https://youtu.be/qKKAYyKzJ1w) remain available.
 
 - **Workflow:** Engineering agents make concurrent changes to one real repository; today those changes are serialized through pull requests, manual review queues, and CI failures discovered only after merge.
 - **Input:** A natural-language engineering goal or explicit patch, a real 50k+ line target repository snapshot, plus optional operator approval and verification configuration.
