@@ -802,6 +802,39 @@ The public repository head at submission was `61c808a`. The earlier
 architecture context. Earlier receipts remain above as history; the hackathon
 form states that the last hand-in counts.
 
+### Updated hand-in receipt — version 11
+
+After the second-pass production — the ledger film, replacing the plain
+live-run rendering with a crafted evidence-first film — the entry was handed
+in again on **2027-01-01** (evening UTC). The success page reported:
+
+> **VERSION 11 RECEIVED — Tributary's entry is in.**
+
+The submitted links:
+
+- code: <https://github.com/udirobert/tributary>
+- video: <https://youtu.be/-DEdV29jJv0> — the 177-second ledger film: verified
+  agent-fleet figures up front (Pichai's 75 percent at Google; parallel-agent
+  fleets at Coinbase, Block and Anthropic), the two-green-branches-one-red-merge
+  counterfactual verified live, then six ledger claims discharged by unedited
+  terminal evidence. Both unedited asciinema recordings are committed at
+  [`docs/submission-media/virtax-live-film/`](submission-media/virtax-live-film/)
+  and
+  [`docs/submission-media/virtax-hook-film/`](submission-media/virtax-hook-film/);
+  the HyperFrames source is at
+  [`docs/submission-media/virtax-ledger-film/`](submission-media/virtax-ledger-film/)
+- optional demo URL: intentionally blank
+
+The public repository head at submission was `693d575`. The video upload is
+unlisted with completed ownership of the upload wizard; the unauthenticated
+oEmbed endpoint returns HTTP 200 with the correct title. The visible form
+fields were read back before submission — team `Tributary`, email
+`ungethe@gmail.com`, the same repository and video links, about text of 2,995
+characters — and the off-screen `referral` honeypot remained blank. The
+version-10 live-run rendering remains linked in the README as supplementary
+material. Earlier receipts remain above as history; the hackathon form states
+that the last hand-in counts.
+
 ### Updated hand-in receipt — version 9
 
 After the capture-time memory-layer flattening evidence, upstream follow-up and
