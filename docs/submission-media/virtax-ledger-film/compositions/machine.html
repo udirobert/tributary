@@ -1,0 +1,231 @@
+<template>
+	<style>
+		#root {
+			position: absolute;
+			inset: 0;
+			background:
+				radial-gradient(
+					1200px 780px at 4% -10%,
+					rgba(44, 95, 138, 0.11),
+					transparent 58%
+				),
+				linear-gradient(180deg, #efe7d5, #f5efe2 44%, #e8ddc8);
+		}
+		#mc-ledger {
+			position: absolute;
+			left: 56px;
+			top: 200px;
+			width: 108px;
+			background: rgba(255, 252, 245, 0.7);
+			border: 1px solid rgba(16, 35, 63, 0.3);
+			box-shadow: 5px 5px 0 rgba(16, 35, 63, 0.12);
+			padding: 18px 0;
+		}
+		.mc-boxrow {
+			width: 34px;
+			height: 34px;
+			margin: 16px auto;
+			position: relative;
+		}
+		.mc-box {
+			position: absolute;
+			inset: 0;
+			border: 2px solid #22304a;
+		}
+		.mc-tick {
+			position: absolute;
+			inset: -6px;
+		}
+		.mc-tick path {
+			stroke: #c8402a;
+			stroke-width: 4.5;
+			fill: none;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			stroke-dasharray: 60;
+			stroke-dashoffset: 60;
+		}
+		#mc-frame {
+			position: absolute;
+			left: 210px;
+			top: 84px;
+			width: 1420px;
+			height: 912px;
+			background: #272822;
+			border: 2px solid #22304a;
+			box-shadow: 8px 8px 0 rgba(16, 35, 63, 0.25);
+			overflow: hidden;
+		}
+		#mc-zoom {
+			position: absolute;
+			inset: 0;
+			transform-origin: 4% 35%;
+		}
+		#mc-video {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: left top;
+		}
+		#mc-strip {
+			position: absolute;
+			left: 224px;
+			top: 40px;
+			font-family: "IBM Plex Mono";
+			font-size: 28px;
+			color: #4f5967;
+		}
+		#mc-chapter {
+			position: absolute;
+			right: 70px;
+			top: 40px;
+			font-family: "Inter";
+			font-size: 22px;
+			color: #4f5967;
+		}
+		#mc-cap {
+			position: absolute;
+			left: 210px;
+			right: 60px;
+			bottom: 22px;
+			text-align: center;
+			font-family: "Inter";
+			font-weight: 500;
+			font-size: 29px;
+			color: #4f5967;
+		}
+	</style>
+	<div
+		id="root"
+		data-composition-id="machine"
+		data-width="1920"
+		data-height="1080"
+	>
+		<div id="mc-frame">
+			<div id="mc-zoom" data-layout-allow-overflow>
+				<video
+					id="mc-video"
+					src="assets/live-run-master.mp4"
+					muted
+					class="clip"
+					data-start="0"
+					data-duration="40"
+					data-media-start="2"
+					data-playback-rate="1"
+				></video>
+			</div>
+		</div>
+		<div id="mc-ledger" class="clip" data-start="0" data-duration="40">
+			<div class="mc-boxrow">
+				<span class="mc-box"></span
+				><svg class="mc-tick" viewBox="0 0 46 46">
+					<path
+						d="M10 24 L20 34 L37 12"
+						style="stroke-dasharray: 60; stroke-dashoffset: 0"
+					/>
+				</svg>
+			</div>
+			<div class="mc-boxrow">
+				<span class="mc-box"></span
+				><svg class="mc-tick" id="mc-tick2" viewBox="0 0 46 46">
+					<path d="M10 24 L20 34 L37 12" />
+				</svg>
+			</div>
+			<div class="mc-boxrow">
+				<span class="mc-box"></span
+				><svg class="mc-tick" id="mc-tick3" viewBox="0 0 46 46">
+					<path d="M10 24 L20 34 L37 12" />
+				</svg>
+			</div>
+			<div class="mc-boxrow">
+				<span class="mc-box"></span
+				><svg class="mc-tick" viewBox="0 0 46 46">
+					<path d="M10 24 L20 34 L37 12" />
+				</svg>
+			</div>
+			<div class="mc-boxrow">
+				<span class="mc-box"></span
+				><svg class="mc-tick" viewBox="0 0 46 46">
+					<path d="M10 24 L20 34 L37 12" />
+				</svg>
+			</div>
+			<div class="mc-boxrow">
+				<span class="mc-box"></span
+				><svg class="mc-tick" viewBox="0 0 46 46">
+					<path d="M10 24 L20 34 L37 12" />
+				</svg>
+			</div>
+		</div>
+		<div id="mc-strip" class="clip" data-start="0" data-duration="40">
+			live · 1x · unedited · 1 Jan 2027 · boxd worker, Frankfurt
+		</div>
+		<div
+			id="mc-chapter"
+			class="clip"
+			data-layout-ignore
+			data-start="0"
+			data-duration="40"
+		>
+			3/6 · the machine
+		</div>
+		<div id="mc-cap" class="clip" data-start="31" data-duration="8">
+			the counter lived in memory — it kept counting
+		</div>
+		<script>
+			const tl = gsap.timeline({ paused: true });
+			// source = scene + 2. landmarks: zero-NIC point ~src 8-10, machines ~src 20, capture point ~src 24, exit0 ~src 30, evidence ~src 34+
+			// punch in on net devices 0 line
+			tl.fromTo(
+				"#mc-zoom",
+				{ scale: 1, x: 0, y: 0 },
+				{ scale: 1.75, x: 0, y: -40, duration: 0.45, ease: "power2.inOut" },
+				5.5,
+			);
+			tl.to(
+				"#mc-zoom",
+				{ scale: 1, x: 0, y: 0, duration: 0.4, ease: "power2.inOut" },
+				10.5,
+			);
+			// punch in on the machine events + capture point (scene ~20-24)
+			tl.to(
+				"#mc-zoom",
+				{ scale: 1.85, x: 0, y: -170, duration: 0.45, ease: "power2.inOut" },
+				21.5,
+			);
+			tl.to(
+				"#mc-zoom",
+				{ scale: 1.6, x: 0, y: -130, duration: 0.4, ease: "power2.inOut" },
+				26.5,
+			);
+			tl.to(
+				"#mc-zoom",
+				{ scale: 1, x: 0, y: 0, duration: 0.4, ease: "power2.inOut" },
+				31.5,
+			);
+			// probe continuity line zoom near scene end (~36)
+			tl.to(
+				"#mc-zoom",
+				{ scale: 1.8, x: 0, y: -240, duration: 0.45, ease: "power2.inOut" },
+				35.2,
+			);
+			// ledger ticks: box2 at zero-NIC evidence (~scene 8), box3 at capture+probe (~scene 24)
+			for (const [sel, t] of [
+				["#mc-tick2", 8.2],
+				["#mc-tick3", 36.2],
+			]) {
+				const p = document.querySelector(sel + " path");
+				const len = p.getTotalLength();
+				tl.set(p, { strokeDasharray: len, strokeDashoffset: len }, 0);
+				tl.to(p, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, t);
+			}
+			tl.fromTo(
+				"#mc-cap",
+				{ opacity: 0, filter: "blur(4px)" },
+				{ opacity: 1, filter: "blur(0px)", duration: 0.2 },
+				31,
+			);
+			tl.to("#mc-cap", { opacity: 0, duration: 0.3 }, 38.5);
+			window.__timelines["machine"] = tl;
+		</script>
+	</div>
+</template>

@@ -1,0 +1,338 @@
+<template>
+	<style>
+		#root {
+			position: absolute;
+			inset: 0;
+			background:
+				radial-gradient(
+					1200px 780px at 4% -10%,
+					rgba(44, 95, 138, 0.11),
+					transparent 58%
+				),
+				linear-gradient(180deg, #efe7d5, #f5efe2 44%, #e8ddc8);
+		}
+		#vf-frame {
+			position: absolute;
+			left: 210px;
+			top: 84px;
+			width: 1420px;
+			height: 760px;
+			background: #272822;
+			border: 2px solid #22304a;
+			box-shadow: 8px 8px 0 rgba(16, 35, 63, 0.25);
+			overflow: hidden;
+		}
+		#vf-zoom {
+			position: absolute;
+			inset: 0;
+			transform-origin: 4% 45%;
+		}
+		#vf-video {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: left top;
+		}
+		#vf-strip {
+			position: absolute;
+			left: 224px;
+			top: 40px;
+			font-family: "IBM Plex Mono";
+			font-size: 28px;
+			color: #4f5967;
+		}
+		#vf-chapter {
+			position: absolute;
+			right: 70px;
+			top: 40px;
+			font-family: "Inter";
+			font-size: 22px;
+			color: #4f5967;
+		}
+		#vf-cap {
+			position: absolute;
+			left: 210px;
+			right: 60px;
+			bottom: 22px;
+			text-align: center;
+			font-family: "Inter";
+			font-weight: 500;
+			font-size: 29px;
+			color: #22304a;
+		}
+		/* ledger completion overlay — the sheet returns */
+		#vf-sheet {
+			position: absolute;
+			left: 260px;
+			top: 100px;
+			width: 1400px;
+			height: 880px;
+			background: rgba(255, 252, 245, 0.97);
+			border: 1px solid rgba(16, 35, 63, 0.3);
+			box-shadow: 8px 8px 0 rgba(16, 35, 63, 0.12);
+			padding: 64px 80px;
+		}
+		#vf-head {
+			font-family: "IBM Plex Mono";
+			font-size: 28px;
+			color: #4f5967;
+			margin-bottom: 40px;
+		}
+		.vf-claim {
+			font-family: "IBM Plex Mono";
+			font-size: 33px;
+			color: #22304a;
+			margin-bottom: 30px;
+			display: flex;
+			align-items: baseline;
+		}
+		.vf-box {
+			display: inline-block;
+			width: 24px;
+			height: 24px;
+			margin-right: 22px;
+			flex: none;
+			transform: translateY(2px);
+			position: relative;
+			border: 2px solid #22304a;
+		}
+		.vf-box svg {
+			position: absolute;
+			inset: -7px;
+		}
+		.vf-box path {
+			stroke: #c8402a;
+			stroke-width: 4.5;
+			fill: none;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+		#vf-stamp {
+			position: absolute;
+			right: 90px;
+			top: 360px;
+			width: 340px;
+			height: 340px;
+			transform: rotate(-8deg);
+		}
+		#vf-stamp svg {
+			width: 100%;
+			height: 100%;
+		}
+		#vf-v6cap {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 30px;
+			text-align: center;
+			font-family: "Inter";
+			font-weight: 500;
+			font-size: 29px;
+			color: #4f5967;
+		}
+	</style>
+	<div
+		id="root"
+		data-composition-id="verified"
+		data-width="1920"
+		data-height="1080"
+	>
+		<div id="vf-frame">
+			<div id="vf-zoom" data-layout-allow-overflow>
+				<video
+					id="vf-video"
+					src="assets/live-run-master.mp4"
+					muted
+					class="clip"
+					data-start="0"
+					data-duration="8.5"
+					data-media-start="46"
+				></video>
+			</div>
+		</div>
+		<div id="vf-strip" class="clip" data-start="0" data-duration="8.5">
+			live · 1x · unedited · 1 Jan 2027 · boxd worker, Frankfurt
+		</div>
+		<div
+			id="vf-chapter"
+			class="clip"
+			data-layout-ignore
+			data-start="0"
+			data-duration="18"
+		>
+			6/6 · verified
+		</div>
+		<div id="vf-cap" class="clip" data-start="2" data-duration="6">
+			both independent checkers accept the artifact written minutes earlier on
+			camera
+		</div>
+
+		<div id="vf-sheet" class="clip" data-start="8.5" data-duration="9.5">
+			<div id="vf-head" class="clip" data-start="8.7" data-duration="9.3">
+				the ledger, discharged — every claim met by the evidence above
+			</div>
+			<div class="vf-claim clip" data-start="9.2" data-duration="8.8">
+				<span class="vf-box"
+					><svg viewBox="0 0 46 46">
+						<path
+							d="M10 24 L20 34 L37 12"
+							style="stroke-dasharray: 60; stroke-dashoffset: 0"
+						/></svg></span
+				>two green branches, one red merge — verified live
+			</div>
+			<div class="vf-claim clip" data-start="9.7" data-duration="8.3">
+				<span class="vf-box"
+					><svg viewBox="0 0 46 46">
+						<path
+							d="M10 24 L20 34 L37 12"
+							style="stroke-dasharray: 60; stroke-dashoffset: 0"
+						/></svg></span
+				>every gate a fresh zero-network KVM machine
+			</div>
+			<div class="vf-claim clip" data-start="10.2" data-duration="7.8">
+				<span class="vf-box"
+					><svg viewBox="0 0 46 46">
+						<path
+							d="M10 24 L20 34 L37 12"
+							style="stroke-dasharray: 60; stroke-dashoffset: 0"
+						/></svg></span
+				>memory survives capture, clone and hibernate
+			</div>
+			<div class="vf-claim clip" data-start="10.7" data-duration="7.3">
+				<span class="vf-box"
+					><svg viewBox="0 0 46 46">
+						<path
+							d="M10 24 L20 34 L37 12"
+							style="stroke-dasharray: 60; stroke-dashoffset: 0"
+						/></svg></span
+				>the failing machine is evidence, not waste
+			</div>
+			<div class="vf-claim clip" data-start="11.2" data-duration="6.8">
+				<span class="vf-box"
+					><svg viewBox="0 0 46 46">
+						<path
+							d="M10 24 L20 34 L37 12"
+							style="stroke-dasharray: 60; stroke-dashoffset: 0"
+						/></svg></span
+				>repair passes pristine, or trunk does not move
+			</div>
+			<div class="vf-claim clip" data-start="11.7" data-duration="6.3">
+				<span class="vf-box"
+					><svg viewBox="0 0 46 46" id="vf-tick6wrap">
+						<path id="vf-tick6" d="M10 24 L20 34 L37 12" /></svg></span
+				>the evidence validates itself
+			</div>
+			<div id="vf-stamp" class="clip" data-start="13" data-duration="5">
+				<svg viewBox="0 0 340 340">
+					<circle
+						cx="170"
+						cy="170"
+						r="150"
+						fill="none"
+						stroke="#c8402a"
+						stroke-width="7"
+						opacity="0.9"
+						data-layout-ignore
+					/>
+					<circle
+						cx="170"
+						cy="170"
+						r="112"
+						fill="none"
+						stroke="#c8402a"
+						stroke-width="3"
+						opacity="0.9"
+						data-layout-ignore
+					/>
+					<text
+						x="170"
+						y="150"
+						text-anchor="middle"
+						font-family="League Gothic"
+						font-size="60"
+						fill="#c8402a"
+						letter-spacing="4"
+						data-layout-allow-occlusion
+					>
+						VERIFIED
+					</text>
+					<text
+						x="170"
+						y="192"
+						text-anchor="middle"
+						font-family="IBM Plex Mono"
+						font-size="20"
+						fill="#c8402a"
+						data-layout-allow-occlusion
+						data-layout-ignore
+					>
+						1 JAN 2027 · LIVE ON BOXD
+					</text>
+					<text
+						x="170"
+						y="222"
+						text-anchor="middle"
+						font-family="IBM Plex Mono"
+						font-size="19"
+						fill="#c8402a"
+						data-layout-allow-occlusion
+						data-layout-ignore
+					>
+						every hash in the artifact
+					</text>
+				</svg>
+			</div>
+		</div>
+		<div id="vf-v6cap" class="clip" data-start="14.5" data-duration="3.5">
+			fork it and run it — every hash is in the artifact
+		</div>
+		<script>
+			const tl = gsap.timeline({ paused: true });
+			// footage: checkers accepting, punch in on acceptance lines
+			tl.fromTo(
+				"#vf-zoom",
+				{ scale: 1, x: 0, y: 0 },
+				{ scale: 1.8, x: 0, y: -120, duration: 0.45, ease: "power2.inOut" },
+				2.5,
+			);
+			// the sheet slams in at 8.5
+			tl.fromTo(
+				"#vf-sheet",
+				{ opacity: 0, scale: 1.015 },
+				{ opacity: 1, scale: 1, duration: 0.35, ease: "power4.out" },
+				8.5,
+			);
+			tl.to("#vf-frame", { opacity: 0, duration: 0.3 }, 8.5);
+			tl.to("#vf-strip", { opacity: 0, duration: 0.3 }, 8.5);
+			// sixth tick draws at 12.2
+			const p6 = document.querySelector("#vf-tick6");
+			const l6 = p6.getTotalLength();
+			tl.set(p6, { strokeDasharray: l6, strokeDashoffset: l6 }, 8.5);
+			tl.to(
+				p6,
+				{ strokeDashoffset: 0, duration: 0.3, ease: "power2.out" },
+				12.2,
+			);
+			// stamp lands at 13 with overshoot
+			tl.fromTo(
+				"#vf-stamp",
+				{ scale: 2.6, opacity: 0, rotation: -8 },
+				{
+					scale: 1,
+					opacity: 0.94,
+					rotation: -8,
+					duration: 0.22,
+					ease: "back.out(1.4)",
+				},
+				13,
+			);
+			tl.fromTo(
+				"#vf-v6cap",
+				{ opacity: 0, filter: "blur(4px)" },
+				{ opacity: 1, filter: "blur(0px)", duration: 0.2 },
+				14.5,
+			);
+			window.__timelines["verified"] = tl;
+		</script>
+	</div>
+</template>

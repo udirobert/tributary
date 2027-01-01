@@ -1,0 +1,284 @@
+<template>
+	<style>
+		#root {
+			position: absolute;
+			inset: 0;
+			background:
+				radial-gradient(
+					1200px 780px at 4% -10%,
+					rgba(44, 95, 138, 0.11),
+					transparent 58%
+				),
+				linear-gradient(180deg, #efe7d5, #f5efe2 44%, #e8ddc8);
+		}
+		#up-ledger {
+			position: absolute;
+			left: 56px;
+			top: 200px;
+			width: 108px;
+			background: rgba(255, 252, 245, 0.7);
+			border: 1px solid rgba(16, 35, 63, 0.3);
+			box-shadow: 5px 5px 0 rgba(16, 35, 63, 0.12);
+			padding: 18px 0;
+		}
+		.up-boxrow {
+			width: 34px;
+			height: 34px;
+			margin: 16px auto;
+			position: relative;
+		}
+		.up-box {
+			position: absolute;
+			inset: 0;
+			border: 2px solid #22304a;
+		}
+		.up-tick {
+			position: absolute;
+			inset: -6px;
+		}
+		.up-tick path {
+			stroke: #c8402a;
+			stroke-width: 4.5;
+			fill: none;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			stroke-dasharray: 60;
+			stroke-dashoffset: 60;
+		}
+		.up-shot {
+			position: absolute;
+			border: 2px solid #22304a;
+			box-shadow: 8px 8px 0 rgba(16, 35, 63, 0.25);
+			overflow: hidden;
+			background: #0d1117;
+		}
+		.up-shot img {
+			width: 100%;
+			display: block;
+		}
+		#up-shot1 {
+			left: 335px;
+			top: 150px;
+			width: 1150px;
+			height: 593px;
+		}
+		#up-shot2 {
+			left: 335px;
+			top: 380px;
+			width: 1150px;
+			height: 224px;
+		}
+		.up-label {
+			position: absolute;
+			font-family: "IBM Plex Mono";
+			font-size: 24px;
+			color: #4f5967;
+		}
+		#up-label1 {
+			left: 335px;
+			top: 108px;
+		}
+		#up-label2 {
+			left: 335px;
+			top: 338px;
+		}
+		#up-note {
+			position: absolute;
+			left: 210px;
+			right: 60px;
+			bottom: 24px;
+			text-align: center;
+			font-family: "IBM Plex Mono";
+			font-size: 22px;
+			color: #4f5967;
+		}
+		#up-chapter {
+			position: absolute;
+			right: 70px;
+			top: 40px;
+			font-family: "Inter";
+			font-size: 22px;
+			color: #4f5967;
+		}
+		#up-cap {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 64px;
+			text-align: center;
+			font-family: "Inter";
+			font-weight: 500;
+			font-size: 29px;
+			color: #22304a;
+		}
+		/* red ink ring for the "as you suggest" emphasis */
+		#up-ring {
+			position: absolute;
+			left: 375px;
+			top: 512px;
+			width: 1070px;
+			height: 130px;
+			border: 3px solid #c8402a;
+			border-radius: 8px;
+			pointer-events: none;
+		}
+	</style>
+	<div
+		id="root"
+		data-composition-id="upstream"
+		data-width="1920"
+		data-height="1080"
+	>
+		<div
+			id="up-label1"
+			class="up-label clip"
+			data-start="1"
+			data-duration="9.2"
+		>
+			github.com/boxd-sh/virtax #2412 — the maintainer on the copy-up patch
+		</div>
+		<div id="up-shot1" class="up-shot clip" data-start="1" data-duration="9.2">
+			<img src="assets/upstream-2412.png" alt="" />
+		</div>
+		<div id="up-ring" class="clip" data-start="4" data-duration="6.2"></div>
+		<div
+			id="up-label2"
+			class="up-label clip"
+			data-start="11"
+			data-duration="11"
+		>
+			github.com/boxd-sh/virtax #2929 — upstream decides the flatten direction,
+			31 Dec
+		</div>
+		<div id="up-shot2" class="up-shot clip" data-start="11" data-duration="11">
+			<img src="assets/upstream-2929.png" alt="" />
+		</div>
+		<div id="up-ledger" class="clip" data-start="0" data-duration="22">
+			<div class="up-boxrow">
+				<span class="up-box"></span
+				><svg class="up-tick" viewBox="0 0 46 46">
+					<path
+						d="M10 24 L20 34 L37 12"
+						style="stroke-dasharray: 60; stroke-dashoffset: 0"
+					/>
+				</svg>
+			</div>
+			<div class="up-boxrow">
+				<span class="up-box"></span
+				><svg class="up-tick" viewBox="0 0 46 46">
+					<path
+						d="M10 24 L20 34 L37 12"
+						style="stroke-dasharray: 60; stroke-dashoffset: 0"
+					/>
+				</svg>
+			</div>
+			<div class="up-boxrow">
+				<span class="up-box"></span
+				><svg class="up-tick" viewBox="0 0 46 46">
+					<path
+						d="M10 24 L20 34 L37 12"
+						style="stroke-dasharray: 60; stroke-dashoffset: 0"
+					/>
+				</svg>
+			</div>
+			<div class="up-boxrow">
+				<span class="up-box"></span
+				><svg class="up-tick" viewBox="0 0 46 46">
+					<path
+						d="M10 24 L20 34 L37 12"
+						style="stroke-dasharray: 60; stroke-dashoffset: 0"
+					/>
+				</svg>
+			</div>
+			<div class="up-boxrow">
+				<span class="up-box"></span
+				><svg class="up-tick" viewBox="0 0 46 46">
+					<path
+						d="M10 24 L20 34 L37 12"
+						style="stroke-dasharray: 60; stroke-dashoffset: 0"
+					/>
+				</svg>
+			</div>
+			<div class="up-boxrow">
+				<span class="up-box"></span
+				><svg class="up-tick" viewBox="0 0 46 46">
+					<path d="M10 24 L20 34 L37 12" />
+				</svg>
+			</div>
+		</div>
+		<div
+			id="up-chapter"
+			class="clip"
+			data-layout-ignore
+			data-start="0"
+			data-duration="22"
+		>
+			5/6 · upstream
+		</div>
+		<div id="up-cap" class="clip" data-start="6" data-duration="9">
+			two kernel contributions the same week — measured, not merged
+		</div>
+		<div id="up-note" class="clip" data-start="11" data-duration="10">
+			prototype shapes under maintainer evaluation · measurements and patches
+			in-repo · not merged
+		</div>
+		<script>
+			const tl = gsap.timeline({ paused: true });
+			tl.fromTo(
+				"#up-shot1",
+				{ opacity: 0, scale: 1.02 },
+				{ opacity: 1, scale: 1, duration: 0.5, ease: "power4.out" },
+				1,
+			);
+			tl.fromTo(
+				"#up-label1",
+				{ opacity: 0 },
+				{ opacity: 1, duration: 0.3 },
+				1.2,
+			);
+			// red ink ring draws attention to the "as you suggest" bullet
+			tl.fromTo(
+				"#up-ring",
+				{ opacity: 0, scale: 1.04 },
+				{ opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" },
+				4,
+			);
+			// gentle zoom into the ring zone
+			tl.fromTo(
+				"#up-shot1 img",
+				{ scale: 1, transformOrigin: "50% 68%" },
+				{ scale: 1.16, duration: 6, ease: "power1.inOut" },
+				3.2,
+			);
+			tl.to("#up-shot1", { opacity: 0, duration: 0.4 }, 9.8);
+			tl.to("#up-label1", { opacity: 0, duration: 0.3 }, 9.8);
+			tl.to("#up-ring", { opacity: 0, duration: 0.3 }, 9.6);
+			tl.fromTo(
+				"#up-shot2",
+				{ opacity: 0, scale: 1.02 },
+				{ opacity: 1, scale: 1, duration: 0.5, ease: "power4.out" },
+				11,
+			);
+			tl.fromTo(
+				"#up-label2",
+				{ opacity: 0 },
+				{ opacity: 1, duration: 0.3 },
+				11.2,
+			);
+			tl.fromTo(
+				"#up-cap",
+				{ opacity: 0, filter: "blur(4px)" },
+				{ opacity: 1, filter: "blur(0px)", duration: 0.2 },
+				6,
+			);
+			tl.to("#up-cap", { opacity: 0, duration: 0.3 }, 14.5);
+			tl.fromTo(
+				"#up-note",
+				{ opacity: 0 },
+				{ opacity: 1, duration: 0.3 },
+				11.5,
+			);
+			window.__timelines["upstream"] = tl;
+		</script>
+	</div>
+</template>

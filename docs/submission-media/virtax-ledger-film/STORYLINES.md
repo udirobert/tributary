@@ -1,0 +1,7 @@
+# Storylines — Tributary × virtax, the ledger film
+
+Audience: virtax maintainers and infra-engineer judges. Constraint: ≤3:00 by rule; target 2:30-2:48. Picked: **A — The ledger and the machine** (hybrid, user pick, 1 Jan 2027). B and C are kept in /tmp notes only; they lost because sentimentality (B) and mystery-advertising shape (C) both read as produced to this audience.
+
+## A — The ledger and the machine (PICKED)
+
+Device: the verification argument walking itself. Two worlds in tension: the paper ledger states what a proof would have to show; the dark terminal answers in live footage. Each ledger line gets stamped in red ink as the corresponding real evidence lands. Form: object-to-object chain — ledger type becomes a terminal window; tokens in the terminal get circled in ink and lift back into the ledger as annotations. First two seconds: cold open on the real merged-tree failure — the red 400 line, no logo, no title. Beats: hook (the red merge) → obligation (ledger lists what proof requires) → counterfactual (five trees live, checker table) → the machine (live capture, memory continuity) → trust boundary (pristine repair trilogy) → upstream (real GitHub pages) → verified (checkers accept; all six claims stamped) → end card. Look: paper/ink ledger (Tributary brand: IBM Plex Mono, Inter, League Gothic) + raw monokai terminal in a machined frame; red ink only for failures and stamps. Sound: near-silence — quiet bed, keystroke ticks, stamp hits; disclosed TTS voice under 60s carrying only argument sentences; terminal plays silent.

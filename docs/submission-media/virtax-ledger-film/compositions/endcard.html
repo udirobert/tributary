@@ -1,0 +1,103 @@
+<template>
+	<style>
+		#root {
+			position: absolute;
+			inset: 0;
+			background:
+				radial-gradient(
+					1200px 780px at 4% -10%,
+					rgba(44, 95, 138, 0.11),
+					transparent 58%
+				),
+				linear-gradient(180deg, #efe7d5, #f5efe2 44%, #e8ddc8);
+		}
+		#ec-tape {
+			position: absolute;
+			left: 56px;
+			right: 56px;
+			top: 50px;
+			height: 1px;
+			background: rgba(16, 35, 63, 0.3);
+		}
+		#ec-tape i {
+			position: absolute;
+			top: -3px;
+			left: 0;
+			width: 64px;
+			height: 7px;
+			background: #c8402a;
+			display: block;
+		}
+		#ec-mark {
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 330px;
+			text-align: center;
+			font-family: "League Gothic";
+			font-size: 168px;
+			text-transform: uppercase;
+			color: #22304a;
+			letter-spacing: 6px;
+		}
+		#ec-sub {
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 530px;
+			text-align: center;
+			font-family: "Inter";
+			font-size: 30px;
+			color: #4f5967;
+		}
+		#ec-paths {
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 640px;
+			text-align: center;
+			font-family: "IBM Plex Mono";
+			font-size: 28px;
+			color: #22304a;
+			line-height: 1.9;
+		}
+	</style>
+	<div
+		id="root"
+		data-composition-id="endcard"
+		data-width="1920"
+		data-height="1080"
+	>
+		<div id="ec-tape" class="clip" data-start="0" data-duration="6">
+			<i></i>
+		</div>
+		<div id="ec-mark" class="clip" data-start="0.3" data-duration="5.7">
+			Tributary
+		</div>
+		<div id="ec-sub" class="clip" data-start="0.9" data-duration="5.1">
+			merge control for agent work — verified in machines that never touch the
+			network
+		</div>
+		<div id="ec-paths" class="clip" data-start="1.5" data-duration="4.5">
+			github.com/udirobert/tributary<br />the unedited recordings:
+			docs/submission-media/virtax-live-film/
+		</div>
+		<script>
+			const tl = gsap.timeline({ paused: true });
+			tl.fromTo(
+				"#ec-mark",
+				{ opacity: 0, filter: "blur(10px)" },
+				{ opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power4.out" },
+				0.3,
+			);
+			tl.fromTo("#ec-sub", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.9);
+			tl.fromTo(
+				"#ec-paths",
+				{ opacity: 0 },
+				{ opacity: 1, duration: 0.3 },
+				1.5,
+			);
+			window.__timelines["endcard"] = tl;
+		</script>
+	</div>
+</template>

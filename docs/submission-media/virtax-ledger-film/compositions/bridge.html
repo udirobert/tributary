@@ -1,0 +1,64 @@
+<template>
+	<style>
+		#root {
+			position: absolute;
+			inset: 0;
+			background:
+				radial-gradient(
+					1200px 780px at 4% -10%,
+					rgba(44, 95, 138, 0.11),
+					transparent 58%
+				),
+				linear-gradient(180deg, #efe7d5, #f5efe2 44%, #e8ddc8);
+		}
+		.br-line {
+			position: absolute;
+			left: 0;
+			right: 0;
+			text-align: center;
+			font-family: "League Gothic";
+			text-transform: uppercase;
+			color: #22304a;
+			letter-spacing: 1px;
+		}
+		#br-l1 {
+			top: 320px;
+			font-size: 120px;
+		}
+		#br-l2 {
+			top: 480px;
+			font-size: 120px;
+			color: #c8402a;
+		}
+	</style>
+	<div
+		id="root"
+		data-composition-id="bridge"
+		data-width="1920"
+		data-height="1080"
+	>
+		<div id="br-l1" class="br-line clip" data-start="0.3" data-duration="3.2">
+			don't merge what you haven't run
+		</div>
+		<div id="br-l2" class="br-line clip" data-start="3.2" data-duration="2.6">
+			where do you run it?
+		</div>
+		<script>
+			const tl = gsap.timeline({ paused: true });
+			tl.fromTo(
+				"#br-l1",
+				{ opacity: 0, filter: "blur(8px)" },
+				{ opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+				0.3,
+			);
+			tl.to("#br-l1", { opacity: 0, filter: "blur(6px)", duration: 0.25 }, 3.1);
+			tl.fromTo(
+				"#br-l2",
+				{ opacity: 0, filter: "blur(8px)" },
+				{ opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+				3.3,
+			);
+			window.__timelines["bridge"] = tl;
+		</script>
+	</div>
+</template>

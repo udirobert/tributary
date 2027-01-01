@@ -1,0 +1,214 @@
+<template>
+	<style>
+		#root {
+			position: absolute;
+			inset: 0;
+			background:
+				radial-gradient(
+					1200px 780px at 4% -10%,
+					rgba(44, 95, 138, 0.11),
+					transparent 58%
+				),
+				linear-gradient(180deg, #efe7d5, #f5efe2 44%, #e8ddc8);
+		}
+		#ob-sheet {
+			position: absolute;
+			left: 260px;
+			top: 90px;
+			width: 1400px;
+			height: 900px;
+			background: rgba(255, 252, 245, 0.72);
+			border: 1px solid rgba(16, 35, 63, 0.3);
+			box-shadow: 8px 8px 0 rgba(16, 35, 63, 0.12);
+		}
+		/* ledger ruling */
+		#ob-rules {
+			position: absolute;
+			inset: 0;
+		}
+		.ob-rule {
+			position: absolute;
+			left: 0;
+			right: 0;
+			height: 1px;
+			background: rgba(44, 95, 138, 0.16);
+		}
+		#ob-margin {
+			position: absolute;
+			left: 120px;
+			top: 0;
+			bottom: 0;
+			width: 2px;
+			background: rgba(200, 64, 42, 0.4);
+		}
+		.ob-hole {
+			position: absolute;
+			left: 48px;
+			width: 26px;
+			height: 26px;
+			border-radius: 50%;
+			background: #e8ddc8;
+			border: 1px solid rgba(16, 35, 63, 0.25);
+			box-shadow: inset 2px 2px 3px rgba(16, 35, 63, 0.2);
+		}
+		#ob-head {
+			position: absolute;
+			left: 170px;
+			top: 54px;
+			font-family: "IBM Plex Mono";
+			font-size: 28px;
+			color: #4f5967;
+		}
+		#ob-claims {
+			position: absolute;
+			left: 170px;
+			top: 130px;
+			right: 70px;
+		}
+		.ob-claim {
+			font-family: "IBM Plex Mono";
+			font-size: 34px;
+			color: #22304a;
+			height: 118px;
+			display: flex;
+			align-items: center;
+		}
+		.ob-box {
+			display: inline-block;
+			width: 30px;
+			height: 30px;
+			border: 2.5px solid #22304a;
+			margin-right: 26px;
+			flex: none;
+		}
+		#ob-v1cap {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 24px;
+			text-align: center;
+			font-family: "Inter";
+			font-weight: 500;
+			font-size: 29px;
+			color: #4f5967;
+		}
+	</style>
+	<div
+		id="root"
+		data-composition-id="obligation"
+		data-width="1920"
+		data-height="1080"
+	>
+		<div id="ob-sheet">
+			<div id="ob-rules">
+				<div class="ob-rule" style="top: 130px"></div>
+				<div class="ob-rule" style="top: 248px"></div>
+				<div class="ob-rule" style="top: 366px"></div>
+				<div class="ob-rule" style="top: 484px"></div>
+				<div class="ob-rule" style="top: 602px"></div>
+				<div class="ob-rule" style="top: 720px"></div>
+				<div class="ob-rule" style="top: 838px"></div>
+			</div>
+			<div id="ob-margin"></div>
+			<div class="ob-hole" style="top: 180px"></div>
+			<div class="ob-hole" style="top: 430px"></div>
+			<div class="ob-hole" style="top: 680px"></div>
+			<div id="ob-head" class="clip" data-start="0.3" data-duration="7.7">
+				what a proof would have to show — the ledger, empty
+			</div>
+			<div id="ob-claims">
+				<div
+					class="ob-claim clip"
+					id="ob-c1"
+					data-start="0.9"
+					data-duration="7.1"
+				>
+					<span class="ob-box"></span>two green branches, one red merge —
+					verified live
+				</div>
+				<div
+					class="ob-claim clip"
+					id="ob-c2"
+					data-start="1.5"
+					data-duration="6.5"
+				>
+					<span class="ob-box"></span>every gate a fresh zero-network KVM
+					machine
+				</div>
+				<div
+					class="ob-claim clip"
+					id="ob-c3"
+					data-start="2.1"
+					data-duration="5.9"
+				>
+					<span class="ob-box"></span>memory survives capture, clone and
+					hibernate
+				</div>
+				<div
+					class="ob-claim clip"
+					id="ob-c4"
+					data-start="2.7"
+					data-duration="5.3"
+				>
+					<span class="ob-box"></span>the failing machine is evidence, not waste
+				</div>
+				<div
+					class="ob-claim clip"
+					id="ob-c5"
+					data-start="3.3"
+					data-duration="4.7"
+				>
+					<span class="ob-box"></span>repair passes pristine, or trunk does not
+					move
+				</div>
+				<div
+					class="ob-claim clip"
+					id="ob-c6"
+					data-start="3.9"
+					data-duration="4.1"
+				>
+					<span class="ob-box"></span>the evidence validates itself
+				</div>
+			</div>
+		</div>
+		<div id="ob-v1cap" class="clip" data-start="2.0" data-duration="5.4">
+			git merges the work cleanly — the merged tree has never run
+		</div>
+		<script>
+			const tl = gsap.timeline({ paused: true });
+			for (const [id, t] of [
+				["#ob-c1", 0.9],
+				["#ob-c2", 1.5],
+				["#ob-c3", 2.1],
+				["#ob-c4", 2.7],
+				["#ob-c5", 3.3],
+				["#ob-c6", 3.9],
+			]) {
+				tl.fromTo(
+					id,
+					{ opacity: 0, filter: "blur(5px)" },
+					{
+						opacity: 1,
+						filter: "blur(0px)",
+						duration: 0.16,
+						ease: "power4.out",
+					},
+					t,
+				);
+			}
+			tl.fromTo(
+				"#ob-head",
+				{ opacity: 0 },
+				{ opacity: 1, duration: 0.25 },
+				0.3,
+			);
+			tl.fromTo(
+				"#ob-v1cap",
+				{ opacity: 0, filter: "blur(4px)" },
+				{ opacity: 1, filter: "blur(0px)", duration: 0.2 },
+				2.0,
+			);
+			window.__timelines["obligation"] = tl;
+		</script>
+	</div>
+</template>

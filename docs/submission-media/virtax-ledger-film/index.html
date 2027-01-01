@@ -1,0 +1,234 @@
+<!doctype html>
+<html
+	lang="en"
+	data-composition-variables='[{"id":"repo","type":"string","label":"Repo","default":"github.com/udirobert/tributary"}]'
+>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=1920, height=1080" />
+		<title>Tributary on virtax — the ledger film</title>
+		<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				margin: 0;
+				width: 1920px;
+				height: 1080px;
+				overflow: hidden;
+				background: #f5efe2;
+			}
+			#root {
+				position: relative;
+				width: 100%;
+				height: 100%;
+				overflow: hidden;
+			}
+		</style>
+	</head>
+	<body>
+		<div
+			id="root"
+			data-composition-id="main"
+			data-start="0"
+			data-duration="168"
+			data-width="1920"
+			data-height="1080"
+		>
+			<div
+				id="hook"
+				data-composition-id="hook"
+				data-composition-src="compositions/hook.html"
+				data-start="0"
+				data-duration="8"
+				data-track-index="1"
+				data-width="1920"
+				data-height="1080"
+			></div>
+			<div
+				id="obligation"
+				data-composition-id="obligation"
+				data-composition-src="compositions/obligation.html"
+				data-start="8"
+				data-duration="8"
+				data-track-index="1"
+				data-width="1920"
+				data-height="1080"
+			></div>
+			<div
+				id="counterfactual"
+				data-composition-id="counterfactual"
+				data-composition-src="compositions/counterfactual.html"
+				data-start="16"
+				data-duration="36"
+				data-track-index="1"
+				data-width="1920"
+				data-height="1080"
+			></div>
+			<div
+				id="bridge"
+				data-composition-id="bridge"
+				data-composition-src="compositions/bridge.html"
+				data-start="52"
+				data-duration="6"
+				data-track-index="1"
+				data-width="1920"
+				data-height="1080"
+			></div>
+			<div
+				id="machine"
+				data-composition-id="machine"
+				data-composition-src="compositions/machine.html"
+				data-start="58"
+				data-duration="40"
+				data-track-index="1"
+				data-width="1920"
+				data-height="1080"
+			></div>
+			<div
+				id="trilogy"
+				data-composition-id="trilogy"
+				data-composition-src="compositions/trilogy.html"
+				data-start="98"
+				data-duration="24"
+				data-track-index="1"
+				data-width="1920"
+				data-height="1080"
+			></div>
+			<div
+				id="upstream"
+				data-composition-id="upstream"
+				data-composition-src="compositions/upstream.html"
+				data-start="122"
+				data-duration="22"
+				data-track-index="1"
+				data-width="1920"
+				data-height="1080"
+			></div>
+			<div
+				id="verified"
+				data-composition-id="verified"
+				data-composition-src="compositions/verified.html"
+				data-start="144"
+				data-duration="18"
+				data-track-index="1"
+				data-width="1920"
+				data-height="1080"
+			></div>
+			<div
+				id="endcard"
+				data-composition-id="endcard"
+				data-composition-src="compositions/endcard.html"
+				data-start="162"
+				data-duration="6"
+				data-track-index="1"
+				data-width="1920"
+				data-height="1080"
+			></div>
+
+			<audio
+				id="v1"
+				src="assets/voice/v1.wav"
+				data-start="10"
+				data-volume="1"
+			></audio>
+			<audio
+				id="v2"
+				src="assets/voice/v2.wav"
+				data-start="24"
+				data-volume="1"
+			></audio>
+			<audio
+				id="v3"
+				src="assets/voice/v3.wav"
+				data-start="90"
+				data-volume="1"
+			></audio>
+			<audio
+				id="v4"
+				src="assets/voice/v4.wav"
+				data-start="104"
+				data-volume="1"
+			></audio>
+			<audio
+				id="v5"
+				src="assets/voice/v5.wav"
+				data-start="128"
+				data-volume="1"
+			></audio>
+			<audio
+				id="v6"
+				src="assets/voice/v6.wav"
+				data-start="150"
+				data-volume="1"
+			></audio>
+			<audio
+				id="sfx-tick1"
+				src="assets/tick.wav"
+				data-start="34.2"
+				data-volume="0.8"
+			></audio>
+			<audio
+				id="sfx-tick2"
+				src="assets/tick.wav"
+				data-start="66.2"
+				data-volume="0.8"
+			></audio>
+			<audio
+				id="sfx-tick3"
+				src="assets/tick.wav"
+				data-start="94.2"
+				data-volume="0.8"
+			></audio>
+			<audio
+				id="sfx-tick4"
+				src="assets/tick.wav"
+				data-start="104"
+				data-volume="0.8"
+			></audio>
+			<audio
+				id="sfx-tick5"
+				src="assets/tick.wav"
+				data-start="112.5"
+				data-volume="0.8"
+			></audio>
+			<audio
+				id="sfx-stamp"
+				src="assets/stamp.wav"
+				data-start="157"
+				data-volume="0.9"
+			></audio>
+			<audio
+				id="sfx-whoosh1"
+				src="assets/whoosh.wav"
+				data-start="7.8"
+				data-volume="0.5"
+			></audio>
+			<audio
+				id="sfx-whoosh2"
+				src="assets/whoosh.wav"
+				data-start="15.8"
+				data-volume="0.5"
+			></audio>
+			<audio
+				id="sfx-whoosh3"
+				src="assets/whoosh.wav"
+				data-start="143.8"
+				data-volume="0.5"
+			></audio>
+			<audio
+				id="bed"
+				src="assets/bed.mp3"
+				data-start="0"
+				data-duration="168"
+				data-volume="0.14"
+			></audio>
+		</div>
+		<script>
+			window.__timelines = window.__timelines || {};
+			window.__timelines["main"] = gsap.timeline({ paused: true });
+		</script>
+	</body>
+</html>

@@ -1,0 +1,227 @@
+<template>
+	<style>
+		#root {
+			position: absolute;
+			inset: 0;
+			background:
+				radial-gradient(
+					1200px 780px at 4% -10%,
+					rgba(44, 95, 138, 0.11),
+					transparent 58%
+				),
+				linear-gradient(180deg, #efe7d5, #f5efe2 44%, #e8ddc8);
+		}
+		#tr-ledger {
+			position: absolute;
+			left: 56px;
+			top: 200px;
+			width: 108px;
+			background: rgba(255, 252, 245, 0.7);
+			border: 1px solid rgba(16, 35, 63, 0.3);
+			box-shadow: 5px 5px 0 rgba(16, 35, 63, 0.12);
+			padding: 18px 0;
+		}
+		.tr-boxrow {
+			width: 34px;
+			height: 34px;
+			margin: 16px auto;
+			position: relative;
+		}
+		.tr-box {
+			position: absolute;
+			inset: 0;
+			border: 2px solid #22304a;
+		}
+		.tr-tick {
+			position: absolute;
+			inset: -6px;
+		}
+		.tr-tick path {
+			stroke: #c8402a;
+			stroke-width: 4.5;
+			fill: none;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			stroke-dasharray: 60;
+			stroke-dashoffset: 60;
+		}
+		#tr-frame {
+			position: absolute;
+			left: 210px;
+			top: 84px;
+			width: 1420px;
+			height: 760px;
+			background: #272822;
+			border: 2px solid #22304a;
+			box-shadow: 8px 8px 0 rgba(16, 35, 63, 0.25);
+			overflow: hidden;
+		}
+		#tr-zoom {
+			position: absolute;
+			inset: 0;
+			transform-origin: 4% 50%;
+		}
+		#tr-video {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: left top;
+		}
+		#tr-strip {
+			position: absolute;
+			left: 224px;
+			top: 40px;
+			font-family: "IBM Plex Mono";
+			font-size: 28px;
+			color: #4f5967;
+		}
+		#tr-chapter {
+			position: absolute;
+			right: 70px;
+			top: 40px;
+			font-family: "Inter";
+			font-size: 22px;
+			color: #4f5967;
+		}
+		#tr-note {
+			position: absolute;
+			left: 210px;
+			right: 60px;
+			bottom: 22px;
+			text-align: center;
+			font-family: "Inter";
+			font-weight: 500;
+			font-size: 29px;
+			color: #22304a;
+		}
+		#tr-note .red {
+			color: #c8402a;
+		}
+	</style>
+	<div
+		id="root"
+		data-composition-id="trilogy"
+		data-width="1920"
+		data-height="1080"
+	>
+		<div id="tr-frame">
+			<div id="tr-zoom" data-layout-allow-overflow>
+				<video
+					id="tr-video"
+					src="assets/live-run-master.mp4"
+					muted
+					class="clip"
+					data-start="0"
+					data-duration="20"
+					data-media-start="42"
+				></video>
+			</div>
+		</div>
+		<div id="tr-ledger" class="clip" data-start="0" data-duration="24">
+			<div class="tr-boxrow">
+				<span class="tr-box"></span
+				><svg class="tr-tick" viewBox="0 0 46 46">
+					<path
+						d="M10 24 L20 34 L37 12"
+						style="stroke-dasharray: 60; stroke-dashoffset: 0"
+					/>
+				</svg>
+			</div>
+			<div class="tr-boxrow">
+				<span class="tr-box"></span
+				><svg class="tr-tick" viewBox="0 0 46 46">
+					<path
+						d="M10 24 L20 34 L37 12"
+						style="stroke-dasharray: 60; stroke-dashoffset: 0"
+					/>
+				</svg>
+			</div>
+			<div class="tr-boxrow">
+				<span class="tr-box"></span
+				><svg class="tr-tick" viewBox="0 0 46 46">
+					<path
+						d="M10 24 L20 34 L37 12"
+						style="stroke-dasharray: 60; stroke-dashoffset: 0"
+					/>
+				</svg>
+			</div>
+			<div class="tr-boxrow">
+				<span class="tr-box"></span
+				><svg class="tr-tick" id="tr-tick4" viewBox="0 0 46 46">
+					<path d="M10 24 L20 34 L37 12" />
+				</svg>
+			</div>
+			<div class="tr-boxrow">
+				<span class="tr-box"></span
+				><svg class="tr-tick" id="tr-tick5" viewBox="0 0 46 46">
+					<path d="M10 24 L20 34 L37 12" />
+				</svg>
+			</div>
+			<div class="tr-boxrow">
+				<span class="tr-box"></span
+				><svg class="tr-tick" viewBox="0 0 46 46">
+					<path d="M10 24 L20 34 L37 12" />
+				</svg>
+			</div>
+		</div>
+		<div id="tr-strip" class="clip" data-start="0" data-duration="24">
+			live · 1x · unedited · 1 Jan 2027 · boxd worker, Frankfurt
+		</div>
+		<div
+			id="tr-chapter"
+			class="clip"
+			data-layout-ignore
+			data-start="0"
+			data-duration="24"
+		>
+			4/6 · the trust boundary
+		</div>
+		<div id="tr-note" class="clip" data-start="5" data-duration="14">
+			the dirty fork only diagnoses — the patch passes again in a
+			<span class="red">pristine</span> machine, or trunk doesn't move
+		</div>
+		<script>
+			const tl = gsap.timeline({ paused: true });
+			// source = scene + 38: trees land ~src 40-44, probe/egress/cleanup ~src 44-50, checkers ~src 52+
+			// punch in on the regression tree red line early
+			tl.fromTo(
+				"#tr-zoom",
+				{ scale: 1, x: 0, y: 0 },
+				{ scale: 1.8, x: 0, y: -120, duration: 0.45, ease: "power2.inOut" },
+				2.5,
+			);
+			tl.to(
+				"#tr-zoom",
+				{ scale: 1, x: 0, y: 0, duration: 0.4, ease: "power2.inOut" },
+				8.5,
+			);
+			// punch in on pristine repair line
+			tl.to(
+				"#tr-zoom",
+				{ scale: 1.8, x: 0, y: -180, duration: 0.45, ease: "power2.inOut" },
+				11.5,
+			);
+			tl.to(
+				"#tr-zoom",
+				{ scale: 1, x: 0, y: 0, duration: 0.4, ease: "power2.inOut" },
+				17.5,
+			);
+			for (const [sel, t] of [
+				["#tr-tick4", 6.0],
+				["#tr-tick5", 14.5],
+			]) {
+				const p = document.querySelector(sel + " path");
+				const len = p.getTotalLength();
+				tl.set(p, { strokeDasharray: len, strokeDashoffset: len }, 0);
+				tl.to(p, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, t);
+			}
+			tl.fromTo(
+				"#tr-note",
+				{ opacity: 0, filter: "blur(4px)" },
+				{ opacity: 1, filter: "blur(0px)", duration: 0.2 },
+				5,
+			);
+			window.__timelines["trilogy"] = tl;
+		</script>
+	</div>
+</template>
