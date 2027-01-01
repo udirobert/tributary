@@ -30,6 +30,7 @@
 		"demo:inferathon": "tsx scripts/inferathon-demo.ts",
 		"measure:inferathon": "tsx scripts/inferathon-measure.ts",
 		"prepare:hono-target": "tsx scripts/prepare-hono-target.ts",
+		"prepare:hono-history": "tsx scripts/prepare-hono-history.ts",
 		"measure:inferathon-intake": "tsx scripts/inferathon-intake-measure.ts",
 		"measure:inferathon-action": "tsx scripts/inferathon-action-measure.ts",
 		"measure:inferathon-independent-labels": "tsx scripts/inferathon-independent-labels.ts",

@@ -1,5 +1,31 @@
 # virtax core prototype: flattening captured memory layers
 
+> **Upstream status, updated 1 January 2027:** upstream has now decided and is
+> building the production version of this idea. On 31 December, maintainer
+> laurci wrote on
+> [#2929](https://github.com/boxd-sh/virtax/issues/2929#issuecomment-8248419736):
+> "Decided, and being built. A first copy will bring of each layer only what no
+> newer layer of its chain covers, so it holds about what the machine holds,
+> however deep the point's chain is. There is no setting and no new operation,
+> and nothing is written to the pool for it." That shape — flattening _during_
+> the first bring rather than at capture time — is the design conclusion
+> Tributary's own second prototype independently reached and posted upstream on
+> 29 December
+> ([issuecomment-8184947619](https://github.com/boxd-sh/virtax/issues/2929#issuecomment-8184947619)):
+> naive post-bring flattening repeats the dense rewrite for later cold copies,
+> so flattening must happen before or during bring. The capture-time prototype
+> documented in this file is therefore best read as the measurement that
+> established what flattening is worth (roughly 40% lower cold first-copy
+> memory) and what it costs (lost storage deduplication, higher capture-ready
+> time, `put_away` tradeoffs) — the evidence upstream used while scoping the
+> decision — not as the production shape. The companion first-bring prototype
+> at
+> [`udirobert/virtax@17a3d1d`](https://github.com/udirobert/virtax/commit/17a3d1d4d5eb81b7a2cc074c9ede5fc0a181c6b9)
+> (`first-bring-flatten-prototype`) is the closer ancestor of the shape upstream
+> chose: it flattens cold chains worker-side while leaving the point immutable,
+> and its measured design limits are exactly the ones upstream's during-bring
+> design avoids.
+
 This is Tributary's second in-window contribution to the virtax core memory
 path. It is separate from the copy-up zap-batching host-module patch: that
 patch reduces post-capture write-fault cost, while this prototype attacks the

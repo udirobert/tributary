@@ -395,28 +395,88 @@ presented as live virtax evidence.
 
 ### 3. Live virtax reproduction — requires a control node
 
-The direct virtax control endpoint is private host/address text such as
-`10.x.x.x`, not a public HTTPS API. On a control node:
+Everything below ran on virtax; none of it requires trusting the artifacts.
+Anyone with a virtax host can reproduce the behavior, and the virtax team can
+additionally confirm the recorded runs server-side.
+
+**Host requirements.** A Linux x86-64 machine with `/dev/kvm` and a kernel the
+virtax host module supports (the recorded hosts ran `6.18.0-boxd6`/`boxd7`
+with the matching published headers), virtax installed per its own
+documentation with one serving worker, and Node 22+ for the Tributary control
+plane. The direct virtax control endpoint is private host/address text such as
+`10.x.x.x`, not a public HTTPS API.
+
+**Exact sequence.** From a clean checkout of this repository:
 
 ```sh
-npm run test:virtax
-npm run smoke:virtax
-npm run provision:virtax     # after placing checksum-verified musl Bun at VIRTAX_BUN_BINARY
+npm ci
+
+# 1. point the client at your control node
+export VIRTAX_API=<control-address>          # e.g. 10.0.0.5
+export VIRTAX_API_KEY=<operator-key>
+export TRIBUTARY_SANDBOX=virtax
+
+# 2. checksum-verify the musl Bun binary, then provision the runtime
+#    disk and capture it as a point (writes eval_results-style runtime.json)
+curl -fLO https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl.zip
+# verify the archive checksum against the Bun release page, unzip, then:
+export VIRTAX_BUN_BINARY=$PWD/bun-linux-x64-musl/bun
+VIRTAX_RUNTIME_EVIDENCE=$PWD/runtime.json npm run provision:virtax
+export VIRTAX_GATE_POINT_ID=$(jq -er .runtimePointId runtime.json)
+
+# 3. prove the point-resumed path end to end
+VIRTAX_SMOKE_EVIDENCE=$PWD/smoke.json npm run smoke:virtax
+
+# 4. prepare the pinned Hono target and export the operator verify command
+npm run prepare:hono-target -- "$PWD/hono-target"      # pins 717dc17c
+export TRIBUTARY_TARGET_REPO="$PWD/hono-target"
+export TRIBUTARY_VERIFY_COMMAND=$(jq -er .verifyCommandEnv runtime.json)
+
+# 5. counterfactual merge replay — 11 fresh zero-NIC machines
+VIRTAX_REPLAY_EVIDENCE=$PWD/replay.json npm run replay:virtax
+npm run check:virtax-replay -- "$PWD/replay.json"
+
+# 6. stateful historical repair — capture, fork, controlled egress, pristine gate
+npm run prepare:hono-history -- "$PWD/hono-history" --cases eval/contextmax/cases-history-lambda.yaml
+export TRIBUTARY_TARGET_REPO="$PWD/hono-history"       # pins 52febbcc
+VIRTAX_STATEFUL_HISTORY_EVIDENCE=$PWD/stateful.json \
+  npm run replay:virtax-stateful-history
+npm run check:virtax-stateful-history -- "$PWD/stateful.json"
 ```
 
-The full Hono commands, including `replay:virtax`, `replay:virtax-stateful`
-and `replay:virtax-stateful-history`, are in the README's virtax section. A
-live control node needs `VIRTAX_API`, `VIRTAX_API_KEY`, the prepared Hono
-target, and either `VIRTAX_GATE_POINT_ID` for the point-resumed path or
-`VIRTAX_BOOT_DISK_ID` for the slower copy-disk fallback. The historical runner
-also needs a checkout of Hono at the documented parent commit; the synthetic
-runner needs the operator Bun verification command used by the runtime point.
+**What reproduces deterministically** — tree hashes are content-addressed and
+do not depend on the host, so a genuine re-run of the historical replay must
+produce exactly:
 
-There is intentionally no public live control-plane demo: the recorded hosts
-were private ephemeral machines, and exposing merge/execution control would
-create operational risk without adding much beyond the public artifacts. The
-evidence path is static, inspectable, and reproducible by anyone with a virtax
-host.
+| tree                     | SHA-256                                                            |
+| ------------------------ | ------------------------------------------------------------------ |
+| base (passes, exit 0)    | `158fa0131f717955f3e532a9ca2016040df09d00ca43259c38c9f1143ea6dbe3` |
+| real regression (fails)  | `e8f09cd18cf3d64a26419571238c8ab517aa656ff8daa5b587d187085214b4aa` |
+| repaired (pristine pass) | `b1f037ce66db7e086ea64b68a1825b05bc20c0ba621ae37c3bbaa32369098c82` |
+
+The failure observation must name exactly the three adapter mismatches (Apple
+installer XML with and without charset, Mozilla XUL XML); every gate machine
+must read back zero network devices; the probe's pid, memory token and start
+timestamp must survive capture, clone resume and hibernate/wake with its
+counter advancing monotonically. Machine, disk, point and network IDs, worker
+names and timings are host-specific and will differ — the checker validates
+shapes and linkage, not the canonical IDs.
+
+**Server-side verification.** The recorded runs executed on boxd-hosted
+machines in the Frankfurt region: the counterfactual merge replay on two
+temporary hackathon-grant hosts (a small control machine plus an 8 vCPU /
+32 GiB worker) on 26 December, and the stateful and core-patch evidence on the
+8 vCPU / 32 GiB hackathon machine `virtax-lab` on 28–29 December. These were
+private machines with no public ingress, and they are deleted or stopped now.
+The virtax team operates the hosting control plane those machines ran on and
+can confirm their existence, size, region and activity windows from its own
+records — we explicitly invite that check; it is the one verification no
+artifact format can provide.
+
+There is intentionally no public live control-plane demo: exposing
+merge/execution control would create operational risk without adding much
+beyond the public artifacts. The evidence path is static, inspectable, and
+reproducible by anyone with a virtax host.
 
 ---
 
