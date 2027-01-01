@@ -776,6 +776,32 @@ capture/fork/pristine-repair loop and the virtax-core copy-up zap-batching
 patch. Earlier receipts remain above as history; the hackathon form states that
 the last hand-in counts.
 
+### Updated hand-in receipt — version 10
+
+After the adversarial evidence audit, the missing copy-up logs were committed,
+the checkers were hardened against fabricated artifacts, the reproduction path
+was documented exactly, and the stateful repair replay was re-executed and
+recorded live in one take on the hackathon machine, the entry was handed in
+again on **2027-01-01** (early evening UTC). The success page reported:
+
+> **VERSION 10 RECEIVED — Tributary's entry is in.**
+
+The submitted links:
+
+- code: <https://github.com/udirobert/tributary>
+- video: <https://youtu.be/F6Fn0PHyfKg> — the 65-second live-run film: one
+  unedited take of the stateful repair replay executing on `virtax-lab`, with
+  the unedited asciinema recording committed at
+  [`docs/submission-media/virtax-live-film/`](submission-media/virtax-live-film/)
+  and the on-camera evidence artifact at
+  `eval_results/virtax-stateful-history-repair-r3.json`
+- optional demo URL: intentionally blank
+
+The public repository head at submission was `61c808a`. The earlier
+138-second explainer film remains linked in the judge guide as narrated
+architecture context. Earlier receipts remain above as history; the hackathon
+form states that the last hand-in counts.
+
 ### Updated hand-in receipt — version 9
 
 After the capture-time memory-layer flattening evidence, upstream follow-up and
