@@ -1,0 +1,6 @@
+
+running 1 test
+test freeze::dense_copy_ups_unmap_their_run_without_copying_its_pages_up ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 128 filtered out; finished in 0.02s
+

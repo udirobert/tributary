@@ -1,0 +1,27 @@
+
+running 1 test
+test removal::nothing_is_left_once_everything_is_removed ... FAILED
+
+failures:
+
+---- removal::nothing_is_left_once_everything_is_removed stdout ----
+virtax-try: after round 2 free memory is 29541 MiB
+virtax-try: after round 3 free memory is 29547 MiB
+virtax-try: after round 4 free memory is 29569 MiB
+virtax-try: after round 5 free memory is 29634 MiB
+virtax-try: after round 6 free memory is 29592 MiB
+virtax-try: after round 7 free memory is 29592 MiB
+virtax-try: after round 8 free memory is 29592 MiB
+virtax-try: 9 rounds of 4 regions of 64 MiB written, frozen, read out, received and removed: free memory 29910 MiB after the second, 29592 MiB after the last
+
+thread 'removal::nothing_is_left_once_everything_is_removed' (144364) panicked at worker/kernel/tests/memory/removal.rs:171:9:
+free memory does not shrink by more than its noise once everything is removed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+virtax-try: the test failed: of what it made, 0 of 0 regions removed and 0 layers forgotten, the put-away off
+
+
+failures:
+    removal::nothing_is_left_once_everything_is_removed
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 128 filtered out; finished in 2.64s
+

@@ -1,0 +1,160 @@
+
+running 128 tests
+test away::a_batch_begun_before_a_merge_and_finished_while_it_gathers_loses_no_byte ... ok
+test away::a_batch_whose_write_back_fails_loses_nothing_and_its_pages_go_back_into_memory ... ok
+test away::a_fault_that_puts_pages_away_inside_a_system_call_leaves_a_quarter_of_the_stack ... ok
+test away::a_layer_exported_with_a_page_that_cannot_be_read_back_fails_the_export ... ok
+test away::a_layer_removed_frozen_or_forgotten_while_its_pages_are_written_back_gives_every_slot_back ... ok
+test away::a_layer_saved_while_its_pages_are_put_away_is_whole_and_stays_put_away ... ok
+test away::a_machine_woken_with_half_its_memory_put_away_wakes_at_the_files_rate ... ok
+test away::a_merge_brings_back_only_the_pages_it_takes ... ok
+test away::a_merge_over_pages_put_away_keeps_every_byte ... ok
+test away::a_merge_over_pages_put_away_leaves_the_modules_other_calls_answered ... ok
+test away::a_merge_whose_bringing_back_stops_takes_the_pages_left_put_away_under_the_lock ... ok
+test away::a_neighbour_mapped_with_a_page_brought_back_is_told_written_once_written_and_its_frozen_layer_keeps_its_bytes ... ok
+test away::a_neighbour_mapped_with_a_page_brought_back_is_unmapped_before_a_write_through_another_mapping ... ok
+test away::a_page_brought_back_by_another_machine_while_one_looks_for_it_is_found ... ok
+test away::a_page_put_away_a_moment_ago_reads_right_while_its_batch_may_still_be_written_back ... ok
+test away::a_page_read_out_is_never_another_page_put_away_in_its_slot_meanwhile ... ok
+test away::a_read_that_looked_at_its_entries_before_the_file_was_changed_for_a_smaller_one_reads_nothing_past_its_map ... ok
+test away::a_touched_page_comes_back_as_it_was_and_what_was_untouched_longest_goes_first ... ok
+test away::a_worker_killed_while_pages_are_put_away_loses_nothing_its_machine_wrote ... ok
+test away::a_write_to_a_page_being_unmapped_is_served_once_the_unmap_has_ended ... ok
+test away::an_export_leaves_the_modules_other_calls_answered_while_it_reads_a_page_put_away ... ok
+test away::freezes_beside_eviction_keep_frozen_layers_unchanged_and_tell_every_page_written ... ok
+test away::freezing_again_and_again_while_threads_fault_with_a_keep_ordered_reads_no_chain_that_is_gone ... ok
+test away::handed_memory_is_filled_until_killed ... ok
+test away::laying_at_keep_goes_at_the_away_threads_rate ... ok
+test away::laying_with_the_file_full_answers_no_room_within_its_bound_and_goes_on_once_there_is_room ... ok
+test away::pages_go_out_and_come_back_fast_with_little_of_the_file_in_the_host_cache_at_any_time ... ok
+test away::pages_written_back_stay_put_away_while_the_hosts_cache_still_holds_them ... ok
+test away::reads_of_pages_put_away_go_at_the_files_rate ... ok
+test away::regions_beyond_keep_keep_every_byte_while_what_is_held_stays_under_keep ... ok
+test away::runs_laid_as_zeros_are_never_put_away_and_the_zero_page_stays_zeros ... ok
+test away::sixteen_threads_faulting_beyond_keep_never_wait_behind_a_whole_batch ... ok
+test away::the_module_lists_its_regions_with_their_pages_in_memory_and_put_away ... ok
+test away::the_module_reader_and_a_merge_read_pages_put_away_whatever_state_their_batch_is_in ... ok
+test away::the_put_away_file_is_let_go_of_only_once_no_read_of_it_is_on_its_way ... ok
+test away::with_the_file_full_a_fault_waits_for_room_only_for_the_memory_it_takes ... ok
+test away::with_the_file_full_a_machine_that_needs_a_page_waits_and_goes_on_once_there_is_room ... ok
+test away::with_the_file_full_the_module_answers_held_at_once_while_a_fault_waits_for_room ... ok
+test away::written_tells_what_was_written_and_nothing_put_away_or_read_back_in ... ok
+test bringing::a_hand_in_over_pages_put_away_lays_every_page_and_gives_each_slot_back ... ok
+test bringing::a_hand_in_over_pages_whose_batch_fails_gives_each_slot_back_once ... ok
+test bringing::a_hand_in_that_fails_or_is_cut_off_leaves_no_layer_to_run_on_and_no_stray_bytes ... ok
+test bringing::a_hand_in_tried_again_over_the_pages_laid_holds_every_page_once ... ok
+test bringing::a_layer_forgotten_during_its_hand_in_gives_every_page_back_when_the_hand_in_ends ... ok
+test bringing::a_layer_handed_in_by_several_writers_holds_what_one_writer_hands_in ... ok
+test bringing::a_layer_is_handed_in_faster_by_more_writers ... ok
+test bringing::a_write_that_faults_in_the_middle_of_a_page_lays_only_the_pages_copied_whole ... ok
+test dirty::a_frozen_layer_keeps_its_bytes_when_a_pte_written_told_is_made_writable_again_by_mprotect ... ok
+test dirty::a_frozen_layer_takes_no_write_begun_after_its_freeze_while_written_is_asked_beside ... ok
+test dirty::a_page_written_after_written_told_it_is_told_again_even_when_mprotect_makes_it_writable ... ok
+test doubled::a_machine_started_from_a_point_that_writes_all_its_memory_holds_it_twice ... ok
+test fault_lock::a_first_touch_waits_little_while_a_fault_of_the_same_process_waits_for_room_beside_an_mmap_writer ... ok
+test fault_lock::a_first_touch_waits_little_while_the_same_process_unmaps_another_region_in_pieces ... ok
+test fault_lock::a_read_through_get_user_pages_that_waits_for_room_holds_up_no_mmap_writer_of_its_process ... ok
+test faults::a_process_with_a_region_mapped_forks_without_copying_the_mapping ... ok
+test faults::a_write_through_one_mapping_is_seen_through_every_other ... ok
+test faults::faults_by_depth ... ok
+test faults::faults_scale_across_threads_and_memories ... ok
+test freeze::a_copy_up_held_across_a_freeze_keeps_its_page_unmapped_before_a_write_through_another_mapping ... ok
+test freeze::a_copy_up_unmaps_the_page_below_only_where_its_own_region_maps_it ... ok
+test freeze::a_freeze_of_a_region_mapped_mostly_read_only_is_brief_and_costs_few_faults_after ... ok
+test freeze::a_page_is_unmapped_everywhere_before_it_is_copied_up ... ok
+test freeze::a_page_read_or_frozen_under_one_mapping_is_unmapped_there_before_a_write_through_another ... ok
+test freeze::a_region_is_frozen_forty_times_and_reads_every_page_from_the_layer_it_was_written_in ... ok
+test freeze::freeze_and_written_hold_while_threads_write ... ok
+test freeze::freeze_holds_a_running_machine_briefly ... ok
+test freeze::two_written_calls_at_once_never_let_a_write_into_the_layer_a_freeze_froze ... ok
+test given_back::a_slot_is_given_back_once_when_a_batch_fails_while_a_forget_empties_its_layer ... ok
+test given_back::a_slot_is_given_back_once_when_a_batch_fails_while_a_holds_call_empties_its_layer ... ok
+test given_back::a_slot_is_given_back_once_when_a_batch_fails_while_a_removal_empties_its_layer ... ok
+test given_back::a_slot_is_given_back_once_when_a_batch_fails_while_a_saves_close_empties_its_layer ... ok
+test giving_up::giving_up_a_large_layer_holds_up_no_other_machines_work_in_the_module ... ok
+test giving_up::giving_up_a_large_layer_mostly_put_away_holds_up_no_other_machines_work_in_the_module ... ok
+test giving_up::held_counts_a_given_up_layers_pages_as_they_go ... ok
+test giving_up::held_never_says_more_put_away_and_room_than_the_file_while_a_layer_is_given_up ... ok
+test handing::another_process_writes_to_memory_it_was_handed ... 
+running 1 test
+test handing::handed_memory_is_written ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 127 filtered out; finished in 0.00s
+
+ok
+test handing::handed_memory_is_written ... ok
+test held::a_freeze_while_written_is_held_mid_call_leaves_no_page_it_took_writable_into_the_frozen_layer ... ok
+test holds::a_layers_runs_are_told_whole_when_the_heap_has_no_room_to_gather_them ... ok
+test holds::holds_lists_what_a_layer_has_of_its_own ... ok
+test layers::a_file_layers_runs_fail_when_a_look_for_its_data_fails ... ok
+test layers::chains_three_and_four_deep_read_through_every_layer ... ok
+test layers::layers_share_reads_and_keep_writes_apart ... ok
+test laying::a_memory_taken_open_is_laid_into_until_its_taker_seals_it_and_the_seal_waits_for_writes_in_flight ... ok
+test laying::a_move_called_off_leaves_nothing_in_the_module_on_either_worker ... ok
+test laying::a_read_or_a_write_of_part_of_a_page_is_refused ... ok
+test laying::a_region_a_write_lays_into_is_frozen_only_once_the_write_has_ended ... ok
+test laying::a_region_a_write_lays_into_is_mapped_only_once_the_write_has_ended ... ok
+test laying::the_last_lays_again_what_round_0_laid_without_a_page_fault ... ok
+test laying::the_mapping_way_lays_bytes_and_zeros_in_the_own_layer_and_the_vmm_then_sees_them ... ok
+test laying::the_module_says_the_abi_number_this_build_knows ... ok
+test laying::write_lays_bytes_and_zeros_in_the_own_layer_before_any_vmm_runs_it ... ok
+test locking::a_layers_runs_are_told_while_the_same_process_faults_on_its_region_and_mprotects_and_no_thread_is_stuck ... ok
+test locking::a_layers_runs_go_out_through_the_storage_device_while_the_same_process_faults_and_mprotects_and_no_thread_is_stuck ... ok
+test locking::a_region_is_read_while_the_same_process_faults_on_it_and_mprotects_and_no_thread_is_stuck ... ok
+test locking::bytes_are_laid_from_a_faulting_regions_mapping_while_the_region_written_is_frozen_between_writes_and_no_thread_is_stuck ... ok
+test locking::the_module_says_it_copies_to_and_from_callers_only_with_no_lock_held ... ok
+test locking::written_pages_are_told_while_the_same_process_faults_on_the_region_and_mprotects_and_no_thread_is_stuck ... ok
+test merge::a_merge_holds_up_no_other_call_while_it_gathers ... ok
+test merge::a_merge_names_what_is_wrong_with_it ... ok
+test merge::a_merge_whose_region_is_removed_while_it_gathers_is_refused ... ok
+test merge::a_merged_layer_holds_only_the_pages_of_the_region_it_was_merged_in ... ok
+test merge::merged_layers_give_every_byte_they_gave_to_the_machine_and_to_a_new_region ... ok
+test moving::a_region_is_read_as_its_machine_sees_it_with_zero_runs_only_named ... ok
+test moving::a_region_is_read_by_name_to_a_socket_fast_while_its_machine_writes ... ok
+test moving::a_region_is_read_through_its_layers_the_newest_page_first ... ok
+test moving::a_region_is_read_without_its_vmm_at_gigabytes_a_second_while_its_machine_writes ... ok
+test moving::a_zero_run_the_module_names_lands_as_zeros_over_a_layer_below_that_is_not ... ok
+test moving::rounds_of_written_pages_miss_nothing_a_running_machine_writes ... ok
+test moving::rounds_read_through_the_module_miss_no_page_a_running_machine_writes_during_a_read ... ok
+test moving::the_pages_written_since_last_asked_are_told_fast_for_large_regions ... ok
+test moving::written_pages_are_told_in_pieces_no_larger_than_asked ... ok
+test reading::a_running_machines_memory_is_read_through_the_module_and_through_a_mapping ... ok
+test reading::the_module_reads_a_region_its_machine_writes_as_fast_as_a_mapping_does ... ok
+test release::a_page_given_back_after_it_was_read_is_told_written_again_and_reads_as_what_the_region_shows ... ok
+test release::a_release_is_walked_within_the_memorys_regions_and_one_that_overflows_is_refused ... ok
+test release::a_release_of_a_whole_gib_written_is_timed ... ok
+test release::a_released_range_of_a_machine_s_memory_gives_its_own_pages_back ... ok
+test removal::nothing_is_left_once_everything_is_removed ... FAILED
+test removal::remove_and_forget_give_up_only_what_nothing_uses ... ok
+test storage_device::a_hand_in_past_keep_and_a_full_file_is_refused_as_no_room ... ok
+test storage_device::a_layer_comes_in_through_the_storage_device_at_its_pace ... ok
+test storage_device::a_layer_goes_out_through_the_storage_device_and_back_in ... ok
+test storage_device::a_layer_handed_in_takes_bytes_only_inside_itself ... ok
+test storage_device::a_layer_larger_than_keep_comes_in_whole_with_at_most_keep_held ... ok
+test storage_device::a_page_laid_over_one_put_away_gives_its_slot_back ... ok
+test storage_device::a_received_layer_comes_in_through_the_storage_device ... ok
+test storage_device::two_layers_handed_in_at_once_past_keep_both_come_in_whole ... ok
+
+failures:
+
+---- removal::nothing_is_left_once_everything_is_removed stdout ----
+virtax-try: after round 2 free memory is 29155 MiB
+virtax-try: after round 3 free memory is 29139 MiB
+virtax-try: after round 4 free memory is 29139 MiB
+virtax-try: after round 5 free memory is 29198 MiB
+virtax-try: after round 6 free memory is 29160 MiB
+virtax-try: after round 7 free memory is 29160 MiB
+virtax-try: after round 8 free memory is 29233 MiB
+virtax-try: 9 rounds of 4 regions of 64 MiB written, frozen, read out, received and removed: free memory 29513 MiB after the second, 29233 MiB after the last
+
+thread 'removal::nothing_is_left_once_everything_is_removed' (141592) panicked at worker/kernel/tests/memory/removal.rs:171:9:
+free memory does not shrink by more than its noise once everything is removed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+virtax-try: the test failed: of what it made, 0 of 0 regions removed and 0 layers forgotten, the put-away off
+
+
+failures:
+    removal::nothing_is_left_once_everything_is_removed
+
+test result: FAILED. 127 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 817.73s
+
