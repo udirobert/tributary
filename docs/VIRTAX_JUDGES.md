@@ -7,10 +7,16 @@ for controlled repair, and trusts only a pristine no-network re-verification.
 
 ## Five-minute path
 
-1. **Watch** the [138-second replay film](https://youtu.be/qKKAYyKzJ1w), narrated
-   and captioned. It walks through the split-host counterfactual replay, the
-   stateful capture/fork/memory-continuity/controlled-egress proof and pristine
-   repair trust boundary, then the copy-up zap-batching core patch and capture-flatten memory prototype.
+1. **Watch it run.** The [live-run film](https://youtu.be/F6Fn0PHyfKg) is the
+   stateful repair replay executing in one unedited take on the hackathon
+   machine — fresh zero-NIC machines, the failure capture, the fork, probe
+   memory continuity across hibernate, the pristine repair, and the independent
+   checkers, with cluster events streaming live. Its unedited asciinema
+   recording is committed at
+   [`docs/submission-media/virtax-live-film/`](submission-media/virtax-live-film/).
+   The narrated [138-second explainer film](https://youtu.be/qKKAYyKzJ1w) walks
+   the same architecture plus the copy-up zap-batching core patch and
+   capture-flatten memory prototype.
 2. **Scan** the counterfactual result table below, then the newer
    [stateful capture/fork/repair proof](VIRTAX_STATEFUL_REPAIR.md).
 3. **Verify** the canonical artifacts with

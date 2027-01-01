@@ -8,9 +8,12 @@ A coordination layer for many AI agents working on one codebase.
 > one incident. Tributary lands a thousand of them without breaking the trunk.**
 
 **virtax Holiday Hackathon judges:** the fastest evidence path is the
-[138-second replay film](https://youtu.be/qKKAYyKzJ1w), then the
-[judge guide](docs/VIRTAX_JUDGES.md), then the concise
-[evidence digest](eval_results/VIRTAX_EVIDENCE_DIGEST.md).
+[live-run film](https://youtu.be/F6Fn0PHyfKg) — the stateful repair replay
+executing in one unedited take, its unedited asciinema recording in
+[docs/submission-media/virtax-live-film/](docs/submission-media/virtax-live-film/) —
+then the [judge guide](docs/VIRTAX_JUDGES.md), then the concise
+[evidence digest](eval_results/VIRTAX_EVIDENCE_DIGEST.md). The earlier
+[explainer film](https://youtu.be/qKKAYyKzJ1w) walks the architecture.
 
 - **Workflow:** Engineering agents make concurrent changes to one real repository; today those changes are serialized through pull requests, manual review queues, and CI failures discovered only after merge.
 - **Input:** A natural-language engineering goal or explicit patch, a real 50k+ line target repository snapshot, plus optional operator approval and verification configuration.
@@ -75,9 +78,9 @@ corpus: [`eval/cases.yaml`](eval/cases.yaml).
 
 ## virtax Holiday Hackathon integration
 
-**Judge path:** film → stateful proof → raw artifacts → independent checkers.
+**Judge path:** live-run film → stateful proof → raw artifacts → independent checkers.
 
-- **Replay film:** [Tributary on virtax — merge repair + virtax-core memory patches](https://youtu.be/qKKAYyKzJ1w) — 138 seconds, narrated and captioned. It covers the counterfactual foundation, the stateful capture/fork/pristine-repair loop, the copy-up zap-batching host-module patch and the capture-time memory-layer flattening prototype.
+- **Live-run film:** [Tributary on virtax — the stateful repair replay, live in one take](https://youtu.be/F6Fn0PHyfKg) — 65 seconds of unedited terminal footage: the replay executing on the hackathon machine with live cluster events, then the evidence readback and independent checkers. The unedited asciinema recording is committed in [docs/submission-media/virtax-live-film/](docs/submission-media/virtax-live-film/). The narrated [138-second explainer film](https://youtu.be/qKKAYyKzJ1w) covers the architecture, the counterfactual foundation, the copy-up zap-batching host-module patch and the capture-time memory-layer flattening prototype.
 - **Product centerpiece evidence:** [stateful repair replay — capture the failing machine, not just its files](docs/VIRTAX_STATEFUL_REPAIR.md). A real historical Hono adapter regression fails in a zero-NIC machine; Tributary captures that exact machine, resumes a fork with memory continuity and controlled egress, reproduces the failure, extracts the repair, and trusts only a pristine zero-NIC re-verification.
 - **Counterfactual foundation:** [two green branches, one red merge](docs/VIRTAX_MERGE_REPLAY.md). Two agents edit disjoint files and pass independently; their clean Git merge fails verification; Tributary rejects it without moving trunk, reproduces the interaction in forward and reverse isolated replays, and lands a repaired candidate.
 - **virtax-core contribution:** [batching copy-up unmaps for dense writes](docs/VIRTAX_COPY_UP_ZAP_BATCH.md). An upstream-issue host-module patch batches post-capture write zaps for dense runs without speculative copy-up: about 2.0x faster in the native 128 MiB write-after-read harness, about 87% fewer remote TLB flushes, sparse-memory control preserved, and a zap-hook regression test passing. Upstream maintainer laurci says the batch-only-unmap shape avoids the memory cost of upstream’s speculative-copy-up experiment and is being weighed for nested-KVM hosts, with no release promise.
