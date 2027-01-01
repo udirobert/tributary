@@ -1,0 +1,134 @@
+<template>
+	<style>
+		#root {
+			position: absolute;
+			inset: 0;
+			width: 1920px;
+			height: 1080px;
+			background:
+				radial-gradient(
+					1200px 780px at 4% -10%,
+					rgba(44, 95, 138, 0.11),
+					transparent 58%
+				),
+				linear-gradient(180deg, #efe7d5, #f5efe2 44%, #e8ddc8);
+		}
+		.pr-beat {
+			position: absolute;
+			inset: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+		}
+		.pr-big {
+			font-family: "League Gothic";
+			text-transform: uppercase;
+			color: #22304a;
+			letter-spacing: 4px;
+			line-height: 0.95;
+		}
+		.pr-num {
+			font-family: "League Gothic";
+			font-size: 300px;
+			color: #22304a;
+			line-height: 1;
+		}
+		.pr-mid {
+			font-family: "League Gothic";
+			font-size: 96px;
+			color: #22304a;
+			text-transform: uppercase;
+			letter-spacing: 4px;
+			line-height: 1.05;
+		}
+		.pr-cite {
+			font-family: "IBM Plex Mono";
+			font-size: 26px;
+			color: #4f5967;
+			margin-top: 34px;
+		}
+		.pr-sub {
+			font-family: "Inter";
+			font-size: 34px;
+			color: #4f5967;
+			margin-top: 26px;
+		}
+		#pr-tape {
+			position: absolute;
+			left: 56px;
+			right: 56px;
+			top: 50px;
+			height: 1px;
+			background: rgba(16, 35, 63, 0.3);
+		}
+		#pr-tape i {
+			position: absolute;
+			top: -3px;
+			left: 0;
+			width: 64px;
+			height: 7px;
+			background: #c8402a;
+			display: block;
+		}
+	</style>
+	<div
+		id="root"
+		data-composition-id="prologue"
+		data-width="1920"
+		data-height="1080"
+	>
+		<div id="pr-tape" class="clip" data-start="0" data-duration="10.5">
+			<i></i>
+		</div>
+
+		<div id="pr-b1" class="pr-beat clip" data-start="0.4" data-duration="2.9">
+			<div class="pr-num">75%</div>
+			<div class="pr-mid">of new code at Google is now AI-generated</div>
+			<div class="pr-cite">Sundar Pichai, Cloud Next — April 2026</div>
+		</div>
+
+		<div id="pr-b2" class="pr-beat clip" data-start="3.5" data-duration="2.7">
+			<div class="pr-num">3 · 5 · 16</div>
+			<div class="pr-mid">agents in parallel, on one repository</div>
+			<div class="pr-cite">Coinbase · Block · Anthropic engineering — 2026</div>
+		</div>
+
+		<div id="pr-b3" class="pr-beat clip" data-start="6.4" data-duration="2.0">
+			<div class="pr-big" style="font-size: 118px">
+				passing alone is not passing together
+			</div>
+			<div class="pr-sub">and git can't tell the difference</div>
+		</div>
+
+		<div id="pr-b4" class="pr-beat clip" data-start="8.6" data-duration="1.8">
+			<div class="pr-big" style="font-size: 128px">two agents are enough</div>
+			<div class="pr-cite">watch —</div>
+		</div>
+
+		<script>
+			const tl = gsap.timeline({ paused: true });
+			for (const [sel, t] of [
+				["#pr-b1", 0.4],
+				["#pr-b2", 3.5],
+				["#pr-b3", 6.4],
+				["#pr-b4", 8.6],
+			]) {
+				tl.fromTo(
+					sel,
+					{ opacity: 0, filter: "blur(8px)", y: 12 },
+					{
+						opacity: 1,
+						filter: "blur(0px)",
+						y: 0,
+						duration: 0.4,
+						ease: "expo.out",
+					},
+					t,
+				);
+			}
+			window.__timelines["prologue"] = tl;
+		</script>
+	</div>
+</template>
