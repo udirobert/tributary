@@ -148,7 +148,11 @@ function checkObservation(
 ) {
 	assert.equal(observation.command, challengeCommand);
 	assert.equal(observation.exit, exit);
-	assert.ok(Number.isFinite(observation.durationMs));
+	assert.ok(
+		Number.isFinite(observation.durationMs) &&
+			observation.durationMs >= 50 &&
+			observation.durationMs <= 120_000,
+	);
 	assert.equal(
 		observation.agreement,
 		observation.stdout.includes(
@@ -199,11 +203,16 @@ function checkGateRow(
 	assert.equal(row.bootDiskGone, true);
 	assert.equal(row.exit, exit);
 	assert.equal(row.verifyExit, exit);
-	assert.ok(Number.isFinite(row.durationMs) && row.durationMs > 0);
+	assert.ok(
+		Number.isFinite(row.durationMs) &&
+			row.durationMs >= 100 &&
+			row.durationMs <= 120_000,
+	);
 	assert.ok(
 		typeof row.verifyMs === "number" &&
 			Number.isFinite(row.verifyMs) &&
-			row.verifyMs >= 0,
+			row.verifyMs >= 50 &&
+			row.verifyMs <= 60_000,
 	);
 	checkObservation(row.observation, exit, failing);
 }
@@ -214,7 +223,16 @@ export function checkStatefulHistoryRepair(
 ) {
 	assert.equal(report.schema, statefulHistorySchema);
 	assert.match(report.revision, /^[a-f0-9]{40}$/);
-	assert.ok(Number.isFinite(Date.parse(report.generatedAt)));
+	const generatedMs = Date.parse(report.generatedAt);
+	assert.ok(Number.isFinite(generatedMs));
+	assert.ok(
+		generatedMs >= Date.parse("2026-12-21T00:00:00Z"),
+		"generatedAt is before the hackathon window",
+	);
+	assert.ok(
+		generatedMs <= Date.now() + 10 * 60_000,
+		"generatedAt is in the future",
+	);
 	assert.equal(report.hono, targetCommit);
 	assert.equal(report.targetCommit, targetCommit);
 	assert.match(report.corpusSha256, /^[a-f0-9]{64}$/);

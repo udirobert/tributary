@@ -558,6 +558,9 @@ try {
 	console.log(
 		`Capture-flatten evidence accepted: small ${small.meanReductionPercent}%, large ${large.meanReductionPercent}% lower mean first-copy memory`,
 	);
+	console.log(
+		"Raw-log recompute passed; authenticity rests on git history and the upstream anchors in docs/VIRTAX_JUDGES.md.",
+	);
 } catch (error) {
 	console.error("Inconclusive:", (error as Error).message);
 	process.exitCode = 1;

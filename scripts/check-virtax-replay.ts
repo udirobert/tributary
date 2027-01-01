@@ -25,6 +25,9 @@ try {
 	console.log(
 		"Report consistent: only A+B failed DEFAULT_PAGE_ACCEPTED in both rounds.",
 	);
+	console.log(
+		"Consistency check passed; authenticity rests on git history and the upstream anchors in docs/VIRTAX_JUDGES.md.",
+	);
 } catch (error) {
 	console.error("Inconclusive:", (error as Error).message);
 	process.exitCode = 1;

@@ -22,3 +22,6 @@ const corpusSha256 = createHash("sha256")
 	.digest("hex");
 checkStatefulHistoryRepair(report, corpusSha256);
 console.log(`Stateful history repair evidence accepted: ${path}`);
+console.log(
+	"Consistency check passed; authenticity rests on git history and the upstream anchors in docs/VIRTAX_JUDGES.md.",
+);

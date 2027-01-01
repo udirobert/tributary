@@ -177,6 +177,9 @@ if (expected.expect === "block") {
 }
 
 console.log(`virtax ContextMax evidence accepted: ${validationPath}`);
+console.log(
+	"Consistency check passed; authenticity rests on git history and the upstream anchors in docs/VIRTAX_JUDGES.md.",
+);
 if (expected.expect === "block") {
 	console.log(
 		`trunk ${row.trunkSha} passes; real 0d86899d-style merged tree fails in ${mergedSpec.machineId}`,
