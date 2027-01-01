@@ -346,6 +346,10 @@ Open the centerpiece artifacts:
 - [`docs/VIRTAX_STATEFUL_REPAIR.md`](VIRTAX_STATEFUL_REPAIR.md)
 - [`eval_results/virtax-stateful-history-repair.json`](../eval_results/virtax-stateful-history-repair.json)
 - [`eval_results/virtax-stateful-history-repair-r2.json`](../eval_results/virtax-stateful-history-repair-r2.json)
+- [`eval_results/virtax-stateful-history-repair-r3.json`](../eval_results/virtax-stateful-history-repair-r3.json)
+  — the third repetition, recorded live on film in one take; the unedited
+  asciinema recording is at
+  [`docs/submission-media/virtax-live-film/`](submission-media/virtax-live-film/)
 - [`eval_results/virtax-stateful-repair.json`](../eval_results/virtax-stateful-repair.json)
 - [`eval_results/contextmax/virtax-lambda/`](../eval_results/contextmax/virtax-lambda/)
 - [`docs/VIRTAX_MERGE_REPLAY.md`](VIRTAX_MERGE_REPLAY.md)

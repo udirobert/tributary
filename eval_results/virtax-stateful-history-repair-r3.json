@@ -1,0 +1,332 @@
+{
+  "schema": "tributary.virtax-stateful-history-repair/v1",
+  "generatedAt": "2027-01-01T16:25:26.977Z",
+  "revision": "e9c8044b5426a8d579007c7523d79057c9833c46",
+  "hono": "52febbcc30bc509d5e4987577e63906fe08fc471",
+  "targetCommit": "52febbcc30bc509d5e4987577e63906fe08fc471",
+  "corpusSha256": "74e3f7bf76592cca6ca63ea121985098ab180cff2ace590f0be061f33941fba0",
+  "caseId": "cm-12-adapter-parity",
+  "repairCaseId": "cm-13-adapter-parity-sync",
+  "runtime": {
+    "point": "pnt_4734b3763ed18a643fd4",
+    "baseDisk": "dsk_1c3964d990fd6272851c",
+    "worker": "worker-0",
+    "cpus": 8,
+    "memoryBytes": 33678450688
+  },
+  "base": {
+    "role": "base",
+    "treeHash": "158fa0131f717955f3e532a9ca2016040df09d00ca43259c38c9f1143ea6dbe3",
+    "provider": "virtax",
+    "point": "pnt_4734b3763ed18a643fd4",
+    "baseDisk": "dsk_1c3964d990fd6272851c",
+    "machine": "mch_543833f001531752f6f2",
+    "disk": "dsk_78fea396093399788c6e",
+    "observedDisk": "dsk_78fea396093399788c6e",
+    "worker": "worker-0",
+    "cpus": 1,
+    "memoryMiB": 1024,
+    "networkDevices": 0,
+    "bundle": "82bbf105fc53a9d05bfc59ab734b5faa2afc8fc1f3f714c00b40d7a5a2682b9f",
+    "source": "challenge",
+    "candidateConfig": "absent",
+    "cleaned": true,
+    "machineGone": true,
+    "bootDiskGone": true,
+    "exit": 0,
+    "durationMs": 1701,
+    "verifyExit": 0,
+    "verifyMs": 435,
+    "observation": {
+      "command": "node --experimental-vm-modules challenge.mjs",
+      "exit": 0,
+      "durationMs": 435,
+      "stdout": "aws-lambda and lambda-edge agree on all probed content types\n",
+      "stderr": "(node:30) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:30) ExperimentalWarning: VM Modules is an experimental feature and might change at any time\n",
+      "mismatches": [],
+      "agreement": true
+    }
+  },
+  "failure": {
+    "role": "regression",
+    "treeHash": "e8f09cd18cf3d64a26419571238c8ab517aa656ff8daa5b587d187085214b4aa",
+    "provider": "virtax",
+    "point": "pnt_4734b3763ed18a643fd4",
+    "baseDisk": "dsk_1c3964d990fd6272851c",
+    "machine": "mch_386096e6f9a491dcb20e",
+    "disk": "dsk_20228a50c5899d3020af",
+    "observedDisk": "dsk_20228a50c5899d3020af",
+    "worker": "worker-0",
+    "cpus": 1,
+    "memoryMiB": 1024,
+    "networkDevices": 0,
+    "bundle": "6ec9a84ec934a8488ae72d8c6b03f8feb3740df706c1c167ca9e2031db7c743f",
+    "source": "challenge",
+    "candidateConfig": "absent",
+    "cleaned": true,
+    "machineGone": true,
+    "bootDiskGone": true,
+    "exit": 1,
+    "durationMs": 2658,
+    "verifyExit": 1,
+    "verifyMs": 511,
+    "observation": {
+      "command": "node --experimental-vm-modules challenge.mjs",
+      "exit": 1,
+      "durationMs": 511,
+      "stdout": "",
+      "stderr": "FAIL application/vnd.apple.installer+xml: aws-lambda says binary, lambda-edge says text\nFAIL application/vnd.apple.installer+xml; charset=UTF-8: aws-lambda says binary, lambda-edge says text\nFAIL application/vnd.mozilla.xul+xml: aws-lambda says binary, lambda-edge says text\n",
+      "mismatches": [
+        "application/vnd.apple.installer+xml",
+        "application/vnd.apple.installer+xml; charset=UTF-8",
+        "application/vnd.mozilla.xul+xml"
+      ],
+      "agreement": false
+    }
+  },
+  "capture": {
+    "point": "pnt_43ca6ffab64186abb44f",
+    "ofMachine": "mch_386096e6f9a491dcb20e",
+    "bootDisk": "dsk_b488a59b088e8bcbc4e6",
+    "networkDevices": 0,
+    "ready": true,
+    "doubtful": false,
+    "failed": false
+  },
+  "continuity": {
+    "probeSourceSha256": "c75e9db3be7c16a77b8c6f387637e4d48a3138ee66a05fc1e2ffcc4124d0c08d",
+    "beforeCapture": {
+      "first": {
+        "pid": 23,
+        "token": "memory-probe-1798820735451-9a97ec40e5c79d77",
+        "startedAtMs": 1798820735451,
+        "counter": 8,
+        "nowMs": 1798820736321
+      },
+      "second": {
+        "pid": 23,
+        "token": "memory-probe-1798820735451-9a97ec40e5c79d77",
+        "startedAtMs": 1798820735451,
+        "counter": 12,
+        "nowMs": 1798820736719
+      }
+    },
+    "cloneResume": {
+      "first": {
+        "pid": 23,
+        "token": "memory-probe-1798820735451-9a97ec40e5c79d77",
+        "startedAtMs": 1798820735451,
+        "counter": 16,
+        "nowMs": 1798820738250
+      },
+      "second": {
+        "pid": 23,
+        "token": "memory-probe-1798820735451-9a97ec40e5c79d77",
+        "startedAtMs": 1798820735451,
+        "counter": 21,
+        "nowMs": 1798820738689
+      }
+    },
+    "afterWake": {
+      "first": {
+        "pid": 23,
+        "token": "memory-probe-1798820735451-9a97ec40e5c79d77",
+        "startedAtMs": 1798820735451,
+        "counter": 84,
+        "nowMs": 1798820745737
+      },
+      "second": {
+        "pid": 23,
+        "token": "memory-probe-1798820735451-9a97ec40e5c79d77",
+        "startedAtMs": 1798820735451,
+        "counter": 89,
+        "nowMs": 1798820746179
+      }
+    },
+    "hibernatedPhase": "hibernated",
+    "wakePhase": "running"
+  },
+  "fork": {
+    "machine": "mch_b797fbfdfa0cd2169a12",
+    "disk": "dsk_cfcf28c438aa9b876561",
+    "observedDisk": "dsk_cfcf28c438aa9b876561",
+    "point": "pnt_43ca6ffab64186abb44f",
+    "baseDisk": "dsk_b488a59b088e8bcbc4e6",
+    "worker": "worker-0",
+    "cpus": 1,
+    "memoryMiB": 1024,
+    "networkDevicesAtBoot": 0,
+    "networkDevices": 1,
+    "egress": {
+      "network": "net_1eceb9543382b4e7e8c0",
+      "net": "net0",
+      "declared": [
+        {
+          "action": "allow",
+          "to": "0.0.0.0/0",
+          "protocol": "udp",
+          "ports": [
+            53
+          ]
+        },
+        {
+          "action": "allow",
+          "to": "0.0.0.0/0",
+          "protocol": "tcp",
+          "ports": [
+            53
+          ]
+        },
+        {
+          "action": "allow",
+          "to": "0.0.0.0/0",
+          "protocol": "tcp",
+          "ports": [
+            443
+          ]
+        },
+        {
+          "action": "deny",
+          "to": "0.0.0.0/0"
+        }
+      ],
+      "readback": [
+        {
+          "action": "allow",
+          "to": "0.0.0.0/0",
+          "protocol": "udp",
+          "ports": [
+            53
+          ]
+        },
+        {
+          "action": "allow",
+          "to": "0.0.0.0/0",
+          "protocol": "tcp",
+          "ports": [
+            53
+          ]
+        },
+        {
+          "action": "allow",
+          "to": "0.0.0.0/0",
+          "protocol": "tcp",
+          "ports": [
+            443
+          ]
+        },
+        {
+          "action": "deny",
+          "to": "0.0.0.0/0"
+        }
+      ],
+      "beforeWake": {
+        "tcp443": "open",
+        "tcp80": "closed-or-filtered"
+      },
+      "afterWake": {
+        "tcp443": "open",
+        "tcp80": "closed-or-filtered"
+      }
+    },
+    "reproduction": {
+      "command": "node --experimental-vm-modules challenge.mjs",
+      "exit": 1,
+      "durationMs": 429,
+      "stdout": "",
+      "stderr": "FAIL application/vnd.apple.installer+xml: aws-lambda says binary, lambda-edge says text\nFAIL application/vnd.apple.installer+xml; charset=UTF-8: aws-lambda says binary, lambda-edge says text\nFAIL application/vnd.mozilla.xul+xml: aws-lambda says binary, lambda-edge says text\n",
+      "mismatches": [
+        "application/vnd.apple.installer+xml",
+        "application/vnd.apple.installer+xml; charset=UTF-8",
+        "application/vnd.mozilla.xul+xml"
+      ],
+      "agreement": false
+    },
+    "repairRun": {
+      "command": "node --experimental-vm-modules challenge.mjs",
+      "exit": 0,
+      "durationMs": 166,
+      "stdout": "aws-lambda and lambda-edge agree on all probed content types\n",
+      "stderr": "(node:142) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:142) ExperimentalWarning: VM Modules is an experimental feature and might change at any time\n",
+      "mismatches": [],
+      "agreement": true
+    },
+    "repairExtraction": {
+      "path": "src/adapter/lambda-edge/handler.ts",
+      "content": "import crypto from 'node:crypto'\nimport type { Hono } from '../../hono'\n\nimport { decodeBase64, encodeBase64 } from '../../utils/encode'\n\n// eslint-disable-next-line @typescript-eslint/ban-ts-comment\n// @ts-ignore\nglobalThis.crypto ??= crypto\n\ninterface CloudFrontHeader {\n  key: string\n  value: string\n}\n\ninterface CloudFrontHeaders {\n  [name: string]: CloudFrontHeader[]\n}\n\ninterface CloudFrontCustomOrigin {\n  customHeaders: CloudFrontHeaders\n  domainName: string\n  keepaliveTimeout: number\n  path: string\n  port: number\n  protocol: string\n  readTimeout: number\n  sslProtocols: string[]\n}\n// https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-event-structure.html\ninterface CloudFrontS3Origin {\n  authMethod: 'origin-access-identity' | 'none'\n  customHeaders: CloudFrontHeaders\n  domainName: string\n  path: string\n  region: string\n}\ntype CloudFrontOrigin =\n  | { s3: CloudFrontS3Origin; custom?: never }\n  | { custom: CloudFrontCustomOrigin; s3?: never }\n\nexport interface CloudFrontRequest {\n  clientIp: string\n  headers: CloudFrontHeaders\n  method: string\n  querystring: string\n  uri: string\n  body?: {\n    inputTruncated: boolean\n    action: string\n    encoding: string\n    data: string\n  }\n  origin?: CloudFrontOrigin\n}\n\nexport interface CloudFrontResponse {\n  headers: CloudFrontHeaders\n  status: string\n  statusDescription?: string\n}\n\nexport interface CloudFrontConfig {\n  distributionDomainName: string\n  distributionId: string\n  eventType: string\n  requestId: string\n}\n\ninterface CloudFrontEvent {\n  cf: {\n    config: CloudFrontConfig\n    request: CloudFrontRequest\n    response?: CloudFrontResponse\n  }\n}\n\nexport interface CloudFrontEdgeEvent {\n  Records: CloudFrontEvent[]\n}\n\ntype CloudFrontContext = {}\n\nexport interface Callback {\n  (err: Error | null, result?: CloudFrontRequest | CloudFrontResult): void\n}\n\n// https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-generating-http-responses-in-requests.html#lambda-generating-http-responses-programming-model\ninterface CloudFrontResult {\n  status: string\n  statusDescription?: string\n  headers?: {\n    [header: string]: {\n      key: string\n      value: string\n    }[]\n  }\n  body?: string\n  bodyEncoding?: 'text' | 'base64'\n}\n\n/**\n * Accepts events from 'Lambda@Edge' event\n * https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-event-structure.html\n */\nconst convertHeaders = (headers: Headers): CloudFrontHeaders => {\n  const cfHeaders: CloudFrontHeaders = {}\n  headers.forEach((value, key) => {\n    cfHeaders[key.toLowerCase()] = [\n      ...(cfHeaders[key.toLowerCase()] || []),\n      { key: key.toLowerCase(), value },\n    ]\n  })\n  return cfHeaders\n}\n\nexport const handle = (\n  // eslint-disable-next-line @typescript-eslint/no-explicit-any\n  app: Hono<any>\n): ((\n  event: CloudFrontEdgeEvent,\n  context?: CloudFrontContext,\n  callback?: Callback\n) => Promise<CloudFrontResult | CloudFrontRequest>) => {\n  return async (event, ...args: [context?: CloudFrontContext, callback?: Callback]) => {\n    const [context, callback] = args\n    let callbackError: Error | null = null\n    let callbackResult: CloudFrontResult | CloudFrontRequest | undefined\n    const res = await app.fetch(createRequest(event), {\n      event,\n      context,\n      callback: (err: Error | null, result?: CloudFrontResult | CloudFrontRequest) => {\n        if (!callbackError && !callbackResult) {\n          callbackError = err\n          callbackResult = result\n        }\n        callback?.(err, result)\n      },\n      config: event.Records[0].cf.config,\n      request: event.Records[0].cf.request,\n      response: event.Records[0].cf.response,\n    })\n    if (callbackError) {\n      throw callbackError\n    }\n    return callbackResult ?? createResult(res)\n  }\n}\n\nconst createResult = async (res: Response): Promise<CloudFrontResult> => {\n  const contentEncoding = res.headers.get('content-encoding')\n  const isBase64Encoded =\n    isContentTypeBinary(res.headers.get('content-type') || '') ||\n    (!!contentEncoding && !/^identity$/i.test(contentEncoding))\n  const body = isBase64Encoded ? encodeBase64(await res.arrayBuffer()) : await res.text()\n\n  return {\n    status: res.status.toString(),\n    headers: convertHeaders(res.headers),\n    body,\n    ...(isBase64Encoded && { bodyEncoding: 'base64' }),\n  }\n}\n\nconst createRequest = (event: CloudFrontEdgeEvent): Request => {\n  const queryString = event.Records[0].cf.request.querystring\n  const host =\n    event.Records[0].cf.request.headers?.host?.[0]?.value ||\n    event.Records[0].cf.config.distributionDomainName\n  const urlPath = `https://${host}${event.Records[0].cf.request.uri}`\n  const url = queryString ? `${urlPath}?${queryString}` : urlPath\n\n  const headers = new Headers()\n  Object.entries(event.Records[0].cf.request.headers).forEach(([k, v]) => {\n    v.forEach((header) => headers.append(k, header.value))\n  })\n\n  const requestBody = event.Records[0].cf.request.body\n  const method = event.Records[0].cf.request.method\n  const rawBody = createBody(method, requestBody)\n\n  let body: string | Uint8Array<ArrayBuffer> | undefined = rawBody\n  if (rawBody !== undefined) {\n    const bytes =\n      typeof rawBody === 'string'\n        ? (new TextEncoder().encode(rawBody) as Uint8Array<ArrayBuffer>)\n        : rawBody\n    body = bytes\n    headers.set('content-length', bytes.length.toString())\n  }\n\n  return new Request(url, {\n    headers,\n    method,\n    body,\n  })\n}\n\nexport const createBody = (\n  method: string,\n  requestBody: CloudFrontRequest['body']\n): string | Uint8Array<ArrayBuffer> | undefined => {\n  if (!requestBody || !requestBody.data) {\n    return undefined\n  }\n  if (method === 'GET' || method === 'HEAD') {\n    return undefined\n  }\n  if (requestBody.encoding === 'base64') {\n    return decodeBase64(requestBody.data)\n  }\n  return requestBody.data\n}\n\nexport const isContentTypeBinary = (contentType: string): boolean => {\n  if (/^application\\/vnd\\.(?:apple\\.installer|mozilla\\.xul)\\+xml\\s*(?:;|$)/i.test(contentType)) {\n    return true\n  }\n\n  return !/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/.test(\n    contentType\n  )\n}\n",
+      "sha256": "a5aec44fd78e2262bd0175bd9475c7cea7e9579315d3e58093026d3af11d7676"
+    },
+    "repairedTreeHash": "b1f037ce66db7e086ea64b68a1825b05bc20c0ba621ae37c3bbaa32369098c82"
+  },
+  "pristineRepair": {
+    "role": "repair",
+    "treeHash": "b1f037ce66db7e086ea64b68a1825b05bc20c0ba621ae37c3bbaa32369098c82",
+    "provider": "virtax",
+    "point": "pnt_4734b3763ed18a643fd4",
+    "baseDisk": "dsk_1c3964d990fd6272851c",
+    "machine": "mch_b21c1398199472bec71f",
+    "disk": "dsk_98e062cf2b6c4c6b9d9d",
+    "observedDisk": "dsk_98e062cf2b6c4c6b9d9d",
+    "worker": "worker-0",
+    "cpus": 1,
+    "memoryMiB": 1024,
+    "networkDevices": 0,
+    "bundle": "b77fd417df87729975902a1c60c3108a53946cea7f257a0c07d6b20404aa3724",
+    "source": "challenge",
+    "candidateConfig": "absent",
+    "cleaned": true,
+    "machineGone": true,
+    "bootDiskGone": true,
+    "exit": 0,
+    "durationMs": 1619,
+    "verifyExit": 0,
+    "verifyMs": 411,
+    "observation": {
+      "command": "node --experimental-vm-modules challenge.mjs",
+      "exit": 0,
+      "durationMs": 411,
+      "stdout": "aws-lambda and lambda-edge agree on all probed content types\n",
+      "stderr": "(node:30) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:30) ExperimentalWarning: VM Modules is an experimental feature and might change at any time\n",
+      "mismatches": [],
+      "agreement": true
+    }
+  },
+  "tips": {
+    "base": {
+      "head": "af9961fd3fda0083147d37f32476160f11c8874e",
+      "treeHash": "158fa0131f717955f3e532a9ca2016040df09d00ca43259c38c9f1143ea6dbe3"
+    },
+    "afterRegression": {
+      "head": "af9961fd3fda0083147d37f32476160f11c8874e",
+      "treeHash": "158fa0131f717955f3e532a9ca2016040df09d00ca43259c38c9f1143ea6dbe3"
+    },
+    "afterRepair": {
+      "head": "c31d231cd355d64a467ffffb2e70dfddd4e7f598",
+      "treeHash": "b1f037ce66db7e086ea64b68a1825b05bc20c0ba621ae37c3bbaa32369098c82"
+    }
+  },
+  "branches": {
+    "regression": {
+      "from": "af9961fd3fda0083147d37f32476160f11c8874e",
+      "commit": "fd27fbe3babf27558bf61313ca8bb421712351fc"
+    },
+    "repair": {
+      "from": "fd27fbe3babf27558bf61313ca8bb421712351fc",
+      "commit": "c31d231cd355d64a467ffffb2e70dfddd4e7f598"
+    }
+  },
+  "merges": {
+    "regression": "failed",
+    "repair": "merged"
+  },
+  "cleanup": {
+    "failureMachineGone": true,
+    "failureBootDiskGone": true,
+    "forkMachineGone": true,
+    "forkBootDiskGone": true,
+    "capturePointGone": true,
+    "networkGone": true
+  },
+  "pointReady": true,
+  "baseDiskReady": true
+}
